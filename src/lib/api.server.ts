@@ -1,10 +1,10 @@
 import { createFetch, createSchema } from '@better-fetch/fetch';
 import { TMDB, type TMDBOptions } from '@lorenzopant/tmdb';
+import { env } from 'cloudflare:workers';
 import * as v from 'valibot';
-import { ENV } from 'varlock/env';
 
 export const getTmdbApi = (): TMDB =>
-  new TMDB(ENV.TMDB_API_KEY, {
+  new TMDB(env.TMDB_API_KEY, {
     region: 'US',
     timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone as TMDBOptions['timezone']) ?? 'America/Chicago',
     images: {
@@ -31,7 +31,7 @@ export const getTmdbApi = (): TMDB =>
 export const getOmdbApi = () => {
   return createFetch({
     baseURL: 'https://www.omdbapi.com',
-    query: { apikey: ENV.OMDB_API_KEY },
+    query: { apikey: env.OMDB_API_KEY },
     throw: true,
     schema: createSchema(
       {

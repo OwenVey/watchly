@@ -1,7 +1,7 @@
 import { DiscoverTVType, MovieReleaseType, type LanguageISO6391 } from '@lorenzopant/tmdb';
 import type { Option } from '@/types';
 
-export const OMDB_ENABLED = false;
+export const OMDB_ENABLED = true;
 
 export const DEFAULT_CARD_VIEW = {
   cardSize: 'medium' as const,

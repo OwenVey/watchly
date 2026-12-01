@@ -55,20 +55,22 @@ The app centers on filter-heavy discovery flows, infinite lists, detailed title 
 
 ### Install
 
+Install Bun for dependencies and a supported Node.js release for the Cloudflare CLI.
+
 ```bash
 bun install
 ```
 
 ### Start the development server
 
-Create an ignored `.env.local` with the variables defined in `.env.schema`:
+Create an ignored `.env.local` with the secret bindings declared in `cloudflare.config.ts`:
 
 ```bash
 TMDB_API_KEY=your-tmdb-api-key
 OMDB_API_KEY=your-omdb-api-key
 ```
 
-Varlock validates these values and injects them into the Cloudflare development runtime. Then run:
+The Cloudflare Vite plugin loads these secrets into the local Worker. Then run:
 
 ```bash
 bun run dev
@@ -79,11 +81,9 @@ The app runs at `http://localhost:5173` by default.
 ## Scripts
 
 - `bun run dev` starts the Vite development server.
-- `bun run build` runs `tsc --build` and then creates the production Vite bundle.
-- `bun run build:analyze` builds with bundle analysis enabled outside Vercel.
+- `bun run build` generates Worker types, type-checks the app, and creates Cloudflare Build Output.
+- `bun run cf:types` regenerates Worker binding and runtime types from `cloudflare.config.ts`.
 - `bun run preview` serves the production build locally.
-- `bun run env:audit` checks environment-variable usage against `.env.schema`.
-- `bun run env:scan` scans tracked files for leaked sensitive values.
 - `bun run lint` runs `oxlint`.
 - `bun run lint:fix` runs `oxlint --fix`.
 - `bun run format` runs `oxfmt`.
@@ -98,12 +98,23 @@ The app runs at `http://localhost:5173` by default.
 - Theme preference is stored under the `watchly-ui-theme` local storage key.
 - The root layout mounts TanStack Query and Router devtools panels.
 
+## Cloudflare Workers Builds
+
+When switching the Worker to this configuration, use these commands in Cloudflare:
+
+| Setting                                         | Command                  |
+| ----------------------------------------------- | ------------------------ |
+| Build command                                   | `bun run typecheck`      |
+| Deploy command                                  | `bun run deploy`         |
+| Preview command, if Worker Previews are enabled | `bun run deploy:preview` |
+
+Each deploy command builds with the appropriate Cloudflare configuration. Set `TMDB_API_KEY` and `OMDB_API_KEY` as runtime secrets in **Production** and, if using branch previews, in **Previews Base**. The build itself can run without API credentials. Use separate credentials for Previews if available.
+
 ## API and Security Notes
 
 - TMDB is the primary data source for movies, TV, people, providers, and collections.
 - OMDb is used for supplemental IMDb and Rotten Tomatoes ratings when an IMDb ID is available.
-- Varlock manages and validates the API credentials declared in `.env.schema`. Values remain in the ignored `.env.local`, are accessed through typed `ENV` values by TanStack Start server functions, and are never included in client-side requests.
-- Cloudflare deployments use `varlock-wrangler`, which uploads sensitive values as Cloudflare secrets.
+- Server code reads API credentials through typed Cloudflare bindings.
 - The app has no authentication, no user accounts, and no user-generated content.
 
 ## License

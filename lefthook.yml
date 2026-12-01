@@ -4,8 +4,6 @@ assert_lefthook_installed: true
 pre-commit:
   parallel: true
   jobs:
-    - name: secrets
-      run: bun run env:scan --staged
     - name: lint
       glob: '*.{js,jsx,ts,tsx}'
       run: bun run lint:fix
