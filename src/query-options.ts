@@ -7,6 +7,7 @@ import {
   getOmdbRatings,
   getPersonDetails,
   getPopularPeople,
+  getSeasonDetails,
   getSeries,
   getSeriesDetails,
   getSeriesWatchProviders,
@@ -43,6 +44,12 @@ export const seriesIdQueryOptions = (seriesId: number) =>
   queryOptions({
     queryKey: ['series', seriesId],
     queryFn: () => getSeriesDetails({ data: { seriesId } }),
+  });
+
+export const seasonDetailsQueryOptions = ({ seriesId, seasonNumber }: { seriesId: number; seasonNumber: number }) =>
+  queryOptions({
+    queryKey: ['series', seriesId, 'season', seasonNumber],
+    queryFn: () => getSeasonDetails({ data: { seriesId, seasonNumber } }),
   });
 
 export const movieIdQueryOptions = (movieId: number) =>
