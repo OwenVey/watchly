@@ -3,19 +3,22 @@ import { createServerFn } from '@tanstack/react-start';
 import * as v from 'valibot';
 import { getOmdbApi, getTmdbApi } from '@/lib/api.server';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH, OMDB_ENABLED } from '@/lib/constants';
+import { fetchTmdbPageBatch, getTmdbIdKey, getTmdbMediaKey, TMDB_MAX_PAGE } from '@/lib/tmdb-pagination';
 import { MovieSearchSchema, SeriesSearchSchema, TrendingMediaTypeSchema } from '@/schemas';
 
-const PageSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
+const PageSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TMDB_MAX_PAGE));
 const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 const QuerySchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200));
+// Search is driven by an explicit "Load More" button, so fetch one page at a time.
+const SEARCH_PAGE_BATCH_SIZE = 1;
 
 export const getMovies = createServerFn({ method: 'GET' })
   .validator(v.object({ page: PageSchema, params: MovieSearchSchema }))
   .handler(async ({ data: { page, params } }) => {
     const tmdbApi = getTmdbApi();
-    const pagesToFetch = [page, page + 1, page + 2];
-    const responses = await Promise.all(
-      pagesToFetch.map((pageToFetch) =>
+    return fetchTmdbPageBatch(
+      page,
+      (pageToFetch) =>
         tmdbApi.discover.movie({
           page: pageToFetch,
           ...(params.adult !== DEFAULT_MOVIE_SEARCH.adult && { include_adult: params.adult }),
@@ -44,27 +47,17 @@ export const getMovies = createServerFn({ method: 'GET' })
             with_watch_providers: params.watchProviders.join('|'),
           }),
         }),
-      ),
+      getTmdbIdKey,
     );
-
-    const lastResponse = responses.at(-1);
-    return {
-      page: lastResponse?.page ?? 0,
-      results: Array.from(
-        new Map(responses.flatMap(({ results }) => results.map((movie) => [movie.id, movie]))).values(),
-      ),
-      totalPages: lastResponse?.total_pages ?? 0,
-      totalResults: lastResponse?.total_results ?? 0,
-    };
   });
 
 export const getSeries = createServerFn({ method: 'GET' })
   .validator(v.object({ page: PageSchema, params: SeriesSearchSchema }))
   .handler(async ({ data: { page, params } }) => {
     const tmdbApi = getTmdbApi();
-    const pagesToFetch = [page, page + 1, page + 2];
-    const responses = await Promise.all(
-      pagesToFetch.map((pageToFetch) =>
+    return fetchTmdbPageBatch(
+      page,
+      (pageToFetch) =>
         tmdbApi.discover.tv({
           page: pageToFetch,
           ...(params.adult !== DEFAULT_SERIES_SEARCH.adult && { include_adult: params.adult }),
@@ -93,18 +86,8 @@ export const getSeries = createServerFn({ method: 'GET' })
             with_watch_providers: params.watchProviders.join('|'),
           }),
         }),
-      ),
+      getTmdbIdKey,
     );
-
-    const lastResponse = responses.at(-1);
-    return {
-      page: lastResponse?.page ?? 0,
-      results: Array.from(
-        new Map(responses.flatMap(({ results }) => results.map((series) => [series.id, series]))).values(),
-      ),
-      totalPages: lastResponse?.total_pages ?? 0,
-      totalResults: lastResponse?.total_results ?? 0,
-    };
   });
 
 export const getSeriesDetails = createServerFn({ method: 'GET' })
@@ -152,26 +135,21 @@ export const getSeriesWatchProviders = createServerFn({ method: 'GET' }).handler
 export const searchMedia = createServerFn({ method: 'GET' })
   .validator(v.object({ page: PageSchema, query: QuerySchema }))
   .handler(async ({ data: { page, query } }) => {
-    const response = await getTmdbApi().search.multi({ query, page });
-    return { ...response, results: response.results.sort((a, b) => b.popularity - a.popularity) };
+    const tmdbApi = getTmdbApi();
+    const batch = await fetchTmdbPageBatch(
+      page,
+      (pageToFetch) => tmdbApi.search.multi({ query, page: pageToFetch }),
+      getTmdbMediaKey,
+      SEARCH_PAGE_BATCH_SIZE,
+    );
+    return { ...batch, results: batch.results.sort((a, b) => b.popularity - a.popularity) };
   });
 
 export const getPopularPeople = createServerFn({ method: 'GET' })
   .validator(v.object({ page: PageSchema }))
   .handler(async ({ data: { page } }) => {
     const tmdbApi = getTmdbApi();
-    const pagesToFetch = [page, page + 1, page + 2];
-    const responses = await Promise.all(
-      pagesToFetch.map((pageToFetch) => tmdbApi.people_lists.popular({ page: pageToFetch })),
-    );
-    const lastResponse = responses.at(-1);
-
-    return {
-      page: lastResponse?.page ?? 0,
-      results: responses.flatMap(({ results }) => results),
-      totalPages: lastResponse?.total_pages ?? 0,
-      totalResults: lastResponse?.total_results ?? 0,
-    };
+    return fetchTmdbPageBatch(page, (pageToFetch) => tmdbApi.people_lists.popular({ page: pageToFetch }), getTmdbIdKey);
   });
 
 export const getPersonDetails = createServerFn({ method: 'GET' })
@@ -190,22 +168,11 @@ export const getTrending = createServerFn({ method: 'GET' })
   )
   .handler(async ({ data: { media, page, timeWindow } }) => {
     const tmdbApi = getTmdbApi();
-    const pagesToFetch = [page, page + 1, page + 2];
-    const responses = await Promise.all(
-      pagesToFetch.map((pageToFetch) => tmdbApi.trending[media]({ page: pageToFetch, time_window: timeWindow })),
+    return fetchTmdbPageBatch(
+      page,
+      (pageToFetch) => tmdbApi.trending[media]({ page: pageToFetch, time_window: timeWindow }),
+      getTmdbMediaKey,
     );
-    const lastResponse = responses.at(-1);
-
-    return {
-      page: lastResponse?.page ?? 0,
-      results: Array.from(
-        new Map(
-          responses.flatMap(({ results }) => results).map((result) => [`${result.media_type}-${result.id}`, result]),
-        ).values(),
-      ),
-      totalPages: lastResponse?.total_pages ?? 0,
-      totalResults: lastResponse?.total_results ?? 0,
-    };
   });
 
 const mapSearchResultsToOptions = (results: Array<{ id: number; name: string }>) =>

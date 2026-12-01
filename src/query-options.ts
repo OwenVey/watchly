@@ -14,28 +14,30 @@ import {
   searchMedia,
 } from '@/lib/api.functions';
 import { OMDB_ENABLED } from '@/lib/constants';
+import type { TmdbPageBatch } from '@/lib/tmdb-pagination';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { TrendingMediaType } from '@/types';
 
 type ViewParam = 'cardSize' | 'showNames' | 'showRatings' | 'showYears';
 type QueryOptionsParams<T> = Omit<T, ViewParam>;
 
+const tmdbPaginationOptions = {
+  initialPageParam: 1,
+  getNextPageParam: (lastPage: Pick<TmdbPageBatch<unknown>, 'nextPage'>) => lastPage.nextPage,
+};
+
 export const movieQueryOptions = (params: QueryOptionsParams<MovieSearchParams>) =>
   infiniteQueryOptions({
     queryKey: ['movies', params],
     queryFn: ({ pageParam }) => getMovies({ data: { page: pageParam, params } }),
-    initialPageParam: 1,
-    getPreviousPageParam: (firstPage) => firstPage.page - 1,
-    getNextPageParam: (lastPage) => (lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined),
+    ...tmdbPaginationOptions,
   });
 
 export const seriesQueryOptions = (params: QueryOptionsParams<SeriesSearchParams>) =>
   infiniteQueryOptions({
     queryKey: ['series', params],
     queryFn: ({ pageParam }) => getSeries({ data: { page: pageParam, params } }),
-    initialPageParam: 1,
-    getPreviousPageParam: (firstPage) => firstPage.page - 1,
-    getNextPageParam: (lastPage) => (lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined),
+    ...tmdbPaginationOptions,
   });
 
 export const seriesIdQueryOptions = (seriesId: number) =>
@@ -78,19 +80,15 @@ export const searchQueryOptions = (query: string) =>
     queryKey: ['search', query],
     queryFn: ({ pageParam: page }) =>
       query.length === 0
-        ? { page, results: [], total_pages: 0, total_results: 0 }
+        ? { page, nextPage: undefined, results: [], totalResults: 0 }
         : searchMedia({ data: { query, page } }),
-    initialPageParam: 1,
-    getPreviousPageParam: (firstPage) => firstPage.page - 1,
-    getNextPageParam: (lastPage) => (lastPage.page < lastPage.total_pages ? lastPage.page + 1 : undefined),
+    ...tmdbPaginationOptions,
   });
 
 export const peopleQueryOptions = infiniteQueryOptions({
   queryKey: ['people'],
   queryFn: ({ pageParam }) => getPopularPeople({ data: { page: pageParam } }),
-  initialPageParam: 1,
-  getPreviousPageParam: (firstPage) => firstPage.page - 1,
-  getNextPageParam: (lastPage) => (lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined),
+  ...tmdbPaginationOptions,
 });
 
 export const personIdQueryOptions = (personId: number) =>
@@ -103,7 +101,5 @@ export const trendingQueryOptions = ({ media, timeWindow }: { media: TrendingMed
   infiniteQueryOptions({
     queryKey: ['trending', { media, timeWindow }],
     queryFn: ({ pageParam }) => getTrending({ data: { media, page: pageParam, timeWindow } }),
-    initialPageParam: 1,
-    getPreviousPageParam: (firstPage) => firstPage.page - 1,
-    getNextPageParam: (lastPage) => (lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined),
+    ...tmdbPaginationOptions,
   });

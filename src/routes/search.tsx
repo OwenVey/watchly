@@ -7,6 +7,7 @@ import { PersonCard } from '@/components/person-card';
 import { SeriesCard } from '@/components/series-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { searchQueryOptions } from '@/query-options';
 
 export const Route = createFileRoute('/search')({
@@ -35,13 +36,13 @@ export const Route = createFileRoute('/search')({
 function Search() {
   const { query } = Route.useSearch();
 
-  const { data, fetchNextPage, hasNextPage } = useSuspenseInfiniteQuery(searchQueryOptions(query));
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(searchQueryOptions(query));
 
   if (query.length === 0) {
     return <div className="mt-48 grid w-full place-items-center text-muted-foreground">Search in the input above</div>;
   }
 
-  if (data.pages[0]?.total_results === 0) {
+  if (data.pages[0]?.totalResults === 0) {
     return (
       <div className="mt-48 grid w-full place-items-center text-muted-foreground">
         No results for &quot;{query}&quot;
@@ -56,7 +57,7 @@ function Search() {
         {data.pages.map(({ page, results }) => (
           <React.Fragment key={page}>
             {results.map((result) => (
-              <li key={result.id}>
+              <li key={getTmdbMediaKey(result)}>
                 {result.media_type === 'movie' && <MovieCard movie={result} showBadge />}
                 {result.media_type === 'tv' && <SeriesCard series={result} showBadge />}
                 {result.media_type === 'person' && <PersonCard person={result} title={result.known_for_department} />}
@@ -66,7 +67,7 @@ function Search() {
         ))}
       </ul>
       <div className="mb-4 flex justify-center">
-        <Button variant="outline" onClick={() => fetchNextPage()} disabled={!hasNextPage}>
+        <Button variant="outline" onClick={() => fetchNextPage()} disabled={!hasNextPage || isFetchingNextPage}>
           Load More
         </Button>
       </div>

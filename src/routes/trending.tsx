@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
+import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
 import { TrendingMediaTypeSchema } from '@/schemas';
@@ -152,7 +153,7 @@ function Trending() {
         <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
           {data.pages.map(({ page, results }) =>
             results.map((result) => (
-              <li key={`${page}-${result.media_type}-${result.id}`}>
+              <li key={`${page}-${getTmdbMediaKey(result)}`}>
                 {result.media_type === 'movie' && (
                   <MovieCard
                     movie={result}
