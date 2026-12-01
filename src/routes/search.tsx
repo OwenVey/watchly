@@ -1,19 +1,17 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import React from 'react';
-import * as v from 'valibot';
 import { MovieCard } from '@/components/movie-card';
 import { PersonCard } from '@/components/person-card';
 import { SeriesCard } from '@/components/series-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { searchQueryOptions } from '@/query-options';
 
 export const Route = createFileRoute('/search')({
-  validateSearch: v.object({
-    query: v.fallback(v.string(), ''),
-  }),
+  validateSearch: SearchParamsSchema,
   search: {
     middlewares: [stripSearchParams({ query: '' })],
   },

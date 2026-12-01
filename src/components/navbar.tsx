@@ -1,12 +1,16 @@
 import { Accordion } from '@base-ui/react/accordion';
-import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { FilmIcon, MenuIcon, SearchIcon, TrendingUpIcon, TvIcon, UsersIcon, XIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { WatchlyLogo } from '@/components/logos/watchly-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
+import { normalizeSearchQuery } from '@/lib/search-query';
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 const LINKS = [
   {
@@ -35,9 +39,44 @@ const LINKS = [
 
 export function Navbar() {
   const navigate = useNavigate();
-  const query = useLocation({
-    select: (location) => location.search.query ?? '',
-  });
+  const router = useRouter();
+  const location = useLocation();
+  const isSearchPage = location.pathname === '/search';
+  const query = isSearchPage ? normalizeSearchQuery(location.search.query) : '';
+  const [draft, setDraft] = useState({ location, value: query });
+
+  const draftQuery = normalizeSearchQuery(draft.value);
+  const draftValue = draft.location === location || (query !== '' && draftQuery === query) ? draft.value : query;
+
+  if (draft.location !== location) {
+    setDraft({ location, value: draftValue });
+  }
+
+  useEffect(() => {
+    if (draft.location !== location || draftQuery === query) {
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      if (router.history.location.state.__TSR_key !== location.state.__TSR_key) {
+        return;
+      }
+
+      void navigate({
+        replace: isSearchPage,
+        search: { query: draftQuery },
+        to: '/search',
+      });
+    }, SEARCH_DEBOUNCE_MS);
+
+    // Cancel as soon as history changes, even while the next route is loading.
+    const unsubscribe = router.history.subscribe(() => clearTimeout(timeout));
+
+    return () => {
+      clearTimeout(timeout);
+      unsubscribe();
+    };
+  }, [draft, draftQuery, isSearchPage, location, navigate, query, router]);
 
   return (
     <Accordion.Root className="group sticky top-0 z-10 p-4 pb-0">
@@ -79,14 +118,9 @@ export function Navbar() {
             <div className="flex flex-1 justify-center gap-2 md:justify-end">
               <InputGroup className="mr-6 ml-8 max-w-96 md:mr-0 md:ml-2 md:max-w-52">
                 <InputGroupInput
-                  value={query}
-                  onChange={async (e) => {
-                    await navigate({
-                      replace: true,
-                      search: { query: e.target.value },
-                      to: '/search',
-                    });
-                  }}
+                  value={draftValue}
+                  onChange={(event) => setDraft({ location, value: event.target.value })}
+                  aria-label="Search"
                   id="inline-start-input"
                   placeholder="Search..."
                 />

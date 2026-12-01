@@ -13,6 +13,7 @@ import {
   getTrending,
   searchMedia,
 } from '@/lib/api.functions';
+import { normalizeSearchQuery } from '@/lib/search-query';
 import type { TmdbPageBatch } from '@/lib/tmdb-pagination';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { TrendingMediaType } from '@/types';
@@ -74,8 +75,9 @@ export const seriesWatchProvidersQueryOptions = queryOptions({
   queryFn: () => getSeriesWatchProviders(),
 });
 
-export const searchQueryOptions = (query: string) =>
-  infiniteQueryOptions({
+export const searchQueryOptions = (input: string) => {
+  const query = normalizeSearchQuery(input);
+  return infiniteQueryOptions({
     queryKey: ['search', query],
     queryFn: ({ pageParam: page }) =>
       query.length === 0
@@ -83,6 +85,7 @@ export const searchQueryOptions = (query: string) =>
         : searchMedia({ data: { query, page } }),
     ...tmdbPaginationOptions,
   });
+};
 
 export const peopleQueryOptions = infiniteQueryOptions({
   queryKey: ['people'],
