@@ -50,6 +50,7 @@ export const seasonDetailsQueryOptions = ({ seriesId, seasonNumber }: { seriesId
   queryOptions({
     queryKey: ['series', seriesId, 'season', seasonNumber],
     queryFn: () => getSeasonDetails({ data: { seriesId, seasonNumber } }),
+    retry: 1,
   });
 
 export const movieIdQueryOptions = (movieId: number) =>

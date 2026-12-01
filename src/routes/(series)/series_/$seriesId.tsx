@@ -245,7 +245,7 @@ function RouteComponent() {
           {series.seasons && (
             <div>
               <h2 className="text-2xl leading-5 font-semibold text-foreground">Seasons</h2>
-              <Accordion.Root multiple className="mt-3 flex flex-col gap-2">
+              <Accordion.Root key={series.id} multiple className="mt-3 flex flex-col gap-2">
                 {series.seasons?.map((season) => (
                   <Accordion.Item
                     key={season.id}
