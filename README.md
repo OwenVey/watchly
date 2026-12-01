@@ -82,7 +82,8 @@ The app runs at `http://localhost:5173` by default.
 
 - `bun run dev` starts the Vite development server.
 - `bun run build` generates Worker types, type-checks the app, and creates Cloudflare Build Output.
-- `bun run cf:types` regenerates Worker binding and runtime types from `cloudflare.config.ts`.
+- `bun run cf:types` regenerates Worker binding and runtime types from `cloudflare.config.ts` (also runs on install via `prepare` and before `typecheck`).
+- `bun run typecheck` regenerates Worker types and runs `tsc --noEmit`.
 - `bun run preview` serves the production build locally.
 - `bun run lint` runs `oxlint`.
 - `bun run lint:fix` runs `oxlint --fix`.

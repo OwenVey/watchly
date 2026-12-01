@@ -11,9 +11,9 @@
     "dev": "vite",
     "format": "oxfmt",
     "knip": "knip",
-    "lint": "bun run cf:types && oxlint",
-    "lint:fix": "bun run cf:types && oxlint --fix",
-    "prepare": "lefthook install",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "prepare": "lefthook install && cf workers types",
     "preview": "vite preview",
     "test": "bun test",
     "typecheck": "bun run cf:types && tsc --noEmit"

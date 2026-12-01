@@ -13,7 +13,6 @@ import {
   getTrending,
   searchMedia,
 } from '@/lib/api.functions';
-import { OMDB_ENABLED } from '@/lib/constants';
 import type { TmdbPageBatch } from '@/lib/tmdb-pagination';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { TrendingMediaType } from '@/types';
@@ -61,8 +60,8 @@ export const collectionIdQueryOptions = (collectionId: number) =>
 export const omdbQueryOptions = (imdbId?: string) =>
   queryOptions({
     queryKey: ['omdb', imdbId ?? null],
-    queryFn: () => (OMDB_ENABLED && imdbId ? getOmdbRatings({ data: { imdbId } }) : null),
-    enabled: OMDB_ENABLED && Boolean(imdbId),
+    queryFn: () => (imdbId ? getOmdbRatings({ data: { imdbId } }) : null),
+    enabled: Boolean(imdbId),
   });
 
 export const movieWatchProvidersQueryOptions = queryOptions({

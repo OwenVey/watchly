@@ -29,6 +29,10 @@ export const getTmdbApi = (): TMDB =>
   });
 
 export const getOmdbApi = () => {
+  if (!env.OMDB_API_KEY) {
+    return null;
+  }
+
   return createFetch({
     baseURL: 'https://www.omdbapi.com',
     query: { apikey: env.OMDB_API_KEY },

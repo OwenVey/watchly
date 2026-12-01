@@ -4,14 +4,10 @@ dist
 dist-ssr
 *.local
 .env*
-!.env.example
 .dev.vars*
-.nitro
 .tanstack
 .cloudflare/
 .wrangler
-.output
-.vinxi
 __unconfig*
 todos.json
 *.tsbuildinfo
