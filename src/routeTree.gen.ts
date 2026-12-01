@@ -310,7 +310,7 @@ declare module '@tanstack/react-router' {
     '/(movies)/_sidebar': {
       id: '/(movies)/_sidebar'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof moviesSidebarRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -324,7 +324,7 @@ declare module '@tanstack/react-router' {
     '/(series)/_sidebar': {
       id: '/(series)/_sidebar'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof seriesSidebarRouteImport
       parentRoute: typeof rootRouteImport
     }

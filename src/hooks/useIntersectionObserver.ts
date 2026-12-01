@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 type State = {
   isIntersecting: boolean;
@@ -35,9 +35,9 @@ export function useIntersectionObserver({
     entry: undefined,
   }));
 
-  const callbackRef = useRef<UseIntersectionObserverOptions['onChange']>(undefined);
-
-  callbackRef.current = onChange;
+  const onIntersectionChange = useEffectEvent((isIntersecting: boolean, entry: IntersectionObserverEntry) => {
+    onChange?.(isIntersecting, entry);
+  });
 
   const frozen = state.entry?.isIntersecting && freezeOnceVisible;
 
@@ -63,9 +63,7 @@ export function useIntersectionObserver({
 
           setState({ isIntersecting, entry });
 
-          if (callbackRef.current) {
-            callbackRef.current(isIntersecting, entry);
-          }
+          onIntersectionChange(isIntersecting, entry);
 
           if (isIntersecting && freezeOnceVisible && unobserve) {
             unobserve();
