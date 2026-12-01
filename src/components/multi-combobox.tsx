@@ -15,6 +15,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/components/ui/combobox';
+import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
 import type { Option } from '@/types';
 
 export default function MultiCombobox({
@@ -42,7 +43,7 @@ export default function MultiCombobox({
   const anchor = useComboboxAnchor();
   const [search, setSearch] = React.useState('');
   const debouncedSearch = useDebounce(search, searchDebounceMs);
-  const normalizedSearch = debouncedSearch.trim();
+  const normalizedSearch = debouncedSearch.trim().slice(0, SEARCH_QUERY_MAX_LENGTH);
   const shouldSearch = Boolean(onSearch) && normalizedSearch.length >= searchMinLength;
 
   // oxlint-disable-next-line @tanstack/query/exhaustive-deps
@@ -87,6 +88,7 @@ export default function MultiCombobox({
               <ComboboxChipsInput
                 placeholder={values?.length ? undefined : placeholder}
                 value={search}
+                maxLength={SEARCH_QUERY_MAX_LENGTH}
                 onChange={(event) => {
                   setSearch(event.target.value);
                 }}

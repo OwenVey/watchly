@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
-import { normalizeSearchQuery } from '@/lib/search-query';
+import { isSearchPathname, normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -37,19 +37,30 @@ const LINKS = [
   },
 ];
 
+type SearchDraft = {
+  /** Location the draft was last reconciled with. */
+  location: unknown;
+  /** Query this input last sent to the URL, so its own navigation does not reset the draft. */
+  sentQuery: string | null;
+  value: string;
+};
+
 export function Navbar() {
   const navigate = useNavigate();
   const router = useRouter();
   const location = useLocation();
-  const isSearchPage = location.pathname === '/search';
+  const isSearchPage = isSearchPathname(location.pathname);
   const query = isSearchPage ? normalizeSearchQuery(location.search.query) : '';
-  const [draft, setDraft] = useState({ location, value: query });
+  const [draft, setDraft] = useState<SearchDraft>({ location, sentQuery: null, value: query });
 
-  const draftQuery = normalizeSearchQuery(draft.value);
-  const draftValue = draft.location === location || (query !== '' && draftQuery === query) ? draft.value : query;
+  // Keep the typed text when the location change is this input's own navigation;
+  // any other change (back/forward, links, direct URLs) resets the draft to the URL.
+  const isOwnNavigation = isSearchPage && draft.sentQuery === query;
+  const draftValue = draft.location === location || isOwnNavigation ? draft.value : query;
+  const draftQuery = normalizeSearchQuery(draftValue);
 
   if (draft.location !== location) {
-    setDraft({ location, value: draftValue });
+    setDraft({ location, sentQuery: isOwnNavigation ? draft.sentQuery : null, value: draftValue });
   }
 
   useEffect(() => {
@@ -62,6 +73,7 @@ export function Navbar() {
         return;
       }
 
+      setDraft((current) => ({ ...current, sentQuery: draftQuery }));
       void navigate({
         replace: isSearchPage,
         search: { query: draftQuery },
@@ -76,7 +88,7 @@ export function Navbar() {
       clearTimeout(timeout);
       unsubscribe();
     };
-  }, [draft, draftQuery, isSearchPage, location, navigate, query, router]);
+  }, [draft.location, draftQuery, isSearchPage, location, navigate, query, router]);
 
   return (
     <Accordion.Root className="group sticky top-0 z-10 p-4 pb-0">
@@ -119,7 +131,11 @@ export function Navbar() {
               <InputGroup className="mr-6 ml-8 max-w-96 md:mr-0 md:ml-2 md:max-w-52">
                 <InputGroupInput
                   value={draftValue}
-                  onChange={(event) => setDraft({ location, value: event.target.value })}
+                  maxLength={SEARCH_QUERY_MAX_LENGTH}
+                  onChange={(event) => {
+                    const { value } = event.target;
+                    setDraft((current) => ({ ...current, value }));
+                  }}
                   aria-label="Search"
                   id="inline-start-input"
                   placeholder="Search..."
