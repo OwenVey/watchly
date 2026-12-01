@@ -43,7 +43,7 @@ export default function MultiCombobox({
   const anchor = useComboboxAnchor();
   const [search, setSearch] = React.useState('');
   const debouncedSearch = useDebounce(search, searchDebounceMs);
-  const normalizedSearch = debouncedSearch.trim().slice(0, SEARCH_QUERY_MAX_LENGTH);
+  const normalizedSearch = debouncedSearch.trim().slice(0, SEARCH_QUERY_MAX_LENGTH).trim();
   const shouldSearch = Boolean(onSearch) && normalizedSearch.length >= searchMinLength;
 
   // oxlint-disable-next-line @tanstack/query/exhaustive-deps

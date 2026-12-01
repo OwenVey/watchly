@@ -40,6 +40,8 @@ const LINKS = [
 type SearchDraft = {
   /** Location the draft was last reconciled with. */
   location: unknown;
+  /** History key of the in-flight navigation started by this input, if any. */
+  sentLocationKey: string | null;
   /** Query this input last sent to the URL, so its own navigation does not reset the draft. */
   sentQuery: string | null;
   value: string;
@@ -51,7 +53,12 @@ export function Navbar() {
   const location = useLocation();
   const isSearchPage = isSearchPathname(location.pathname);
   const query = isSearchPage ? normalizeSearchQuery(location.search.query) : '';
-  const [draft, setDraft] = useState<SearchDraft>({ location, sentQuery: null, value: query });
+  const [draft, setDraft] = useState<SearchDraft>({
+    location,
+    sentLocationKey: null,
+    sentQuery: null,
+    value: query,
+  });
 
   // Keep the typed text when the location change is this input's own navigation;
   // any other change (back/forward, links, direct URLs) resets the draft to the URL.
@@ -60,25 +67,27 @@ export function Navbar() {
   const draftQuery = normalizeSearchQuery(draftValue);
 
   if (draft.location !== location) {
-    setDraft({ location, sentQuery: isOwnNavigation ? draft.sentQuery : null, value: draftValue });
+    setDraft({ location, sentLocationKey: null, sentQuery: null, value: draftValue });
   }
 
   useEffect(() => {
-    if (draft.location !== location || draftQuery === query) {
+    if (draft.location !== location || draftQuery === query || draftQuery === draft.sentQuery) {
       return;
     }
 
+    const expectedHistoryKey = draft.sentLocationKey ?? location.state.__TSR_key;
     const timeout = setTimeout(() => {
-      if (router.history.location.state.__TSR_key !== location.state.__TSR_key) {
+      if (router.history.location.state.__TSR_key !== expectedHistoryKey) {
         return;
       }
 
-      setDraft((current) => ({ ...current, sentQuery: draftQuery }));
       void navigate({
-        replace: isSearchPage,
+        replace: isSearchPage || draft.sentLocationKey !== null,
         search: { query: draftQuery },
         to: '/search',
       });
+      const sentLocationKey = router.history.location.state.__TSR_key ?? null;
+      setDraft((current) => ({ ...current, sentLocationKey, sentQuery: draftQuery }));
     }, SEARCH_DEBOUNCE_MS);
 
     // Cancel as soon as history changes, even while the next route is loading.
@@ -88,7 +97,17 @@ export function Navbar() {
       clearTimeout(timeout);
       unsubscribe();
     };
-  }, [draft.location, draftQuery, isSearchPage, location, navigate, query, router]);
+  }, [
+    draft.location,
+    draft.sentLocationKey,
+    draft.sentQuery,
+    draftQuery,
+    isSearchPage,
+    location,
+    navigate,
+    query,
+    router,
+  ]);
 
   return (
     <Accordion.Root className="group sticky top-0 z-10 p-4 pb-0">
