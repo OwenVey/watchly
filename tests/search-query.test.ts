@@ -2,7 +2,6 @@ import { strictEqual } from 'node:assert';
 import { test } from 'node:test';
 import * as v from 'valibot';
 import {
-  isSearchPathname,
   normalizeSearchQuery,
   SEARCH_QUERY_MAX_LENGTH,
   SearchParamsSchema,
@@ -32,13 +31,4 @@ void test('caps search terms at the shared maximum length', () => {
   strictEqual(SEARCH_QUERY_MAX_LENGTH, 200);
   strictEqual(normalizeSearchQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH)).length, SEARCH_QUERY_MAX_LENGTH);
   strictEqual(normalizeSearchQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH + 1)), '');
-});
-
-void test('recognizes the search page with or without a trailing slash', () => {
-  for (const pathname of ['/search', '/search/', '/search//']) {
-    strictEqual(isSearchPathname(pathname), true);
-  }
-  for (const pathname of ['/', '/searches', '/movies', '/search/extra']) {
-    strictEqual(isSearchPathname(pathname), false);
-  }
 });

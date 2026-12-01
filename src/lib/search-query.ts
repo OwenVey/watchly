@@ -12,7 +12,3 @@ export const normalizeSearchQuery = (value: unknown): string => {
   const result = v.safeParse(SearchQuerySchema, value);
   return result.success ? result.output : '';
 };
-
-const TRAILING_SLASHES = /\/+$/;
-
-export const isSearchPathname = (pathname: string): boolean => pathname.replace(TRAILING_SLASHES, '') === '/search';
