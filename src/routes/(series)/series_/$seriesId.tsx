@@ -1,10 +1,9 @@
 import { Accordion } from '@base-ui/react/accordion';
-import type { LanguageISO6391, TVSeason } from '@lorenzopant/tmdb';
+import type { LanguageISO6391 } from '@lorenzopant/tmdb';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
-import { ChevronDownIcon, ImageIcon, StarIcon, TagIcon, TvIcon } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDownIcon, ImageIcon, RotateCwIcon, StarIcon, TagIcon, TvIcon } from 'lucide-react';
 import * as v from 'valibot';
 import { CardCarousel } from '@/components/card-carousel';
 import { ImdbLogo } from '@/components/logos/imdb-logo';
@@ -15,14 +14,15 @@ import { PersonCard } from '@/components/person-card';
 import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { getSeasonDetails } from '@/lib/api.functions';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
-import { omdbQueryOptions, seriesIdQueryOptions } from '@/query-options';
+import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
 import { SeriesIdParamsSchema } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
@@ -42,8 +42,6 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
 
 function RouteComponent() {
   const { seriesId } = Route.useParams();
-
-  const [seasonDetails, setSeasonDetails] = useState<Map<string, TVSeason>>(new Map());
 
   const { data: series } = useSuspenseQuery(seriesIdQueryOptions(seriesId));
   const { data: omdb } = useQuery(omdbQueryOptions(series.external_ids.imdb_id));
@@ -247,20 +245,7 @@ function RouteComponent() {
           {series.seasons && (
             <div>
               <h2 className="text-2xl leading-5 font-semibold text-foreground">Seasons</h2>
-              <Accordion.Root
-                multiple
-                className="mt-3 flex flex-col gap-2"
-                onValueChange={async (seasonNumbers) => {
-                  for (const seasonNumber of seasonNumbers) {
-                    if (!seasonDetails.has(seasonNumber)) {
-                      const details = await getSeasonDetails({
-                        data: { seriesId: series.id, seasonNumber: Number(seasonNumber) },
-                      });
-                      setSeasonDetails((prev) => new Map(prev).set(seasonNumber, details));
-                    }
-                  }
-                }}
-              >
+              <Accordion.Root key={series.id} multiple className="mt-3 flex flex-col gap-2">
                 {series.seasons?.map((season) => (
                   <Accordion.Item
                     key={season.id}
@@ -308,49 +293,11 @@ function RouteComponent() {
                       </Accordion.Trigger>
                     </Accordion.Header>
                     <Accordion.Panel className="rounded-b-lg border-x border-b bg-card/50">
-                      {(() => {
-                        const currentSeasonDetails = seasonDetails.get(season.season_number.toString());
-                        if (!currentSeasonDetails) return <div className="p-4 text-muted-foreground">Loading...</div>;
-                        return (
-                          <ul className="divide-y">
-                            {currentSeasonDetails.episodes.map((episode) => (
-                              <li key={episode.id} className="relative flex gap-4 p-4">
-                                <Badge variant="secondary" className="absolute top-4 right-4">
-                                  <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-                                  {voteAverageToPercentage(episode.vote_average)}
-                                </Badge>
-
-                                {episode.still_path ? (
-                                  <img
-                                    width={142}
-                                    height={80}
-                                    className="h-20 w-auto rounded shadow-lg"
-                                    src={episode.still_path}
-                                    alt={`episode still of ${episode.name}`}
-                                  />
-                                ) : (
-                                  <div className="grid h-20 w-35.5 place-items-center rounded-md bg-card shadow-lg">
-                                    <ImageIcon className="size-6 text-muted-foreground" />
-                                  </div>
-                                )}
-                                <div className="flex flex-col">
-                                  <div className="flex items-baseline gap-2">
-                                    <div className="font-medium text-muted-foreground">{episode.episode_number}.</div>
-                                    <div className="flex flex-col">
-                                      <div className="leading-none font-medium text-foreground">{episode.name}</div>
-                                      <div className="mt-0.5 text-sm font-medium text-muted-foreground">
-                                        {episode.air_date && formatCalendarDate(episode.air_date)}
-                                        {episode.runtime && ` ⋅ ${formatMinutesToHHMM(episode.runtime)}`}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <p className="mt-4 text-sm text-muted-foreground italic">{episode.overview}</p>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        );
-                      })()}
+                      <SeasonEpisodes
+                        seriesId={series.id}
+                        seasonNumber={season.season_number}
+                        episodeCount={season.episode_count}
+                      />
                     </Accordion.Panel>
                   </Accordion.Item>
                 ))}
@@ -430,5 +377,89 @@ function RouteComponent() {
         )}
       </div>
     </PaddedLayout>
+  );
+}
+
+const MAX_SKELETON_EPISODES = 4;
+
+type SeasonEpisodesProps = {
+  seriesId: number;
+  seasonNumber: number;
+  episodeCount: number;
+};
+
+function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodesProps) {
+  const { data, isPending, isError, isFetching, refetch } = useQuery(
+    seasonDetailsQueryOptions({ seriesId, seasonNumber }),
+  );
+
+  if (isPending) {
+    return (
+      <ul className="divide-y" aria-busy="true" aria-label="Loading episodes">
+        {Array.from({ length: Math.min(episodeCount, MAX_SKELETON_EPISODES) }, (_, index) => (
+          <li key={index} className="flex gap-4 p-4">
+            <Skeleton className="h-20 w-35.5 shrink-0 rounded" />
+            <div className="flex w-full flex-col gap-2">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-3 w-1/4" />
+              <Skeleton className="mt-2 h-3 w-full" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-3 p-6 text-center">
+        <p className="text-sm text-muted-foreground">Couldn&apos;t load episodes for this season.</p>
+        <Button variant="outline" size="sm" disabled={isFetching} onClick={() => void refetch()}>
+          <RotateCwIcon className={isFetching ? 'animate-spin' : undefined} aria-hidden />
+          {isFetching ? 'Retrying…' : 'Retry'}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="divide-y">
+      {data.episodes.map((episode) => (
+        <li key={episode.id} className="relative flex gap-4 p-4">
+          <Badge variant="secondary" className="absolute top-4 right-4">
+            <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+            {voteAverageToPercentage(episode.vote_average)}
+          </Badge>
+
+          {episode.still_path ? (
+            <img
+              width={142}
+              height={80}
+              className="h-20 w-auto rounded shadow-lg"
+              src={episode.still_path}
+              alt={`episode still of ${episode.name}`}
+            />
+          ) : (
+            <div className="grid h-20 w-35.5 place-items-center rounded-md bg-card shadow-lg">
+              <ImageIcon className="size-6 text-muted-foreground" />
+            </div>
+          )}
+          <div className="flex flex-col">
+            <div className="flex items-baseline gap-2">
+              <div className="font-medium text-muted-foreground">{episode.episode_number}.</div>
+              <div className="flex flex-col">
+                <div className="leading-none font-medium text-foreground">{episode.name}</div>
+                <div className="mt-0.5 text-sm font-medium text-muted-foreground">
+                  {episode.air_date && formatCalendarDate(episode.air_date)}
+                  {episode.runtime && ` ⋅ ${formatMinutesToHHMM(episode.runtime)}`}
+                </div>
+              </div>
+            </div>
+            <p className="mt-4 text-sm text-muted-foreground italic">{episode.overview}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
