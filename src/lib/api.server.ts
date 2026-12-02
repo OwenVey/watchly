@@ -69,16 +69,12 @@ const omdbSchema = createSchema(
   { strict: true },
 );
 
-const OMDB_TIMEOUT_MS = 2500;
-
 const createOmdbApi = (apiKey: string) =>
   createFetch({
     baseURL: 'https://www.omdbapi.com',
     query: { apikey: apiKey },
     throw: true,
     schema: omdbSchema,
-    // Cap how long the streamed ratings row can stay pending on a slow OMDb response.
-    timeout: OMDB_TIMEOUT_MS,
   });
 
 let omdb: { apiKey: string; client: ReturnType<typeof createOmdbApi> } | undefined;

@@ -71,15 +71,16 @@ export type OmdbRatings = NonNullable<Awaited<ReturnType<typeof getOmdbRatings>>
 export const omdbQueryOptions = (imdbId: string) =>
   queryOptions({
     queryKey: ['omdb', imdbId],
-    // Ratings are supplementary and read with `useSuspenseQuery`, so a failed or timed-out OMDb
-    // lookup resolves to "no ratings" instead of throwing to the route's error boundary.
-    queryFn: async (): Promise<OmdbRatings | null> => {
+    // Keep the ratings row usable on failure and let the next visit retry.
+    queryFn: async () => {
       try {
-        return await getOmdbRatings({ data: { imdbId } });
+        const ratings = await getOmdbRatings({ data: { imdbId } });
+        return { ratings, retryable: false };
       } catch {
-        return null;
+        return { ratings: null, retryable: true };
       }
     },
+    staleTime: (query) => (query.state.data?.retryable ? 0 : Number.POSITIVE_INFINITY),
   });
 
 export const movieWatchProvidersQueryOptions = queryOptions({

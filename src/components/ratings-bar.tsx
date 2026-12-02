@@ -46,8 +46,10 @@ function StreamedRatingsRow({
   getRatings,
   className,
 }: Pick<RatingsBarProps, 'getRatings' | 'className'> & { imdbId: string }) {
-  const { data: omdb } = useSuspenseQuery(omdbQueryOptions(imdbId));
-  return <RatingsRow ratings={getRatings(omdb)} className={className} />;
+  const {
+    data: { ratings },
+  } = useSuspenseQuery(omdbQueryOptions(imdbId));
+  return <RatingsRow ratings={getRatings(ratings)} className={className} />;
 }
 
 function RatingsRow({
