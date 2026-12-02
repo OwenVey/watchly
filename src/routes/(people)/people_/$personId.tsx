@@ -98,7 +98,7 @@ function Person() {
           <img
             fetchPriority="high"
             decoding="async"
-            className="aspect-2/3 w-48 rounded-xl shadow-lg"
+            className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg"
             width={192}
             height={288}
             src={person.profile_path}
@@ -106,7 +106,7 @@ function Person() {
             style={{ viewTransitionName: `person-profile-${person.id}` }}
           />
         ) : (
-          <div className="grid aspect-2/3 h-auto w-48 place-items-center rounded-xl bg-card shadow-lg">
+          <div className="grid aspect-2/3 w-48 shrink-0 place-items-center rounded-xl bg-card shadow-lg">
             <div className="grid size-24 place-items-center rounded-full border bg-muted">
               <UserRoundIcon className="size-8 text-muted-foreground" />
             </div>

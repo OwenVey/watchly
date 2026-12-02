@@ -169,7 +169,7 @@ function RouteComponent() {
               <img
                 fetchPriority="high"
                 decoding="async"
-                className="w-48 rounded-xl shadow-lg"
+                className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg"
                 width={192}
                 height={288}
                 src={series.poster_path}
@@ -177,7 +177,7 @@ function RouteComponent() {
                 style={{ viewTransitionName: `series-poster-${series.id}` }}
               />
             ) : (
-              <div className="grid aspect-2/3 h-auto w-48 place-items-center rounded-xl bg-card shadow-lg">
+              <div className="grid aspect-2/3 w-48 shrink-0 place-items-center rounded-xl bg-card shadow-lg">
                 <div className="grid size-24 place-items-center rounded-full border bg-muted">
                   <TvIcon className="size-8 text-muted-foreground" />
                 </div>
@@ -273,14 +273,14 @@ function RouteComponent() {
                             <img
                               loading="lazy"
                               decoding="async"
-                              className="w-12 rounded-md shadow-lg"
+                              className="aspect-2/3 w-12 shrink-0 self-start rounded-md object-cover shadow-lg"
                               width={48}
                               height={72}
                               src={season.poster_path}
                               alt={`season poster of ${season.name}`}
                             />
                           ) : (
-                            <div className="grid aspect-2/3 h-auto w-12 place-items-center rounded-md bg-card shadow-lg">
+                            <div className="grid aspect-2/3 w-12 shrink-0 place-items-center self-start rounded-md bg-card shadow-lg">
                               <ImageIcon className="size-6 text-muted-foreground" />
                             </div>
                           )}
@@ -435,12 +435,12 @@ function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodes
               decoding="async"
               width={142}
               height={80}
-              className="h-20 w-auto rounded shadow-lg"
+              className="h-20 w-35.5 shrink-0 rounded-md object-cover shadow-lg"
               src={episode.still_path}
               alt={`episode still of ${episode.name}`}
             />
           ) : (
-            <div className="grid h-20 w-35.5 place-items-center rounded-md bg-card shadow-lg">
+            <div className="grid h-20 w-35.5 shrink-0 place-items-center rounded-md bg-card shadow-lg">
               <ImageIcon className="size-6 text-muted-foreground" />
             </div>
           )}
