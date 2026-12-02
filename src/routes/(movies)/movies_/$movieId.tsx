@@ -236,7 +236,7 @@ function Movie() {
               )}
               {movie.runtime && (
                 <div className="flex items-center gap-1">
-                  <ClockIcon className="size-4 text-accent" />
+                  <ClockIcon className="size-4 text-muted-foreground" />
                   <span className="text-sm font-medium whitespace-nowrap text-foreground">
                     {formatMinutesToHHMM(movie.runtime)}
                   </span>
