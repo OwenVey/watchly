@@ -1,11 +1,11 @@
 import { Accordion } from '@base-ui/react/accordion';
-import { Link, useLocation, useNavigate } from '@tanstack/react-router';
-import { FilmIcon, MenuIcon, SearchIcon, TrendingUpIcon, TvIcon, UsersIcon, XIcon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { FilmIcon, MenuIcon, TrendingUpIcon, TvIcon, UsersIcon, XIcon } from 'lucide-react';
 import { WatchlyLogo } from '@/components/logos/watchly-logo';
+import { NavbarSearch } from '@/components/navbar-search';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
 
 const LINKS = [
@@ -34,11 +34,6 @@ const LINKS = [
 ];
 
 export function Navbar() {
-  const navigate = useNavigate();
-  const query = useLocation({
-    select: (location) => location.search.query ?? '',
-  });
-
   return (
     <Accordion.Root className="group sticky top-0 z-10 p-4 pb-0">
       <Accordion.Item>
@@ -77,23 +72,7 @@ export function Navbar() {
             </div>
 
             <div className="flex flex-1 justify-center gap-2 md:justify-end">
-              <InputGroup className="mr-6 ml-8 max-w-96 md:mr-0 md:ml-2 md:max-w-52">
-                <InputGroupInput
-                  value={query}
-                  onChange={async (e) => {
-                    await navigate({
-                      replace: true,
-                      search: { query: e.target.value },
-                      to: '/search',
-                    });
-                  }}
-                  id="inline-start-input"
-                  placeholder="Search..."
-                />
-                <InputGroupAddon align="inline-start">
-                  <SearchIcon className="text-muted-foreground" />
-                </InputGroupAddon>
-              </InputGroup>
+              <NavbarSearch />
 
               <div className="hidden md:block">
                 <ThemeToggle />

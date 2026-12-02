@@ -3,12 +3,12 @@ import { createServerFn } from '@tanstack/react-start';
 import * as v from 'valibot';
 import { getOmdbApi, getTmdbApi } from '@/lib/api.server';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
+import { SearchQuerySchema } from '@/lib/search-query';
 import { fetchTmdbPageBatch, getTmdbIdKey, getTmdbMediaKey, TMDB_MAX_PAGE } from '@/lib/tmdb-pagination';
 import { MovieSearchSchema, SeriesSearchSchema, TrendingMediaTypeSchema } from '@/schemas';
 
 const PageSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TMDB_MAX_PAGE));
 const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
-const QuerySchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200));
 // Search is driven by an explicit "Load More" button, so fetch one page at a time.
 const SEARCH_PAGE_BATCH_SIZE = 1;
 
@@ -134,7 +134,7 @@ export const getSeriesWatchProviders = createServerFn({ method: 'GET' }).handler
 );
 
 export const searchMedia = createServerFn({ method: 'GET' })
-  .validator(v.object({ page: PageSchema, query: QuerySchema }))
+  .validator(v.object({ page: PageSchema, query: SearchQuerySchema }))
   .handler(async ({ data: { page, query } }) => {
     const tmdbApi = getTmdbApi();
     const batch = await fetchTmdbPageBatch(
@@ -180,14 +180,14 @@ const mapSearchResultsToOptions = (results: Array<{ id: number; name: string }>)
   results.map(({ id, name }) => ({ value: id.toString(), label: name }));
 
 export const searchKeywords = createServerFn({ method: 'GET' })
-  .validator(v.object({ query: QuerySchema }))
+  .validator(v.object({ query: SearchQuerySchema }))
   .handler(async ({ data: { query } }) => {
     const { results } = await getTmdbApi().search.keyword({ query });
     return mapSearchResultsToOptions(results);
   });
 
 export const searchCompanies = createServerFn({ method: 'GET' })
-  .validator(v.object({ query: QuerySchema }))
+  .validator(v.object({ query: SearchQuerySchema }))
   .handler(async ({ data: { query } }) => {
     const { results } = await getTmdbApi().search.company({ query });
     return mapSearchResultsToOptions(results);
