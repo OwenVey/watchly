@@ -5,7 +5,7 @@ import { PaddedLayout } from '@/components/padded-layout';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { movieIdQueryOptions } from '@/query-options';
+import { movieCreditsQueryOptions } from '@/query-options';
 import { MovieIdParamsSchema } from '@/schemas';
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId_/crew')({
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/crew')({
     stringify: (params) => ({ movieId: params.movieId.toString() }),
   },
 
-  loader: ({ context, params }) => context.queryClient.prefetchQuery(movieIdQueryOptions(params.movieId)),
+  loader: ({ context, params }) => context.queryClient.prefetchQuery(movieCreditsQueryOptions(params.movieId)),
   headers: routeCacheHeaders('entityDetails'),
   pendingMs: 0,
   pendingComponent: GridPending,
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/crew')({
 
 function Crew() {
   const { movieId } = Route.useParams();
-  const { data: movie } = useSuspenseQuery(movieIdQueryOptions(movieId));
+  const { data: movie } = useSuspenseQuery(movieCreditsQueryOptions(movieId));
 
   return (
     <PaddedLayout>
@@ -31,7 +31,7 @@ function Crew() {
       <h2 className="text-muted-foreground">{movie.title}</h2>
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
         {movie.credits.crew.map((person) => (
-          <PersonCard key={`${person.id}-${person.job}`} person={person} title={person.job} />
+          <PersonCard key={person.credit_id} person={person} title={person.job} />
         ))}
       </div>
     </PaddedLayout>

@@ -2,6 +2,8 @@ import { Slider as SliderPrimitive } from '@base-ui/react/slider';
 import { cn } from '@/lib/utils';
 
 interface SliderProps extends SliderPrimitive.Root.Props {
+  groupLabel?: string;
+  getAriaLabel?: SliderPrimitive.Thumb.Props['getAriaLabel'];
   labelPosition?: 'top' | 'bottom';
   label?: (value: number | undefined) => React.ReactNode;
 }
@@ -12,6 +14,8 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  groupLabel,
+  getAriaLabel,
   label,
   labelPosition = 'bottom',
   ...props
@@ -30,6 +34,11 @@ function Slider({
       thumbCollisionBehavior="none"
       {...props}
     >
+      {groupLabel && (
+        <SliderPrimitive.Label className="mb-2.5 text-sm leading-none font-medium select-none">
+          {groupLabel}
+        </SliderPrimitive.Label>
+      )}
       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
         <SliderPrimitive.Track
           data-slot="slider-track"
@@ -45,6 +54,7 @@ function Slider({
             data-slot="slider-thumb"
             index={index}
             key={index}
+            getAriaLabel={getAriaLabel}
             className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
           >
             {label && (

@@ -32,7 +32,7 @@ import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { routeCacheHeaders } from '@/lib/cache';
-import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
+import { LANGUAGES_MAP } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { cn, formatCurrency, formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions, type OmdbRatings } from '@/query-options';
@@ -331,8 +331,8 @@ function Movie() {
       <div className="mt-12 flex flex-col gap-8">
         {movie.credits.cast.length > 0 && (
           <CardCarousel title="Cast" link="cast">
-            {movie.credits.cast.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
-              <CarouselItem key={`${person.id}-${person.character}`}>
+            {movie.credits.cast.slice(0).map((person) => (
+              <CarouselItem key={person.credit_id}>
                 <PersonCard person={person} title={person.character} />
               </CarouselItem>
             ))}
@@ -341,8 +341,8 @@ function Movie() {
 
         {movie.credits.crew.length > 0 && (
           <CardCarousel title="Crew" link="crew">
-            {movie.credits.crew.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
-              <CarouselItem key={`${person.id}-${person.job}`}>
+            {movie.credits.crew.slice(0).map((person) => (
+              <CarouselItem key={person.credit_id}>
                 <PersonCard person={person} title={person.job} />
               </CarouselItem>
             ))}

@@ -6,7 +6,9 @@ import type {
   TVDetailsWithAppends,
   WatchProviderListResponse,
 } from '@lorenzopant/tmdb';
+import { MAX_CAROUSEL_ITEMS } from '../src/lib/constants.ts';
 import {
+  trimCredits,
   trimMovieDetails,
   trimPersonDetails,
   trimSeriesDetails,
@@ -40,12 +42,41 @@ const seriesCard = {
   first_air_date: '2015-02-08',
   vote_average: 8.7,
 };
-const castMember = { id: 6193, name: 'Leonardo DiCaprio', profile_path: '/l.jpg', character: 'Cobb' };
-const crewMember = { id: 525, name: 'Christopher Nolan', profile_path: '/n.jpg', job: 'Director' };
+const castMember = { id: 6193, credit_id: 'c1', name: 'Leonardo DiCaprio', profile_path: '/l.jpg', character: 'Cobb' };
+const crewMember = { id: 525, credit_id: 'c2', name: 'Christopher Nolan', profile_path: '/n.jpg', job: 'Director' };
+const repeatedCastRole = { ...castMember, credit_id: 'c3' };
+const repeatedCrewRole = { ...crewMember, credit_id: 'c4' };
+const previewCast = [
+  castMember,
+  repeatedCastRole,
+  ...Array.from({ length: MAX_CAROUSEL_ITEMS - 2 }, (_, index) => ({ ...castMember, credit_id: `cast-${index}` })),
+];
+const previewCrew = [
+  crewMember,
+  repeatedCrewRole,
+  ...Array.from({ length: MAX_CAROUSEL_ITEMS - 2 }, (_, index) => ({ ...crewMember, credit_id: `crew-${index}` })),
+];
+const extraCastMember = { ...castMember, credit_id: 'extra-cast' };
+const extraCrewMember = { ...crewMember, credit_id: 'extra-crew' };
 const credits = {
-  cast: [{ ...castMember, credit_id: 'c1', order: 0, known_for_department: 'Acting' }],
-  crew: [{ ...crewMember, credit_id: 'c2', department: 'Directing', known_for_department: 'Directing' }],
+  cast: [...previewCast, extraCastMember].map((member, order) => ({
+    ...member,
+    order,
+    known_for_department: 'Acting',
+  })),
+  crew: [...previewCrew, extraCrewMember].map((member) => ({
+    ...member,
+    department: 'Directing',
+    known_for_department: 'Directing',
+  })),
 };
+
+void test('full credit projections keep credits beyond the carousel cap in order', () => {
+  deepStrictEqual(trimCredits(fixture<Parameters<typeof trimCredits>[0]>(credits)), {
+    cast: [...previewCast, extraCastMember],
+    crew: [...previewCrew, extraCrewMember],
+  });
+});
 
 void test('trimWatchProviders keeps US providers in US priority order without mutating input', () => {
   const input = fixture<WatchProviderListResponse>({
@@ -157,7 +188,7 @@ void test('trimMovieDetails derives US release dates and projects credits and ca
     production_companies: [{ id: 923, name: 'Legendary' }],
     keywords: { keywords: [{ id: 1, name: 'dream' }] },
     us_release_dates: [{ certification: 'PG-13', release_date: '2010-07-15', type: 3 }],
-    credits: { cast: [castMember], crew: [crewMember] },
+    credits: { cast: previewCast, crew: previewCrew },
     recommendations: { results: [movieCard] },
     similar: { results: [] },
   });
@@ -258,7 +289,7 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
       },
     ],
     keywords: { results: [{ id: 2, name: 'drug' }] },
-    credits: { cast: [castMember], crew: [crewMember] },
+    credits: { cast: previewCast, crew: previewCrew },
     recommendations: { results: [seriesCard] },
     similar: { results: [] },
   });

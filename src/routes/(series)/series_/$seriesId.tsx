@@ -20,7 +20,7 @@ import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routeCacheHeaders } from '@/lib/cache';
-import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
+import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions, type OmdbRatings } from '@/query-options';
@@ -335,8 +335,8 @@ function RouteComponent() {
       <div className="mt-12 flex flex-col gap-8">
         {series.credits.cast.length > 0 && (
           <CardCarousel title="Cast" link="cast">
-            {series.credits.cast.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
-              <CarouselItem key={`${person.id}-${person.character}`}>
+            {series.credits.cast.slice(0).map((person) => (
+              <CarouselItem key={person.credit_id}>
                 <PersonCard person={person} title={person.character} />
               </CarouselItem>
             ))}
@@ -345,8 +345,8 @@ function RouteComponent() {
 
         {series.credits.crew.length > 0 && (
           <CardCarousel title="Crew" link="crew">
-            {series.credits.crew.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
-              <CarouselItem key={`${person.id}-${person.job}`}>
+            {series.credits.crew.slice(0).map((person) => (
+              <CarouselItem key={person.credit_id}>
                 <PersonCard person={person} title={person.job} />
               </CarouselItem>
             ))}

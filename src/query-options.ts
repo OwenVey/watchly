@@ -1,6 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import {
   getCollectionDetails,
+  getMovieCredits,
   getMovieDetails,
   getMovies,
   getMovieWatchProviders,
@@ -8,6 +9,7 @@ import {
   getPersonDetails,
   getPopularPeople,
   getSeasonDetails,
+  getSeriesCredits,
   getSeries,
   getSeriesDetails,
   getSeriesWatchProviders,
@@ -47,6 +49,12 @@ export const seriesIdQueryOptions = (seriesId: number) =>
     queryFn: () => getSeriesDetails({ data: { seriesId } }),
   });
 
+export const seriesCreditsQueryOptions = (seriesId: number) =>
+  queryOptions({
+    queryKey: ['series', seriesId, 'credits'],
+    queryFn: () => getSeriesCredits({ data: { seriesId } }),
+  });
+
 export const seasonDetailsQueryOptions = ({ seriesId, seasonNumber }: { seriesId: number; seasonNumber: number }) =>
   queryOptions({
     queryKey: ['series', seriesId, 'season', seasonNumber],
@@ -58,6 +66,12 @@ export const movieIdQueryOptions = (movieId: number) =>
   queryOptions({
     queryKey: ['movie', movieId],
     queryFn: () => getMovieDetails({ data: { movieId } }),
+  });
+
+export const movieCreditsQueryOptions = (movieId: number) =>
+  queryOptions({
+    queryKey: ['movie', movieId, 'credits'],
+    queryFn: () => getMovieCredits({ data: { movieId } }),
   });
 
 export const collectionIdQueryOptions = (collectionId: number) =>

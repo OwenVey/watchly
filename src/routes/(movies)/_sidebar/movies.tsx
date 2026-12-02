@@ -1,17 +1,11 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
 import React from 'react';
-import { LoadMoreError } from '@/components/load-more-error';
+import { LoadMore } from '@/components/load-more';
 import { MovieCard } from '@/components/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import {
-  DEFAULT_CARD_VIEW,
-  DEFAULT_MOVIE_SEARCH,
-  EAGER_LIST_ITEMS,
-  INFINITE_SCROLL_ROOT_MARGIN,
-} from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema } from '@/schemas';
 
@@ -46,19 +40,8 @@ function MovieCards() {
   const deps = Route.useLoaderDeps();
   const { showNames, showRatings, showYears } = Route.useSearch();
 
-  const {
-    data: movies,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-  } = useSuspenseInfiniteQuery(movieQueryOptions(deps));
-
-  const { ref: loadMoreRef } = useIntersectionObserver({
-    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) =>
-      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
-  });
+  const resultsQuery = useSuspenseInfiniteQuery(movieQueryOptions(deps));
+  const { data: movies } = resultsQuery;
 
   if (movies.pages[0]?.totalResults === 0) {
     return <div className="col-span-full mt-48 grid place-items-center text-muted-foreground">No results</div>;
@@ -82,20 +65,7 @@ function MovieCards() {
         </React.Fragment>
       ))}
 
-      {isFetchingNextPage ? (
-        Array.from({ length: 60 }).map((_, index) => (
-          <li key={`placeholder-${index}`}>
-            <Skeleton className="aspect-2/3 w-full border" />
-          </li>
-        ))
-      ) : (
-        <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
-      )}
-      {isFetchNextPageError && !isFetchingNextPage && (
-        <li className="col-span-full">
-          <LoadMoreError onRetry={() => void fetchNextPage()} />
-        </li>
-      )}
+      <LoadMore as="li" className="col-span-full" query={resultsQuery} autoLoad />
     </>
   );
 }

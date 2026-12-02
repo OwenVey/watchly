@@ -11,6 +11,7 @@ import type {
   TVSeriesResultItem,
   WatchProviderListResponse,
 } from '@lorenzopant/tmdb';
+import { MAX_CAROUSEL_ITEMS } from './constants';
 
 /**
  * Server-side projections of TMDB responses. Each function keeps TMDB's field names and nesting for the fields the UI
@@ -37,8 +38,16 @@ export type PersonCardItem = Pick<PersonResultItem, 'id' | 'name' | 'profile_pat
 
 const toMovieCard = (movie: MovieCardItem) => pick(movie, MOVIE_CARD_KEYS);
 const toSeriesCard = (series: SeriesCardItem) => pick(series, SERIES_CARD_KEYS);
-const toCastCredit = (member: Cast) => pick(member, ['id', 'name', 'profile_path', 'character']);
-const toCrewCredit = (member: Crew) => pick(member, ['id', 'name', 'profile_path', 'job']);
+const toCastCredit = (member: Cast) => pick(member, ['id', 'credit_id', 'name', 'profile_path', 'character']);
+const toCrewCredit = (member: Crew) => pick(member, ['id', 'credit_id', 'name', 'profile_path', 'job']);
+
+export const trimCredits = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) => ({
+  cast: cast.map(toCastCredit),
+  crew: crew.map(toCrewCredit),
+});
+
+const trimCreditPreviews = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) =>
+  trimCredits({ cast: cast.slice(0, MAX_CAROUSEL_ITEMS), crew: crew.slice(0, MAX_CAROUSEL_ITEMS) });
 
 /** Discover filters with `watch_region=US`, so only offer providers TMDB ranks for the US, ordered by their US priority. */
 export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
@@ -79,10 +88,7 @@ export const trimMovieDetails = (
   us_release_dates: (
     movie.release_dates.results.find(({ iso_3166_1 }) => iso_3166_1 === US_REGION)?.release_dates ?? []
   ).map((release) => pick(release, ['certification', 'release_date', 'type'])),
-  credits: {
-    cast: movie.credits.cast.map(toCastCredit),
-    crew: movie.credits.crew.map(toCrewCredit),
-  },
+  credits: trimCreditPreviews(movie.credits),
   recommendations: { results: movie.recommendations.results.map(toMovieCard) },
   similar: { results: movie.similar.results.map(toMovieCard) },
 });
@@ -124,10 +130,7 @@ export const trimSeriesDetails = (
     ]),
   ),
   keywords: { results: series.keywords.results.map(idAndName) },
-  credits: {
-    cast: series.credits.cast.map(toCastCredit),
-    crew: series.credits.crew.map(toCrewCredit),
-  },
+  credits: trimCreditPreviews(series.credits),
   recommendations: { results: series.recommendations.results.map(toSeriesCard) },
   similar: { results: series.similar.results.map(toSeriesCard) },
 });

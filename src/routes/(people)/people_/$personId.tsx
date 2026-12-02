@@ -10,6 +10,7 @@ import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { routeCacheHeaders } from '@/lib/cache';
 import { differenceInCalendarYears, formatNumericCalendarDate, getTodayCalendarDate } from '@/lib/date';
+import { groupPersonCredits } from '@/lib/person-credits';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';
 import { PersonIdParamsSchema } from '@/schemas';
@@ -83,27 +84,10 @@ function Person() {
 
   const [showEntireBio, toggleShowEntireBio] = useToggle(false);
 
-  const cast = Array.from(
-    person.combined_credits.cast
-      .reduce((acc, result) => {
-        if (!acc.has(result.id)) acc.set(result.id, { ...result, characters: [] });
-        if (result.character) acc.get(result.id)!.characters.push(result.character);
-        return acc;
-      }, new Map<number, (typeof person.combined_credits.cast)[number] & { characters: string[] }>())
-      .values(),
-  );
+  const cast = groupPersonCredits(person.combined_credits.cast, (credit) => credit.character);
+  const crew = groupPersonCredits(person.combined_credits.crew, (credit) => credit.job);
 
-  const crew = Array.from(
-    person.combined_credits.crew
-      .reduce((acc, result) => {
-        if (!acc.has(result.id)) acc.set(result.id, { ...result, jobs: [] });
-        if (result.job) acc.get(result.id)!.jobs.push(result.job);
-        return acc;
-      }, new Map<number, (typeof person.combined_credits.crew)[number] & { jobs: string[] }>())
-      .values(),
-  );
-
-  const backdrops = cast.map((result) => result.backdrop_path).filter((path): path is string => Boolean(path));
+  const backdrops = cast.map(([, { credit }]) => credit.backdrop_path).filter((path): path is string => Boolean(path));
 
   return (
     <PaddedLayout>
@@ -153,13 +137,13 @@ function Person() {
         <div className="mt-12">
           <h2 className="text-2xl font-semibold text-foreground">Appearances</h2>
           <ul className="mt-2 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
-            {cast.map((result) => (
-              <li key={result.id}>
-                {result.media_type === 'movie' && <MovieCard movie={result} showBadge />}
-                {result.media_type === 'tv' && <SeriesCard series={result} showBadge />}
-                {result.characters.length > 0 && (
+            {cast.map(([mediaKey, { credit, roles: characters }]) => (
+              <li key={mediaKey}>
+                {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
+                {credit.media_type === 'tv' && <SeriesCard series={credit} showBadge />}
+                {characters.length > 0 && (
                   <div className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground">
-                    as {result.characters.join(' / ')}
+                    as {characters.join(' / ')}
                   </div>
                 )}
               </li>
@@ -172,13 +156,13 @@ function Person() {
         <div>
           <h2 className="mt-12 text-2xl font-semibold text-foreground">Crew</h2>
           <ul className="mt-2 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
-            {crew.map((result) => (
-              <li key={result.id}>
-                {result.media_type === 'movie' && <MovieCard movie={result} showBadge />}
-                {result.media_type === 'tv' && <SeriesCard series={result} showBadge />}
-                {result.jobs.length > 0 && (
+            {crew.map(([mediaKey, { credit, roles: jobs }]) => (
+              <li key={mediaKey}>
+                {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
+                {credit.media_type === 'tv' && <SeriesCard series={credit} showBadge />}
+                {jobs.length > 0 && (
                   <div className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground">
-                    {result.jobs.join(' / ')}
+                    {jobs.join(' / ')}
                   </div>
                 )}
               </li>

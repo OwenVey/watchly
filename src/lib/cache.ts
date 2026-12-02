@@ -1,18 +1,37 @@
 const CACHE_TIERS = {
-  watchProviders: { maxAge: 86_400, staleWhileRevalidate: 604_800 },
   entityDetails: { maxAge: 3_600, staleWhileRevalidate: 86_400 },
   discovery: { maxAge: 600, staleWhileRevalidate: 3_600 },
 } as const;
 
-export type CacheTier = keyof typeof CACHE_TIERS;
+type CacheTier = keyof typeof CACHE_TIERS;
 
-export const cacheControl = (tier: CacheTier): string => {
+const edgeCacheControl = (tier: CacheTier): string => {
   const { maxAge, staleWhileRevalidate } = CACHE_TIERS[tier];
-  return `public, s-maxage=${maxAge}, stale-while-revalidate=${staleWhileRevalidate}`;
+  return `public, max-age=${maxAge}, stale-while-revalidate=${staleWhileRevalidate}, stale-if-error=0`;
 };
+
+const EDGE_CACHE_HEADER = 'Cloudflare-CDN-Cache-Control';
 
 export const routeCacheHeaders =
   (tier: CacheTier) =>
-  ({ match }: { match: { status: string } }): Record<string, string> => ({
-    'Cache-Control': match.status === 'success' ? cacheControl(tier) : 'no-store',
-  });
+  ({ match }: { match: { status: string } }): Record<string, string> =>
+    match.status === 'success'
+      ? {
+          'Cache-Control': 'public, max-age=0',
+          [EDGE_CACHE_HEADER]: edgeCacheControl(tier),
+          Vary: 'Accept',
+        }
+      : { 'Cache-Control': 'no-store' };
+
+export function applyResponseCachePolicy(response: Response): Response {
+  const contentType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (response.status === 200 && contentType === 'text/html' && response.headers.has(EDGE_CACHE_HEADER)) {
+    return response;
+  }
+
+  // Workers Cache can store responses without cache headers, including redirects and 404s.
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store');
+  headers.delete(EDGE_CACHE_HEADER);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}

@@ -1,10 +1,10 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import React from 'react';
+import { LoadMore } from '@/components/load-more';
 import { MovieCard } from '@/components/movie-card';
 import { PersonCard } from '@/components/person-card';
 import { SeriesCard } from '@/components/series-card';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routeCacheHeaders } from '@/lib/cache';
 import { EAGER_LIST_ITEMS } from '@/lib/constants';
@@ -37,7 +37,8 @@ export const Route = createFileRoute('/search')({
 function Search() {
   const { query } = Route.useSearch();
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(searchQueryOptions(query));
+  const resultsQuery = useSuspenseInfiniteQuery(searchQueryOptions(query));
+  const { data } = resultsQuery;
 
   if (query.length === 0) {
     return <div className="mt-48 grid w-full place-items-center text-muted-foreground">Search in the input above</div>;
@@ -72,11 +73,7 @@ function Search() {
           </React.Fragment>
         ))}
       </ul>
-      <div className="mb-4 flex justify-center">
-        <Button variant="outline" onClick={() => fetchNextPage()} disabled={!hasNextPage || isFetchingNextPage}>
-          Load More
-        </Button>
-      </div>
+      <LoadMore query={resultsQuery} />
     </div>
   );
 }
