@@ -8,7 +8,6 @@ void test('sets separate browser and edge policies for successful page matches',
   deepStrictEqual(discoveryHeaders, {
     'Cache-Control': 'public, max-age=0',
     'Cloudflare-CDN-Cache-Control': 'public, max-age=600, stale-while-revalidate=3600, stale-if-error=0',
-    Vary: 'Accept',
   });
   strictEqual(
     routeCacheHeaders('entityDetails')({ match: { status: 'success' } })['Cloudflare-CDN-Cache-Control'],
@@ -29,10 +28,13 @@ void test('passes through explicitly cacheable successful HTML responses', () =>
   strictEqual(applyResponseCachePolicy(response), response);
 });
 
-void test('opts RPC, unmarked HTML, redirects and errors out of heuristic caching', () => {
+void test('opts RPC, unmarked HTML, cookie-setting HTML, redirects and errors out of heuristic caching', () => {
   const responses = [
     Response.json({ result: [] }, { headers: discoveryHeaders }),
     new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }),
+    new Response('<html></html>', {
+      headers: { 'Content-Type': 'text/html', 'Set-Cookie': 'session=1', ...discoveryHeaders },
+    }),
     Response.redirect('https://example.com/movies', 301),
     new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/html', ...discoveryHeaders } }),
     new Response('Server error', { status: 500, headers: { 'Content-Type': 'text/html', ...discoveryHeaders } }),

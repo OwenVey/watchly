@@ -10,11 +10,13 @@ const LazyCalendar = lazy(() => import('@/components/ui/calendar').then((module)
 
 type DateFilterPopoverProps = {
   label: string;
+  /** Full name for assistive tech, since the visible label is abbreviated (e.g. "Released after"). */
+  accessibleLabel: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
 };
 
-export function DateFilterPopover({ label, value, onChange }: DateFilterPopoverProps) {
+export function DateFilterPopover({ label, accessibleLabel, value, onChange }: DateFilterPopoverProps) {
   const formattedDate = value ? formatNumericCalendarDate(value) : undefined;
 
   return (
@@ -22,7 +24,7 @@ export function DateFilterPopover({ label, value, onChange }: DateFilterPopoverP
       <PopoverTrigger
         render={
           <Button
-            aria-label={formattedDate ? `${label} ${formattedDate}` : label}
+            aria-label={formattedDate ? `${accessibleLabel} ${formattedDate}` : accessibleLabel}
             variant="outline"
             className={cn('flex-1 justify-start px-3 text-left font-normal', !value && 'text-muted-foreground')}
           >

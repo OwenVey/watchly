@@ -164,11 +164,13 @@ function Filters() {
           <div className="flex gap-2">
             <DateFilterPopover
               label="After"
+              accessibleLabel="Released after"
               value={releasedAfter}
               onChange={(releasedAfter) => void navigate({ to: '/movies', search: { releasedAfter } })}
             />
             <DateFilterPopover
               label="Before"
+              accessibleLabel="Released before"
               value={releasedBefore}
               onChange={(releasedBefore) => void navigate({ to: '/movies', search: { releasedBefore } })}
             />

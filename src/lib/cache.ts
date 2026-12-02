@@ -19,17 +19,20 @@ export const routeCacheHeaders =
       ? {
           'Cache-Control': 'public, max-age=0',
           [EDGE_CACHE_HEADER]: edgeCacheControl(tier),
-          Vary: 'Accept',
         }
       : { 'Cache-Control': 'no-store' };
 
 export function applyResponseCachePolicy(response: Response): Response {
   const contentType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
-  if (response.status === 200 && contentType === 'text/html' && response.headers.has(EDGE_CACHE_HEADER)) {
-    return response;
-  }
+  const isCacheable =
+    response.status === 200 &&
+    contentType === 'text/html' &&
+    response.headers.has(EDGE_CACHE_HEADER) &&
+    !response.headers.has('Set-Cookie');
+  if (isCacheable) return response;
 
-  // Workers Cache can store responses without cache headers, including redirects and 404s.
+  // Workers Cache can store responses without cache headers, including redirects and 404s. Responses that set cookies
+  // are per-visitor and must never be shared.
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', 'no-store');
   headers.delete(EDGE_CACHE_HEADER);
