@@ -79,6 +79,7 @@ function Person() {
       {validCast.length > 0 && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            fetchPriority="low"
             decoding="async"
             className={cn(
               'h-180 w-full object-cover blur-sm transition-opacity duration-1000',
@@ -97,6 +98,8 @@ function Person() {
             fetchPriority="high"
             decoding="async"
             className="aspect-2/3 w-48 rounded-xl shadow-lg"
+            width={192}
+            height={288}
             src={person.profile_path}
             alt={`profile for ${person.name}`}
             style={{ viewTransitionName: `person-profile-${person.id}` }}

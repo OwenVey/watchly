@@ -4,7 +4,7 @@ import React from 'react';
 import { MovieCard } from '@/components/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH } from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema } from '@/schemas';
 
@@ -55,11 +55,17 @@ function MovieCards() {
 
   return (
     <>
-      {movies.pages.map(({ page, results }) => (
+      {movies.pages.map(({ page, results }, pageIndex) => (
         <React.Fragment key={page}>
-          {results.map((movie) => (
+          {results.map((movie, index) => (
             <li key={movie.id}>
-              <MovieCard movie={movie} showName={showNames} showRating={showRatings} showYear={showYears} />
+              <MovieCard
+                movie={movie}
+                eager={pageIndex === 0 && index < EAGER_LIST_ITEMS}
+                showName={showNames}
+                showRating={showRatings}
+                showYear={showYears}
+              />
             </li>
           ))}
         </React.Fragment>

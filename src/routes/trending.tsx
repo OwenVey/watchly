@@ -10,7 +10,7 @@ import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
-import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
+import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
@@ -151,30 +151,37 @@ function Trending() {
       <div className="w-full">
         <h1 className="mt-4 text-2xl font-semibold text-foreground">Search Results</h1>
         <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
-          {data.pages.map(({ page, results }) =>
-            results.map((result) => (
-              <li key={`${page}-${getTmdbMediaKey(result)}`}>
-                {result.media_type === 'movie' && (
-                  <MovieCard
-                    movie={result}
-                    showBadge={media === 'all'}
-                    showName={showNames}
-                    showRating={showRatings}
-                    showYear={showYears}
-                  />
-                )}
-                {result.media_type === 'tv' && (
-                  <SeriesCard
-                    series={result}
-                    showBadge={media === 'all'}
-                    showName={showNames}
-                    showRating={showRatings}
-                    showYear={showYears}
-                  />
-                )}
-                {result.media_type === 'person' && <PersonCard person={result} title={result.known_for_department} />}
-              </li>
-            )),
+          {data.pages.map(({ page, results }, pageIndex) =>
+            results.map((result, index) => {
+              const eager = pageIndex === 0 && index < EAGER_LIST_ITEMS;
+              return (
+                <li key={`${page}-${getTmdbMediaKey(result)}`}>
+                  {result.media_type === 'movie' && (
+                    <MovieCard
+                      movie={result}
+                      eager={eager}
+                      showBadge={media === 'all'}
+                      showName={showNames}
+                      showRating={showRatings}
+                      showYear={showYears}
+                    />
+                  )}
+                  {result.media_type === 'tv' && (
+                    <SeriesCard
+                      series={result}
+                      eager={eager}
+                      showBadge={media === 'all'}
+                      showName={showNames}
+                      showRating={showRatings}
+                      showYear={showYears}
+                    />
+                  )}
+                  {result.media_type === 'person' && (
+                    <PersonCard person={result} title={result.known_for_department} eager={eager} />
+                  )}
+                </li>
+              );
+            }),
           )}
         </ul>
 

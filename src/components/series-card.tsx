@@ -9,6 +9,7 @@ import { Route as SeriesIdRoute } from '@/routes/(series)/series_/$seriesId';
 interface Props {
   series: TVSeriesResultItem;
   className?: string;
+  eager?: boolean;
   showBadge?: boolean;
   showName?: boolean;
   showRating?: boolean;
@@ -18,6 +19,7 @@ interface Props {
 export function SeriesCard({
   series,
   className,
+  eager = false,
   showBadge = false,
   showName = false,
   showRating = false,
@@ -55,7 +57,7 @@ export function SeriesCard({
 
       {series.poster_path && (
         <img
-          loading="lazy"
+          loading={eager ? undefined : 'lazy'}
           decoding="async"
           src={series.poster_path}
           alt={`Series poster for ${series.name}`}

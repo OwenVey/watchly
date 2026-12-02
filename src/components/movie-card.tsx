@@ -9,6 +9,7 @@ import { Route as MovieIdRoute } from '@/routes/(movies)/movies_/$movieId';
 interface Props {
   movie: MovieResultItem;
   className?: string;
+  eager?: boolean;
   showBadge?: boolean;
   showName?: boolean;
   showRating?: boolean;
@@ -18,6 +19,7 @@ interface Props {
 export function MovieCard({
   movie,
   className,
+  eager = false,
   showBadge = false,
   showName = false,
   showRating = false,
@@ -55,7 +57,7 @@ export function MovieCard({
 
       {movie.poster_path && (
         <img
-          loading="lazy"
+          loading={eager ? undefined : 'lazy'}
           decoding="async"
           src={movie.poster_path}
           alt={`Movie poster for ${movie.title}`}

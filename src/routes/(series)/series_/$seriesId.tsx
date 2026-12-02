@@ -147,6 +147,7 @@ function RouteComponent() {
       {series.backdrop_path && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            fetchPriority="low"
             decoding="async"
             className="h-180 w-full object-cover opacity-15 blur-sm"
             src={series.backdrop_path}

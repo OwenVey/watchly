@@ -6,6 +6,7 @@ import { PersonCard } from '@/components/person-card';
 import { SeriesCard } from '@/components/series-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EAGER_LIST_ITEMS } from '@/lib/constants';
 import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { searchQueryOptions } from '@/query-options';
@@ -52,15 +53,20 @@ function Search() {
     <div className="w-full">
       <h1 className="mt-4 px-4 text-2xl font-semibold text-foreground">Search Results</h1>
       <ul className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4 p-4">
-        {data.pages.map(({ page, results }) => (
+        {data.pages.map(({ page, results }, pageIndex) => (
           <React.Fragment key={page}>
-            {results.map((result) => (
-              <li key={getTmdbMediaKey(result)}>
-                {result.media_type === 'movie' && <MovieCard movie={result} showBadge />}
-                {result.media_type === 'tv' && <SeriesCard series={result} showBadge />}
-                {result.media_type === 'person' && <PersonCard person={result} title={result.known_for_department} />}
-              </li>
-            ))}
+            {results.map((result, index) => {
+              const eager = pageIndex === 0 && index < EAGER_LIST_ITEMS;
+              return (
+                <li key={getTmdbMediaKey(result)}>
+                  {result.media_type === 'movie' && <MovieCard movie={result} eager={eager} showBadge />}
+                  {result.media_type === 'tv' && <SeriesCard series={result} eager={eager} showBadge />}
+                  {result.media_type === 'person' && (
+                    <PersonCard person={result} title={result.known_for_department} eager={eager} />
+                  )}
+                </li>
+              );
+            })}
           </React.Fragment>
         ))}
       </ul>

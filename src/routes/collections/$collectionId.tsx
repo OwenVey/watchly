@@ -29,6 +29,7 @@ function Collection() {
       {collection.backdrop_path && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            fetchPriority="low"
             decoding="async"
             className="h-180 w-full object-cover opacity-15 blur-sm"
             src={collection.backdrop_path}
@@ -45,6 +46,8 @@ function Collection() {
               fetchPriority="high"
               decoding="async"
               className="w-48 rounded-xl shadow-lg"
+              width={192}
+              height={288}
               src={collection.poster_path}
               alt={`collection poster for ${collection.name}`}
             />

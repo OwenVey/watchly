@@ -8,9 +8,10 @@ import { Route as PersonIdRoute } from '@/routes/(people)/people_/$personId';
 interface Props {
   person: PersonResultItem | Credit;
   title?: string | null;
+  eager?: boolean;
 }
 
-export function PersonCard({ person, title }: Props) {
+export function PersonCard({ person, title, eager = false }: Props) {
   const [isTransitionTarget, setIsTransitionTarget] = useState(false);
 
   return (
@@ -29,7 +30,7 @@ export function PersonCard({ person, title }: Props) {
         >
           {person.profile_path ? (
             <img
-              loading="lazy"
+              loading={eager ? undefined : 'lazy'}
               decoding="async"
               className="size-24 rounded-full border object-cover"
               src={person.profile_path}
