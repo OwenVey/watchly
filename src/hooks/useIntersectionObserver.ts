@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
+import { useCallback, useEffectEvent, useRef, type RefCallback } from 'react';
 
 type UseIntersectionObserverOptions = {
   root?: Element | Document | null;
@@ -8,16 +8,21 @@ type UseIntersectionObserverOptions = {
   onChange?: (isIntersecting: boolean, entry: IntersectionObserverEntry) => void;
 };
 
+/**
+ * Observes the element attached to `ref` without holding any React state, so intersection changes never re-render the
+ * caller. The ref callback owns the observer lifecycle (React 19 ref cleanup), so re-attaching after an option change
+ * creates exactly one new observer.
+ */
 export function useIntersectionObserver({
   threshold = 0,
   root = null,
   rootMargin = '0%',
   freezeOnceVisible = false,
   onChange,
-}: UseIntersectionObserverOptions = {}) {
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const nodeRef = useRef<Element | null>(null);
-  const frozenRef = useRef(false);
+}: UseIntersectionObserverOptions = {}): { ref: RefCallback<Element> } {
+  // The node that became visible while `freezeOnceVisible` was set. Re-attaching the same node
+  // (option changes, StrictMode double refs) stays frozen; a different node starts fresh.
+  const frozenNodeRef = useRef<Element | null>(null);
 
   const onIntersectionChange = useEffectEvent((isIntersecting: boolean, entry: IntersectionObserverEntry) => {
     onChange?.(isIntersecting, entry);
@@ -25,20 +30,15 @@ export function useIntersectionObserver({
 
   const thresholdKey = Array.isArray(threshold) ? threshold.join(',') : String(threshold);
 
-  const disconnect = useCallback(() => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
-  }, []);
-
-  const observeNode = useCallback(
+  const ref = useCallback(
     (node: Element | null) => {
-      disconnect();
-      if (!node || frozenRef.current) return;
-      if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+      if (!node || frozenNodeRef.current === node) return;
+      frozenNodeRef.current = null;
+      if (typeof IntersectionObserver === 'undefined') return;
 
       const observer = new IntersectionObserver(
         (entries) => {
-          const thresholds = Array.isArray(observer.thresholds) ? observer.thresholds : [observer.thresholds];
+          const thresholds = observer.thresholds.length > 0 ? observer.thresholds : [0];
 
           for (const entry of entries) {
             const isIntersecting =
@@ -48,9 +48,9 @@ export function useIntersectionObserver({
             onIntersectionChange(isIntersecting, entry);
 
             if (isIntersecting && freezeOnceVisible) {
-              frozenRef.current = true;
+              frozenNodeRef.current = node;
               observer.disconnect();
-              observerRef.current = null;
+              return;
             }
           }
         },
@@ -58,27 +58,12 @@ export function useIntersectionObserver({
       );
 
       observer.observe(node);
-      observerRef.current = observer;
+      return () => observer.disconnect();
     },
+    // `thresholdKey` stands in for `threshold` so a new array literal each render doesn't re-observe.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [disconnect, freezeOnceVisible, root, rootMargin, thresholdKey],
+    [freezeOnceVisible, root, rootMargin, thresholdKey],
   );
-
-  const ref = useCallback(
-    (node: Element | null) => {
-      if (nodeRef.current !== node) {
-        frozenRef.current = false;
-      }
-      nodeRef.current = node;
-      observeNode(node);
-    },
-    [observeNode],
-  );
-
-  useEffect(() => {
-    observeNode(nodeRef.current);
-    return disconnect;
-  }, [disconnect, observeNode]);
 
   return { ref };
 }

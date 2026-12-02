@@ -8,6 +8,7 @@ import { CardViewOptions } from '@/components/card-view-options';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
+import { SidebarSkeleton } from '@/components/sidebar-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -25,6 +26,7 @@ import {
   DEFAULT_SERIES_SEARCH,
   LANGUAGES_MAP,
   SERIES_GENRES_MAP,
+  DESKTOP_MEDIA_QUERY,
 } from '@/lib/constants';
 import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
 import { cn, countActiveFilters, toggleItemInArray } from '@/lib/utils.js';
@@ -69,17 +71,15 @@ export const Route = createFileRoute('/(series)/_sidebar')({
   component: SeriesSidebar,
 });
 
-const DESKTOP_MEDIA_QUERY = '(min-width: 48rem)';
-
 function SeriesSidebar() {
   const { cardSize } = SeriesRoute.useSearch();
-  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY, true);
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
 
   return (
     <>
       <Card
         className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100vh-94px-16px)] w-80 flex-col md:flex"
-        render={<aside>{isDesktop ? <SidebarContent /> : null}</aside>}
+        render={<aside>{isDesktop ? <SidebarContent /> : <SidebarSkeleton />}</aside>}
       />
       <main className="flex flex-1 flex-col">
         <Sheet>

@@ -2,6 +2,7 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams, useNavigate } from '@tanstack/react-router';
 import * as v from 'valibot';
 import { CardNameToggle } from '@/components/card-name-toggle';
+import { LoadMoreError } from '@/components/load-more-error';
 import { MovieCard } from '@/components/movie-card';
 import { PersonCard } from '@/components/person-card';
 import { FullPageGridPending } from '@/components/route-pending';
@@ -81,13 +82,14 @@ function Trending() {
   const { cardSize, media, showNames, showRatings, showYears, timeWindow } = Route.useLoaderDeps();
   const navigate = useNavigate({ from: Route.fullPath });
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useSuspenseInfiniteQuery(
     trendingQueryOptions({ media, timeWindow }),
   );
 
   const { ref: loadMoreRef } = useIntersectionObserver({
     rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
+    onChange: (isIntersecting) =>
+      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
   });
 
   if (data.pages[0]?.totalResults === 0) {
@@ -202,8 +204,9 @@ function Trending() {
             ))}
           </ul>
         ) : (
-          <div ref={loadMoreRef} className="h-1" />
+          <div ref={loadMoreRef} aria-hidden="true" className="h-1" />
         )}
+        {isFetchNextPageError && !isFetchingNextPage && <LoadMoreError onRetry={() => void fetchNextPage()} />}
       </div>
     </div>
   );

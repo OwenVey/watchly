@@ -1,6 +1,7 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
 import React from 'react';
+import { LoadMoreError } from '@/components/load-more-error';
 import { SeriesCard } from '@/components/series-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
@@ -51,11 +52,13 @@ function SeriesCards() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useSuspenseInfiniteQuery(seriesQueryOptions(deps));
 
   const { ref: loadMoreRef } = useIntersectionObserver({
     rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
+    onChange: (isIntersecting) =>
+      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
   });
 
   if (series.pages[0]?.totalResults === 0) {
@@ -88,6 +91,11 @@ function SeriesCards() {
         ))
       ) : (
         <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
+      )}
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <li className="col-span-full">
+          <LoadMoreError onRetry={() => void fetchNextPage()} />
+        </li>
       )}
     </>
   );

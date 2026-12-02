@@ -8,6 +8,7 @@ import { CardViewOptions } from '@/components/card-view-options';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
+import { SidebarSkeleton } from '@/components/sidebar-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -25,6 +26,7 @@ import {
   DEFAULT_MOVIE_SEARCH,
   LANGUAGES_MAP,
   MOVIE_GENRES_MAP,
+  DESKTOP_MEDIA_QUERY,
 } from '@/lib/constants';
 import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
 import { cn, countActiveFilters, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
@@ -65,17 +67,15 @@ export const Route = createFileRoute('/(movies)/_sidebar')({
   component: MoviesSidebar,
 });
 
-const DESKTOP_MEDIA_QUERY = '(min-width: 48rem)';
-
 function MoviesSidebar() {
   const { cardSize } = MoviesRoute.useSearch();
-  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY, true);
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
 
   return (
     <>
       <Card
         className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100vh-94px-16px)] w-80 flex-col md:flex"
-        render={<aside>{isDesktop ? <SidebarContent /> : null}</aside>}
+        render={<aside>{isDesktop ? <SidebarContent /> : <SidebarSkeleton />}</aside>}
       />
       <main className="flex flex-1 flex-col">
         <Sheet>

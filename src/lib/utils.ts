@@ -93,9 +93,8 @@ export function areFilterValuesEqual(a: unknown, b: unknown): boolean {
       return false;
     }
 
-    for (let i = 0; i < a.length; i += 1) {
-      const itemA = a[i];
-      const itemB = b[i];
+    for (const [index, itemA] of a.entries()) {
+      const itemB: unknown = b[index];
 
       if (Object.is(itemA, itemB)) {
         continue;

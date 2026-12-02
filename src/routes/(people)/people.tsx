@@ -1,6 +1,7 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import React from 'react';
+import { LoadMoreError } from '@/components/load-more-error';
 import { PersonCard } from '@/components/person-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,11 +19,18 @@ export const Route = createFileRoute('/(people)/people')({
 });
 
 function People() {
-  const { data: people, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(peopleQueryOptions);
+  const {
+    data: people,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useSuspenseInfiniteQuery(peopleQueryOptions);
 
   const { ref: loadMoreRef } = useIntersectionObserver({
     rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
+    onChange: (isIntersecting) =>
+      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
   });
 
   return (
@@ -45,6 +53,11 @@ function People() {
         ))
       ) : (
         <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
+      )}
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <li className="col-span-full">
+          <LoadMoreError onRetry={() => void fetchNextPage()} />
+        </li>
       )}
     </ul>
   );

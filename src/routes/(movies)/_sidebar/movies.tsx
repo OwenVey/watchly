@@ -1,6 +1,7 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
 import React from 'react';
+import { LoadMoreError } from '@/components/load-more-error';
 import { MovieCard } from '@/components/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
@@ -50,11 +51,13 @@ function MovieCards() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useSuspenseInfiniteQuery(movieQueryOptions(deps));
 
   const { ref: loadMoreRef } = useIntersectionObserver({
     rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
+    onChange: (isIntersecting) =>
+      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
   });
 
   if (movies.pages[0]?.totalResults === 0) {
@@ -87,6 +90,11 @@ function MovieCards() {
         ))
       ) : (
         <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
+      )}
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <li className="col-span-full">
+          <LoadMoreError onRetry={() => void fetchNextPage()} />
+        </li>
       )}
     </>
   );

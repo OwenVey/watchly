@@ -35,7 +35,13 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
   loader: async ({ context, params }) => {
     const series = await context.queryClient.ensureQueryData(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {
-      void context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
+      const omdbPrefetch = context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
+      // On the server, wait for OMDb so the SSR ratings row and the hydrating client agree;
+      // a still-pending query would stream in and could land before hydration (mismatch + CLS).
+      // Client-side navigations don't hydrate, so they keep rendering without waiting.
+      if (typeof window === 'undefined') {
+        await omdbPrefetch;
+      }
     }
   },
   headers: routeCacheHeaders('entityDetails'),
