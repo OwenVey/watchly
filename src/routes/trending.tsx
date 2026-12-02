@@ -11,7 +11,12 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW, EAGER_LIST_ITEMS } from '@/lib/constants';
+import {
+  CARD_GRID_SIZE_CLASSES,
+  DEFAULT_CARD_VIEW,
+  EAGER_LIST_ITEMS,
+  INFINITE_SCROLL_ROOT_MARGIN,
+} from '@/lib/constants';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
@@ -81,6 +86,7 @@ function Trending() {
   );
 
   const { ref: loadMoreRef } = useIntersectionObserver({
+    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
     onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
   });
 

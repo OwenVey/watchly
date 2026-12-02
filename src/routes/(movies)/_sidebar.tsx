@@ -5,6 +5,7 @@ import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import React from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
+import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -14,9 +15,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton.js';
-import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { searchCompanies, searchKeywords } from '@/lib/api.functions';
 import {
   CARD_GRID_SIZE_CLASSES,
@@ -26,7 +27,7 @@ import {
   MOVIE_GENRES_MAP,
 } from '@/lib/constants';
 import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
-import { cn, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
+import { cn, countActiveFilters, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
 import { movieWatchProvidersQueryOptions } from '@/query-options';
 import type { MovieSearchParams } from '@/schemas';
 
@@ -64,18 +65,17 @@ export const Route = createFileRoute('/(movies)/_sidebar')({
   component: MoviesSidebar,
 });
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 48rem)';
+
 function MoviesSidebar() {
   const { cardSize } = MoviesRoute.useSearch();
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY, true);
 
   return (
     <>
       <Card
         className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100vh-94px-16px)] w-80 flex-col md:flex"
-        render={
-          <aside>
-            <SidebarContent />
-          </aside>
-        }
+        render={<aside>{isDesktop ? <SidebarContent /> : null}</aside>}
       />
       <main className="flex flex-1 flex-col">
         <Sheet>
@@ -154,11 +154,8 @@ function Filters() {
 
   const { data: movieWatchProviders, isPending: providersPending } = useQuery(movieWatchProvidersQueryOptions);
   const navigate = useNavigate({ from: '/movies' });
-
-  const [rating, setRating] = React.useState([ratingMin, ratingMax]);
-  const [voteCount, setVoteCount] = React.useState([voteCountMin, voteCountMax]);
-  const [runtime, setRuntime] = React.useState([runtimeMin, runtimeMax]);
   const [showAllServices, toggleShowAllServices] = useToggle(false);
+  const activeFilterCount = countActiveFilters(search, DEFAULT_MOVIE_SEARCH);
 
   return (
     <>
@@ -167,14 +164,7 @@ function Filters() {
           <FilterIcon className="size-5" />
           Filters
         </h2>
-        <span className="text-sm text-muted-foreground">
-          {
-            (Object.keys(DEFAULT_MOVIE_SEARCH) as Array<keyof typeof DEFAULT_MOVIE_SEARCH>).filter(
-              (key) => JSON.stringify(search[key]) !== JSON.stringify(DEFAULT_MOVIE_SEARCH[key]),
-            ).length
-          }{' '}
-          Active
-        </span>
+        <span className="text-sm text-muted-foreground">{activeFilterCount} Active</span>
       </div>
 
       <div className="flex flex-col gap-6 p-4">
@@ -247,64 +237,46 @@ function Filters() {
         </div>
 
         {/* Rating */}
-        <div className="flex flex-col gap-1.5">
-          <Label>Rating</Label>
-          <Slider
-            className="mt-1 mb-4"
-            value={rating}
-            onValueChange={(value) => setRating(value as number[])}
-            onValueCommitted={(value) => {
-              const [ratingMin, ratingMax] = value as [number, number];
-              void navigate({ to: '/movies', search: { ratingMin, ratingMax } });
-            }}
-            defaultValue={[DEFAULT_MOVIE_SEARCH.ratingMin, DEFAULT_MOVIE_SEARCH.ratingMax]}
-            min={DEFAULT_MOVIE_SEARCH.ratingMin}
-            max={DEFAULT_MOVIE_SEARCH.ratingMax}
-            step={1}
-            minStepsBetweenValues={1}
-            label={(value) => value}
-          />
-        </div>
+        <FilterRangeSlider
+          label="Rating"
+          value={[ratingMin, ratingMax]}
+          defaultValue={[DEFAULT_MOVIE_SEARCH.ratingMin, DEFAULT_MOVIE_SEARCH.ratingMax]}
+          min={DEFAULT_MOVIE_SEARCH.ratingMin}
+          max={DEFAULT_MOVIE_SEARCH.ratingMax}
+          formatLabel={(value) => value}
+          onCommit={([nextRatingMin, nextRatingMax]) => {
+            void navigate({ to: '/movies', search: { ratingMin: nextRatingMin, ratingMax: nextRatingMax } });
+          }}
+        />
 
         {/* Vote Count */}
-        <div className="flex flex-col gap-1.5">
-          <Label>Vote Count</Label>
-          <Slider
-            className="mt-1 mb-4"
-            value={voteCount}
-            onValueChange={(value) => setVoteCount(value as number[])}
-            onValueCommitted={(value) => {
-              const [voteCountMin, voteCountMax] = value as [number, number];
-              void navigate({ to: '/movies', search: { voteCountMin, voteCountMax } });
-            }}
-            defaultValue={[DEFAULT_MOVIE_SEARCH.voteCountMin, DEFAULT_MOVIE_SEARCH.voteCountMax]}
-            min={DEFAULT_MOVIE_SEARCH.voteCountMin}
-            max={DEFAULT_MOVIE_SEARCH.voteCountMax}
-            step={1}
-            minStepsBetweenValues={1}
-            label={(value) => `${value?.toLocaleString()}${value === DEFAULT_MOVIE_SEARCH.voteCountMax ? '+' : ''}`}
-          />
-        </div>
+        <FilterRangeSlider
+          label="Vote Count"
+          value={[voteCountMin, voteCountMax]}
+          defaultValue={[DEFAULT_MOVIE_SEARCH.voteCountMin, DEFAULT_MOVIE_SEARCH.voteCountMax]}
+          min={DEFAULT_MOVIE_SEARCH.voteCountMin}
+          max={DEFAULT_MOVIE_SEARCH.voteCountMax}
+          formatLabel={(value) => `${value?.toLocaleString()}${value === DEFAULT_MOVIE_SEARCH.voteCountMax ? '+' : ''}`}
+          onCommit={([nextVoteCountMin, nextVoteCountMax]) => {
+            void navigate({
+              to: '/movies',
+              search: { voteCountMin: nextVoteCountMin, voteCountMax: nextVoteCountMax },
+            });
+          }}
+        />
 
         {/* Runtime */}
-        <div className="flex flex-col gap-1.5">
-          <Label>Runtime</Label>
-          <Slider
-            className="mt-1 mb-4"
-            value={runtime}
-            onValueChange={(value) => setRuntime(value as number[])}
-            onValueCommitted={(value) => {
-              const [runtimeMin, runtimeMax] = value as [number, number];
-              void navigate({ to: '/movies', search: { runtimeMin, runtimeMax } });
-            }}
-            defaultValue={[DEFAULT_MOVIE_SEARCH.runtimeMin, DEFAULT_MOVIE_SEARCH.runtimeMax]}
-            min={DEFAULT_MOVIE_SEARCH.runtimeMin}
-            max={DEFAULT_MOVIE_SEARCH.runtimeMax}
-            step={1}
-            minStepsBetweenValues={1}
-            label={(value) => formatMinutesToHHMM(value ?? 0)}
-          />
-        </div>
+        <FilterRangeSlider
+          label="Runtime"
+          value={[runtimeMin, runtimeMax]}
+          defaultValue={[DEFAULT_MOVIE_SEARCH.runtimeMin, DEFAULT_MOVIE_SEARCH.runtimeMax]}
+          min={DEFAULT_MOVIE_SEARCH.runtimeMin}
+          max={DEFAULT_MOVIE_SEARCH.runtimeMax}
+          formatLabel={(value) => formatMinutesToHHMM(value ?? 0)}
+          onCommit={([nextRuntimeMin, nextRuntimeMax]) => {
+            void navigate({ to: '/movies', search: { runtimeMin: nextRuntimeMin, runtimeMax: nextRuntimeMax } });
+          }}
+        />
 
         {/* Sort */}
         <div className="flex flex-col gap-1.5">

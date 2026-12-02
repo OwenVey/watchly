@@ -5,7 +5,12 @@ import { SeriesCard } from '@/components/series-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
+import {
+  DEFAULT_CARD_VIEW,
+  DEFAULT_SERIES_SEARCH,
+  EAGER_LIST_ITEMS,
+  INFINITE_SCROLL_ROOT_MARGIN,
+} from '@/lib/constants';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema } from '@/schemas';
 
@@ -49,6 +54,7 @@ function SeriesCards() {
   } = useSuspenseInfiniteQuery(seriesQueryOptions(deps));
 
   const { ref: loadMoreRef } = useIntersectionObserver({
+    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
     onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
   });
 
@@ -74,14 +80,15 @@ function SeriesCards() {
         </React.Fragment>
       ))}
 
-      {isFetchingNextPage &&
+      {isFetchingNextPage ? (
         Array.from({ length: 60 }).map((_, index) => (
           <li key={`placeholder-${index}`}>
             <Skeleton className="aspect-2/3 w-full border" />
           </li>
-        ))}
-
-      <div ref={loadMoreRef} className="h-1" />
+        ))
+      ) : (
+        <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
+      )}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { FullPageGridPending } from '@/components/route-pending';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import { EAGER_LIST_ITEMS } from '@/lib/constants';
+import { EAGER_LIST_ITEMS, INFINITE_SCROLL_ROOT_MARGIN } from '@/lib/constants';
 import { peopleQueryOptions } from '@/query-options';
 
 export const Route = createFileRoute('/(people)/people')({
@@ -21,6 +21,7 @@ function People() {
   const { data: people, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(peopleQueryOptions);
 
   const { ref: loadMoreRef } = useIntersectionObserver({
+    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
     onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
   });
 
@@ -36,14 +37,15 @@ function People() {
         </React.Fragment>
       ))}
 
-      {isFetchingNextPage &&
+      {isFetchingNextPage ? (
         Array.from({ length: 60 }).map((_, index) => (
           <li key={`placeholder-${index}`}>
             <Skeleton className="aspect-2/3 w-full border" />
           </li>
-        ))}
-
-      <div ref={loadMoreRef} className="h-1" />
+        ))
+      ) : (
+        <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
+      )}
     </ul>
   );
 }

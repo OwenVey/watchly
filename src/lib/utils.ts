@@ -61,3 +61,77 @@ export function schemaObjectKeys<T extends Record<string, unknown>>(obj: T) {
 export function voteAverageToPercentage(voteAverage: number) {
   return `${Math.round(voteAverage * 10)}%`;
 }
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function areShallowRecordsEqual(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const aKeys = Object.keys(a);
+  const bKeys = Object.keys(b);
+
+  if (aKeys.length !== bKeys.length) {
+    return false;
+  }
+
+  for (const key of aKeys) {
+    if (!Object.hasOwn(b, key) || !Object.is(a[key], b[key])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+export function areFilterValuesEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) {
+    return true;
+  }
+
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) {
+      return false;
+    }
+
+    for (let i = 0; i < a.length; i += 1) {
+      const itemA = a[i];
+      const itemB = b[i];
+
+      if (Object.is(itemA, itemB)) {
+        continue;
+      }
+
+      if (isPlainRecord(itemA) && isPlainRecord(itemB)) {
+        if (!areShallowRecordsEqual(itemA, itemB)) {
+          return false;
+        }
+        continue;
+      }
+
+      return false;
+    }
+
+    return true;
+  }
+
+  if (isPlainRecord(a) && isPlainRecord(b)) {
+    return areShallowRecordsEqual(a, b);
+  }
+
+  return false;
+}
+
+export function countActiveFilters<TDefaults extends Record<string, unknown>>(
+  search: { [K in keyof TDefaults]?: unknown },
+  defaults: TDefaults,
+): number {
+  let count = 0;
+
+  for (const key of Object.keys(defaults) as Array<keyof TDefaults>) {
+    if (!areFilterValuesEqual(search[key], defaults[key])) {
+      count += 1;
+    }
+  }
+
+  return count;
+}

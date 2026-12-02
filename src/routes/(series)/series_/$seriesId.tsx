@@ -1,7 +1,7 @@
 import { Accordion } from '@base-ui/react/accordion';
 import type { LanguageISO6391 } from '@lorenzopant/tmdb';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { ChevronDownIcon, ImageIcon, RotateCwIcon, StarIcon, TagIcon, TvIcon } from 'lucide-react';
 import * as v from 'valibot';
@@ -123,18 +123,21 @@ function RouteComponent() {
 
   const ratings = [
     {
+      id: 'tmdb',
       score: voteAverageToPercentage(series.vote_average),
       logo: TmdbLogo,
       tooltip: 'TMDb User Score',
       logoClass: 'w-7',
     },
     {
+      id: 'rotten-tomatoes',
       score: omdb?.Ratings.find((r) => r.Source === 'Rotten Tomatoes')?.Value,
       logo: RottenTomatoesLogo,
       tooltip: 'Rotten Tomatoes Tomatometer',
       logoClass: 'w-5',
     },
     {
+      id: 'imdb',
       score: omdb?.imdbRating !== 'N/A' && omdb?.imdbRating,
       logo: ImdbLogo,
       tooltip: 'IMDb Rating',
@@ -316,21 +319,19 @@ function RouteComponent() {
 
         <div className="flex min-w-72 flex-col gap-2 md:w-80">
           <Card className="h-fit">
-            <ClientOnly>
-              {ratings.length > 0 && (
-                <div className="flex justify-center gap-6 border-b py-3">
-                  {ratings.map((rating, index) => (
-                    <Tooltip key={index}>
-                      <TooltipTrigger className="-m-1 flex items-center gap-1.5 rounded-md p-1">
-                        <rating.logo className={rating.logoClass} />
-                        <span className="text-sm font-medium text-muted-foreground">{rating.score}</span>
-                      </TooltipTrigger>
-                      <TooltipContent>{rating.tooltip}</TooltipContent>
-                    </Tooltip>
-                  ))}
-                </div>
-              )}
-            </ClientOnly>
+            {ratings.length > 0 && (
+              <div className="flex justify-center gap-6 border-b py-3">
+                {ratings.map((rating) => (
+                  <Tooltip key={rating.id}>
+                    <TooltipTrigger className="-m-1 flex items-center gap-1.5 rounded-md p-1">
+                      <rating.logo className={rating.logoClass} />
+                      <span className="text-sm font-medium text-muted-foreground">{rating.score}</span>
+                    </TooltipTrigger>
+                    <TooltipContent>{rating.tooltip}</TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
+            )}
             <dl className="divide-y text-sm">
               {seriesDetails.map(({ label, value }) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">

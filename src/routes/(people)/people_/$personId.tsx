@@ -28,6 +28,54 @@ export const Route = createFileRoute('/(people)/people_/$personId')({
   component: Person,
 });
 
+const BACKDROP_ROTATION_MS = 5000;
+const BACKDROP_FADE_MS = 1000;
+
+function PersonBackdrop({ backdrops }: { backdrops: string[] }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [fade, setFade] = useState(true);
+
+  useEffect(() => {
+    if (backdrops.length <= 1) return;
+
+    let fadeTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    const interval = setInterval(() => {
+      setFade(false);
+      fadeTimeout = setTimeout(() => {
+        setCurrentIndex((prevIndex) => (prevIndex + 1) % backdrops.length);
+        setFade(true);
+      }, BACKDROP_FADE_MS);
+    }, BACKDROP_ROTATION_MS);
+
+    return () => {
+      clearInterval(interval);
+      if (fadeTimeout !== undefined) {
+        clearTimeout(fadeTimeout);
+      }
+    };
+  }, [backdrops.length]);
+
+  const currentBackdrop = backdrops[currentIndex];
+  if (!currentBackdrop) return null;
+
+  return (
+    <div className="absolute top-0 right-0 left-0 -z-10">
+      <img
+        fetchPriority="low"
+        decoding="async"
+        className={cn(
+          'h-180 w-full object-cover blur-sm transition-opacity duration-1000',
+          fade ? 'opacity-15' : 'opacity-0',
+        )}
+        src={currentBackdrop}
+        alt="cast backdrop"
+      />
+      <div className="absolute right-0 -bottom-4 left-0 h-1/2 bg-linear-to-t from-background" />
+    </div>
+  );
+}
+
 function Person() {
   const { personId } = Route.useParams();
   const { today } = Route.useLoaderData();
@@ -55,44 +103,11 @@ function Person() {
       .values(),
   );
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [fade, setFade] = useState(true);
-
-  // Filter out cast members without a valid backdrop_path
-  const validCast = cast.filter((result) => result.backdrop_path);
-
-  // Effect to change the current index every few seconds
-  useEffect(() => {
-    if (validCast.length === 0) return; // Exit if there are no valid backdrops
-
-    const interval = setInterval(() => {
-      setFade(false); // Start fading out
-      setTimeout(() => {
-        setCurrentIndex((prevIndex) => (prevIndex + 1) % validCast.length); // Move to the next index
-        setFade(true); // Start fading in
-      }, 1000); // Duration of fade out
-    }, 5000); // Duration to show each image
-
-    return () => clearInterval(interval);
-  }, [validCast.length]);
+  const backdrops = cast.map((result) => result.backdrop_path).filter((path): path is string => Boolean(path));
 
   return (
     <PaddedLayout>
-      {validCast.length > 0 && (
-        <div className="absolute top-0 right-0 left-0 -z-10">
-          <img
-            fetchPriority="low"
-            decoding="async"
-            className={cn(
-              'h-180 w-full object-cover blur-sm transition-opacity duration-1000',
-              fade ? 'opacity-15' : 'opacity-0',
-            )}
-            src={validCast[currentIndex].backdrop_path}
-            alt={`cast backdrop`}
-          />
-          <div className="absolute right-0 -bottom-4 left-0 h-1/2 bg-linear-to-t from-background" />
-        </div>
-      )}
+      <PersonBackdrop key={person.id} backdrops={backdrops} />
 
       <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
         {person.profile_path ? (

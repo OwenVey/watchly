@@ -7,6 +7,9 @@ export const MAX_CAROUSEL_ITEMS = 20;
 /** Eager card budget for the first row of narrow list grids. */
 export const EAGER_LIST_ITEMS = 2;
 
+/** Prefetch infinite-scroll pages before the user reaches the bottom of the list. */
+export const INFINITE_SCROLL_ROOT_MARGIN = '800px 0px';
+
 export const DEFAULT_CARD_VIEW = {
   cardSize: 'medium' as const,
   showNames: false,

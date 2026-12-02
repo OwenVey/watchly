@@ -5,7 +5,12 @@ import { MovieCard } from '@/components/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
+import {
+  DEFAULT_CARD_VIEW,
+  DEFAULT_MOVIE_SEARCH,
+  EAGER_LIST_ITEMS,
+  INFINITE_SCROLL_ROOT_MARGIN,
+} from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema } from '@/schemas';
 
@@ -48,6 +53,7 @@ function MovieCards() {
   } = useSuspenseInfiniteQuery(movieQueryOptions(deps));
 
   const { ref: loadMoreRef } = useIntersectionObserver({
+    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
     onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
   });
 
@@ -80,7 +86,7 @@ function MovieCards() {
           </li>
         ))
       ) : (
-        <div ref={loadMoreRef} className="h-1" />
+        <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
       )}
     </>
   );
