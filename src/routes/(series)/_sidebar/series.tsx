@@ -4,7 +4,7 @@ import React from 'react';
 import { SeriesCard } from '@/components/series-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
-import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema } from '@/schemas';
 
@@ -56,11 +56,17 @@ function SeriesCards() {
 
   return (
     <>
-      {series.pages.map(({ page, results }) => (
+      {series.pages.map(({ page, results }, pageIndex) => (
         <React.Fragment key={page}>
-          {results.map((show) => (
+          {results.map((show, index) => (
             <li key={show.id}>
-              <SeriesCard series={show} showName={showNames} showRating={showRatings} showYear={showYears} />
+              <SeriesCard
+                series={show}
+                eager={pageIndex === 0 && index < EAGER_LIST_ITEMS}
+                showName={showNames}
+                showRating={showRatings}
+                showYear={showYears}
+              />
             </li>
           ))}
         </React.Fragment>

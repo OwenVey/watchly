@@ -5,6 +5,7 @@ import { PersonCard } from '@/components/person-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { EAGER_LIST_ITEMS } from '@/lib/constants';
 import { peopleQueryOptions } from '@/query-options';
 
 export const Route = createFileRoute('/(people)/people')({
@@ -23,11 +24,11 @@ function People() {
 
   return (
     <ul className="grid w-full auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4 p-4">
-      {people.pages.map(({ page, results }) => (
+      {people.pages.map(({ page, results }, pageIndex) => (
         <React.Fragment key={page}>
-          {results.map((person) => (
+          {results.map((person, index) => (
             <li key={person.id}>
-              <PersonCard person={person} />
+              <PersonCard person={person} eager={pageIndex === 0 && index < EAGER_LIST_ITEMS} />
             </li>
           ))}
         </React.Fragment>
