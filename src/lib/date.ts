@@ -1,23 +1,25 @@
-import { compareAsc, differenceInYears, format, parseISO } from 'date-fns';
+import { compareAsc, differenceInYears, lightFormat, parseISO } from 'date-fns';
 
 const CALENDAR_DATE_LENGTH = 10;
 const CALENDAR_DATE_FORMAT = 'yyyy-MM-dd';
-const DISPLAY_DATE_FORMAT = 'MMM d, yyyy';
 const NUMERIC_DATE_FORMAT = 'MM/dd/yyyy';
 const YEAR_FORMAT = 'yyyy';
+
+// date-fns `format` pulls in the full en-US locale; Intl covers the one localized format we need.
+const DISPLAY_DATE_FORMATTER = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 const parseCalendarDate = (value: string): Date => parseISO(value.slice(0, CALENDAR_DATE_LENGTH));
 
 export function formatCalendarDate(value: string): string {
-  return format(parseCalendarDate(value), DISPLAY_DATE_FORMAT);
+  return DISPLAY_DATE_FORMATTER.format(parseCalendarDate(value));
 }
 
 export function formatCalendarYear(value: string): string {
-  return format(parseCalendarDate(value), YEAR_FORMAT);
+  return lightFormat(parseCalendarDate(value), YEAR_FORMAT);
 }
 
 export function formatNumericCalendarDate(value: string): string {
-  return format(parseCalendarDate(value), NUMERIC_DATE_FORMAT);
+  return lightFormat(parseCalendarDate(value), NUMERIC_DATE_FORMAT);
 }
 
 export function calendarDateToDate(value: string): Date {
@@ -25,7 +27,7 @@ export function calendarDateToDate(value: string): Date {
 }
 
 export function dateToCalendarDate(value: Date): string {
-  return format(value, CALENDAR_DATE_FORMAT);
+  return lightFormat(value, CALENDAR_DATE_FORMAT);
 }
 
 export function getTodayCalendarDate(): string {

@@ -29,9 +29,25 @@ void test('calculates completed calendar years', () => {
 
   strictEqual(differenceInCalendarYears(birthday, '2026-08-09'), 25);
   strictEqual(differenceInCalendarYears(birthday, '2026-08-10'), 26);
+  strictEqual(differenceInCalendarYears('2026-08-09', birthday), -25);
+  strictEqual(differenceInCalendarYears('2026-08-10', birthday), -26);
+  strictEqual(differenceInCalendarYears('2026-08-09', '2026-08-09'), 0);
+});
+
+void test('handles leap-day birthdays and timezone-independent calendar formatting', () => {
+  strictEqual(differenceInCalendarYears('2000-02-29', '2001-02-28'), 0);
+  strictEqual(differenceInCalendarYears('2000-02-29', '2001-03-01'), 1);
+  strictEqual(differenceInCalendarYears('2000-02-29', '2004-02-29'), 4);
+  strictEqual(formatCalendarDate('2024-02-29'), 'Feb 29, 2024');
+  strictEqual(formatCalendarDate('2026-08-09'), 'Aug 9, 2026');
+  strictEqual(formatNumericCalendarDate('2026-08-09'), '08/09/2026');
+  strictEqual(formatCalendarDate('1999-12-31T23:59:59.000Z'), 'Dec 31, 1999');
+  strictEqual(formatCalendarYear('2000-01-01T00:00:00.000Z'), '2000');
 });
 
 void test('orders ISO timestamps chronologically', () => {
   strictEqual(compareIsoDates('2026-08-09T12:00:00Z', '2026-08-09T13:00:00Z'), -1);
+  strictEqual(compareIsoDates('2026-08-09T13:00:00Z', '2026-08-09T12:00:00Z'), 1);
   strictEqual(compareIsoDates('2026-08-09', '2026-08-09'), 0);
+  strictEqual(compareIsoDates('2026-08-09T12:00:00+02:00', '2026-08-09T11:00:00Z'), -1);
 });

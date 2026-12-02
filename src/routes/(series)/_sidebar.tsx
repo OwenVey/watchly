@@ -8,7 +8,6 @@ import { CardViewOptions } from '@/components/card-view-options';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar.js';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.js';
@@ -30,6 +29,14 @@ import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } fro
 import { cn, toggleItemInArray } from '@/lib/utils.js';
 import { seriesWatchProvidersQueryOptions } from '@/query-options';
 import type { SeriesSearchParams } from '@/schemas';
+
+const LazyCalendar = React.lazy(() =>
+  import('@/components/ui/calendar').then((module) => ({ default: module.Calendar })),
+);
+
+function CalendarFallback() {
+  return <Skeleton className="m-2 h-64 w-56 rounded-md" />;
+}
 
 const SeriesRoute = getRouteApi('/(series)/_sidebar/series');
 
@@ -195,18 +202,20 @@ function Filters() {
                 }
               />
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={firstAirDateAfter ? calendarDateToDate(firstAirDateAfter) : undefined}
-                  onSelect={(firstAirDateAfter) =>
-                    navigate({
-                      to: '/series',
-                      search: {
-                        firstAirDateAfter: firstAirDateAfter ? dateToCalendarDate(firstAirDateAfter) : undefined,
-                      },
-                    })
-                  }
-                />
+                <React.Suspense fallback={<CalendarFallback />}>
+                  <LazyCalendar
+                    mode="single"
+                    selected={firstAirDateAfter ? calendarDateToDate(firstAirDateAfter) : undefined}
+                    onSelect={(firstAirDateAfter) =>
+                      navigate({
+                        to: '/series',
+                        search: {
+                          firstAirDateAfter: firstAirDateAfter ? dateToCalendarDate(firstAirDateAfter) : undefined,
+                        },
+                      })
+                    }
+                  />
+                </React.Suspense>
               </PopoverContent>
             </Popover>
 
@@ -226,18 +235,20 @@ function Filters() {
                 }
               />
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={firstAirDateBefore ? calendarDateToDate(firstAirDateBefore) : undefined}
-                  onSelect={(firstAirDateBefore) =>
-                    navigate({
-                      to: '/series',
-                      search: {
-                        firstAirDateBefore: firstAirDateBefore ? dateToCalendarDate(firstAirDateBefore) : undefined,
-                      },
-                    })
-                  }
-                />
+                <React.Suspense fallback={<CalendarFallback />}>
+                  <LazyCalendar
+                    mode="single"
+                    selected={firstAirDateBefore ? calendarDateToDate(firstAirDateBefore) : undefined}
+                    onSelect={(firstAirDateBefore) =>
+                      navigate({
+                        to: '/series',
+                        search: {
+                          firstAirDateBefore: firstAirDateBefore ? dateToCalendarDate(firstAirDateBefore) : undefined,
+                        },
+                      })
+                    }
+                  />
+                </React.Suspense>
               </PopoverContent>
             </Popover>
           </div>

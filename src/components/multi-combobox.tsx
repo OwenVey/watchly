@@ -1,5 +1,5 @@
 'use client';
-import type { ComboboxRootProps } from '@base-ui/react';
+import type { ComboboxRootProps } from '@base-ui/react/combobox';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { useDebounce } from '@uidotdev/usehooks';
 import * as React from 'react';
