@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
+import { useId } from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
 import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
-import { SidebarSkeleton } from '@/components/sidebar-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -17,7 +17,6 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton.js';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { searchCompanies, searchKeywords } from '@/lib/api.functions';
 import {
   CARD_GRID_SIZE_CLASSES,
@@ -25,7 +24,6 @@ import {
   DEFAULT_MOVIE_SEARCH,
   LANGUAGES_MAP,
   MOVIE_GENRES_MAP,
-  DESKTOP_MEDIA_QUERY,
 } from '@/lib/constants';
 import { cn, countActiveFilters, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
 import { movieWatchProvidersQueryOptions } from '@/query-options';
@@ -59,14 +57,15 @@ export const Route = createFileRoute('/(movies)/_sidebar')({
 
 function MoviesSidebar() {
   const { cardSize } = MoviesRoute.useSearch();
-  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
 
   return (
     <>
       <Card
         className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100vh-94px-16px)] w-80 flex-col md:flex"
-        render={<aside>{isDesktop ? <SidebarContent /> : <SidebarSkeleton />}</aside>}
-      />
+        render={<aside />}
+      >
+        <SidebarContent />
+      </Card>
       <main className="flex flex-1 flex-col">
         <Sheet>
           <SheetTrigger
@@ -121,6 +120,7 @@ function ViewOptions() {
 }
 
 function Filters() {
+  const id = useId();
   const search = MoviesRoute.useSearch();
   const {
     releasedAfter,
@@ -197,7 +197,9 @@ function Filters() {
           defaultValue={[DEFAULT_MOVIE_SEARCH.voteCountMin, DEFAULT_MOVIE_SEARCH.voteCountMax]}
           min={DEFAULT_MOVIE_SEARCH.voteCountMin}
           max={DEFAULT_MOVIE_SEARCH.voteCountMax}
-          formatLabel={(value) => `${value?.toLocaleString()}${value === DEFAULT_MOVIE_SEARCH.voteCountMax ? '+' : ''}`}
+          formatLabel={(value) =>
+            `${value?.toLocaleString('en-US')}${value === DEFAULT_MOVIE_SEARCH.voteCountMax ? '+' : ''}`
+          }
           onCommit={([nextVoteCountMin, nextVoteCountMax]) => {
             void navigate({
               to: '/movies',
@@ -221,7 +223,7 @@ function Filters() {
 
         {/* Sort */}
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="sort">Sort By</Label>
+          <Label htmlFor={`${id}-sort`}>Sort By</Label>
           <div className="flex gap-2">
             <Select
               items={MOVIE_SORT_ITEMS}
@@ -235,7 +237,7 @@ function Filters() {
                 })
               }
             >
-              <SelectTrigger id="sort" className="flex-1">
+              <SelectTrigger id={`${id}-sort`} className="flex-1">
                 <SelectValue placeholder="Select sort" />
               </SelectTrigger>
               <SelectContent>
@@ -327,7 +329,7 @@ function Filters() {
 
         {/* Original Language */}
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="original-language">Original Language</Label>
+          <Label htmlFor={`${id}-original-language`}>Original Language</Label>
           <Select
             key={originalLanguage}
             items={MOVIE_LANGUAGE_ITEMS}
@@ -341,7 +343,7 @@ function Filters() {
               })
             }
           >
-            <SelectTrigger id="original-language" className="w-full">
+            <SelectTrigger id={`${id}-original-language`} className="w-full">
               <SelectValue placeholder="Select language" />
             </SelectTrigger>
             <SelectContent>
@@ -404,11 +406,11 @@ function Filters() {
         {/* Adult Content */}
         <div className="flex items-center gap-2">
           <Switch
-            id="adult-content"
+            id={`${id}-adult-content`}
             checked={adult}
             onCheckedChange={(adult) => navigate({ to: '/movies', search: { adult } })}
           />
-          <Label htmlFor="adult-content">Include Adult Content</Label>
+          <Label htmlFor={`${id}-adult-content`}>Include Adult Content</Label>
         </div>
       </div>
     </>
