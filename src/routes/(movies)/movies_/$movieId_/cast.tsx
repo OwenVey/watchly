@@ -31,7 +31,7 @@ function Cast() {
       <h2 className="text-muted-foreground">{movie.title}</h2>
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
         {movie.credits.cast.map((person) => (
-          <PersonCard key={person.id} person={person} title={person.character} />
+          <PersonCard key={`${person.id}-${person.character}`} person={person} title={person.character} />
         ))}
       </div>
     </PaddedLayout>

@@ -1,13 +1,13 @@
-import type { TVSeriesResultItem } from '@lorenzopant/tmdb';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { formatCalendarYear } from '@/lib/date';
+import type { SeriesCardItem } from '@/lib/tmdb-payloads';
 import { cn, voteAverageToPercentage } from '@/lib/utils';
 import { Route as SeriesIdRoute } from '@/routes/(series)/series_/$seriesId';
 
 interface Props {
-  series: TVSeriesResultItem;
+  series: SeriesCardItem;
   className?: string;
   eager?: boolean;
   showBadge?: boolean;

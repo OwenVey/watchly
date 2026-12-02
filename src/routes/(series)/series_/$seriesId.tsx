@@ -34,8 +34,8 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
 
   loader: async ({ context, params }) => {
     const series = await context.queryClient.ensureQueryData(seriesIdQueryOptions(params.seriesId));
-    if (series.external_ids.imdb_id) {
-      void context.queryClient.prefetchQuery(omdbQueryOptions(series.external_ids.imdb_id));
+    if (series.imdb_id) {
+      void context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
     }
   },
   headers: routeCacheHeaders('entityDetails'),
@@ -46,9 +46,9 @@ function RouteComponent() {
   const { seriesId } = Route.useParams();
 
   const { data: series } = useSuspenseQuery(seriesIdQueryOptions(seriesId));
-  const { data: omdb } = useQuery(omdbQueryOptions(series.external_ids.imdb_id));
+  const { data: omdb } = useQuery(omdbQueryOptions(series.imdb_id));
 
-  const contentRating = series.content_ratings.results.find((a) => a.iso_3166_1 === 'US')?.rating;
+  const { content_rating: contentRating } = series;
 
   const seriesDetails = [
     { label: 'Status', value: series.status },
@@ -58,11 +58,11 @@ function RouteComponent() {
     },
     {
       label: 'Next Air Date',
-      value: series.next_episode_to_air?.air_date && formatCalendarDate(series.next_episode_to_air.air_date),
+      value: series.next_episode_air_date && formatCalendarDate(series.next_episode_air_date),
     },
     {
       label: 'Episode Runtime',
-      value: series.episode_run_time[0] && `${series.episode_run_time[0]} Minutes`,
+      value: series.episode_run_time && `${series.episode_run_time} Minutes`,
     },
     {
       label: 'Original Language',

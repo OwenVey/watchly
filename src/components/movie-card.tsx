@@ -1,13 +1,13 @@
-import type { MovieResultItem } from '@lorenzopant/tmdb';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { formatCalendarYear } from '@/lib/date';
+import type { MovieCardItem } from '@/lib/tmdb-payloads';
 import { cn, voteAverageToPercentage } from '@/lib/utils';
 import { Route as MovieIdRoute } from '@/routes/(movies)/movies_/$movieId';
 
 interface Props {
-  movie: MovieResultItem;
+  movie: MovieCardItem;
   className?: string;
   eager?: boolean;
   showBadge?: boolean;

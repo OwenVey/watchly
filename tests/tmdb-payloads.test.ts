@@ -1,0 +1,312 @@
+import { deepStrictEqual } from 'node:assert/strict';
+import { test } from 'node:test';
+import type {
+  MovieDetailsWithAppends,
+  PersonDetailsWithAppends,
+  TVDetailsWithAppends,
+  WatchProviderListResponse,
+} from '@lorenzopant/tmdb';
+import {
+  trimMovieDetails,
+  trimPersonDetails,
+  trimSeriesDetails,
+  trimWatchProviders,
+} from '../src/lib/tmdb-payloads.ts';
+
+type MovieDetails = MovieDetailsWithAppends<['recommendations', 'similar', 'credits', 'release_dates', 'keywords']>;
+type SeriesDetails = TVDetailsWithAppends<
+  ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings']
+>;
+type PersonDetails = PersonDetailsWithAppends<['combined_credits']>;
+
+// Fixtures only spell out the fields under test; the trimmers never read the rest.
+const fixture = <T>(partial: Record<string, unknown>) => partial as unknown as T;
+
+const UNUSED = { popularity: 99, adult: false, original_title: 'drop me', genre_ids: [1] };
+
+const movieCard = {
+  id: 2,
+  title: 'Interstellar',
+  overview: 'Space',
+  poster_path: '/i.jpg',
+  release_date: '2014-11-05',
+  vote_average: 8.6,
+};
+const seriesCard = {
+  id: 3,
+  name: 'Better Call Saul',
+  overview: 'Law',
+  poster_path: '/b.jpg',
+  first_air_date: '2015-02-08',
+  vote_average: 8.7,
+};
+const castMember = { id: 6193, name: 'Leonardo DiCaprio', profile_path: '/l.jpg', character: 'Cobb' };
+const crewMember = { id: 525, name: 'Christopher Nolan', profile_path: '/n.jpg', job: 'Director' };
+const credits = {
+  cast: [{ ...castMember, credit_id: 'c1', order: 0, known_for_department: 'Acting' }],
+  crew: [{ ...crewMember, credit_id: 'c2', department: 'Directing', known_for_department: 'Directing' }],
+};
+
+void test('trimWatchProviders keeps US providers in US priority order without mutating input', () => {
+  const input = fixture<WatchProviderListResponse>({
+    results: [
+      {
+        provider_id: 9,
+        provider_name: 'Prime',
+        logo_path: '/p.jpg',
+        display_priority: 0,
+        display_priorities: { US: 2, GB: 0 },
+      },
+      {
+        provider_id: 39,
+        provider_name: 'NOW',
+        logo_path: '/n.jpg',
+        display_priority: 1,
+        display_priorities: { GB: 1 },
+      },
+      {
+        provider_id: 8,
+        provider_name: 'Netflix',
+        logo_path: '/f.jpg',
+        display_priority: 5,
+        display_priorities: { US: 0 },
+      },
+    ],
+  });
+
+  deepStrictEqual(trimWatchProviders(input), {
+    results: [
+      { provider_id: 8, provider_name: 'Netflix', logo_path: '/f.jpg' },
+      { provider_id: 9, provider_name: 'Prime', logo_path: '/p.jpg' },
+    ],
+  });
+  deepStrictEqual(
+    input.results.map(({ provider_id }) => provider_id),
+    [9, 39, 8],
+  );
+});
+
+void test('trimMovieDetails derives US release dates and projects credits and cards', () => {
+  const trimmed = trimMovieDetails(
+    fixture<MovieDetails>({
+      ...UNUSED,
+      id: 27205,
+      imdb_id: 'tt1375666',
+      title: 'Inception',
+      tagline: 'Your mind is the scene of the crime.',
+      overview: 'Dreams',
+      release_date: '2010-07-15',
+      runtime: 148,
+      status: 'Released',
+      revenue: 839030630,
+      budget: 160000000,
+      original_language: 'en',
+      vote_average: 8.4,
+      poster_path: '/poster.jpg',
+      backdrop_path: null,
+      belongs_to_collection: null,
+      genres: [{ id: 28, name: 'Action' }],
+      production_countries: [{ iso_3166_1: 'US', name: 'United States of America' }],
+      production_companies: [{ id: 923, name: 'Legendary', logo_path: '/x.png', origin_country: 'US' }],
+      keywords: { keywords: [{ id: 1, name: 'dream' }] },
+      release_dates: {
+        results: [
+          {
+            iso_3166_1: 'GB',
+            release_dates: [{ certification: '12A', release_date: '2010-07-16', type: 3, note: '', descriptors: [] }],
+          },
+          {
+            iso_3166_1: 'US',
+            release_dates: [
+              {
+                certification: 'PG-13',
+                release_date: '2010-07-15',
+                type: 3,
+                note: 'x',
+                descriptors: [],
+                iso_639_1: '',
+              },
+            ],
+          },
+        ],
+      },
+      credits,
+      recommendations: { page: 1, results: [{ ...UNUSED, ...movieCard }], total_pages: 1, total_results: 1 },
+      similar: { page: 1, results: [], total_pages: 0, total_results: 0 },
+    }),
+  );
+
+  deepStrictEqual(trimmed, {
+    id: 27205,
+    imdb_id: 'tt1375666',
+    title: 'Inception',
+    tagline: 'Your mind is the scene of the crime.',
+    overview: 'Dreams',
+    release_date: '2010-07-15',
+    runtime: 148,
+    status: 'Released',
+    revenue: 839030630,
+    budget: 160000000,
+    original_language: 'en',
+    vote_average: 8.4,
+    poster_path: '/poster.jpg',
+    backdrop_path: null,
+    belongs_to_collection: null,
+    genres: [{ id: 28, name: 'Action' }],
+    production_countries: [{ name: 'United States of America' }],
+    production_companies: [{ id: 923, name: 'Legendary' }],
+    keywords: { keywords: [{ id: 1, name: 'dream' }] },
+    us_release_dates: [{ certification: 'PG-13', release_date: '2010-07-15', type: 3 }],
+    credits: { cast: [castMember], crew: [crewMember] },
+    recommendations: { results: [movieCard] },
+    similar: { results: [] },
+  });
+});
+
+void test('trimMovieDetails returns no release dates when TMDB has no US entry', () => {
+  const trimmed = trimMovieDetails(
+    fixture<MovieDetails>({
+      genres: [],
+      production_countries: [],
+      production_companies: [],
+      keywords: { keywords: [] },
+      release_dates: {
+        results: [{ iso_3166_1: 'FR', release_dates: [{ certification: '', release_date: '2010-07-21', type: 3 }] }],
+      },
+      credits: { cast: [], crew: [] },
+      recommendations: { results: [] },
+      similar: { results: [] },
+    }),
+  );
+
+  deepStrictEqual(trimmed.us_release_dates, []);
+});
+
+void test('trimSeriesDetails derives US content rating and flattens single-use nested fields', () => {
+  const trimmed = trimSeriesDetails(
+    fixture<SeriesDetails>({
+      ...UNUSED,
+      id: 1396,
+      name: 'Breaking Bad',
+      overview: 'Chemistry',
+      status: 'Ended',
+      first_air_date: '2008-01-20',
+      original_language: 'en',
+      vote_average: 8.9,
+      poster_path: '/bb.jpg',
+      backdrop_path: '/bbb.jpg',
+      external_ids: { imdb_id: 'tt0903747', tvdb_id: 81189 },
+      episode_run_time: [45, 47],
+      next_episode_to_air: null,
+      content_ratings: {
+        results: [
+          { iso_3166_1: 'DE', rating: '16', descriptors: [] },
+          { iso_3166_1: 'US', rating: 'TV-MA', descriptors: [] },
+        ],
+      },
+      genres: [{ id: 18, name: 'Drama' }],
+      production_countries: [{ iso_3166_1: 'US', name: 'United States of America' }],
+      production_companies: [{ id: 11073, name: 'Sony', logo_path: null, origin_country: 'US' }],
+      networks: [{ id: 174, name: 'AMC', logo_path: '/amc.png', origin_country: 'US' }],
+      seasons: [
+        {
+          id: 3572,
+          name: 'Season 1',
+          overview: '',
+          season_number: 1,
+          episode_count: 7,
+          vote_average: 8.3,
+          air_date: '2008-01-20',
+          poster_path: '/s1.jpg',
+        },
+      ],
+      keywords: { results: [{ id: 2, name: 'drug' }] },
+      credits,
+      recommendations: { results: [{ ...UNUSED, ...seriesCard }] },
+      similar: { results: [] },
+    }),
+  );
+
+  deepStrictEqual(trimmed, {
+    id: 1396,
+    name: 'Breaking Bad',
+    overview: 'Chemistry',
+    status: 'Ended',
+    first_air_date: '2008-01-20',
+    original_language: 'en',
+    vote_average: 8.9,
+    poster_path: '/bb.jpg',
+    backdrop_path: '/bbb.jpg',
+    imdb_id: 'tt0903747',
+    episode_run_time: 45,
+    next_episode_air_date: undefined,
+    content_rating: 'TV-MA',
+    genres: [{ id: 18, name: 'Drama' }],
+    production_countries: [{ name: 'United States of America' }],
+    production_companies: [{ id: 11073, name: 'Sony' }],
+    networks: [{ id: 174, name: 'AMC' }],
+    seasons: [
+      {
+        id: 3572,
+        name: 'Season 1',
+        overview: '',
+        season_number: 1,
+        episode_count: 7,
+        vote_average: 8.3,
+        air_date: '2008-01-20',
+        poster_path: '/s1.jpg',
+      },
+    ],
+    keywords: { results: [{ id: 2, name: 'drug' }] },
+    credits: { cast: [castMember], crew: [crewMember] },
+    recommendations: { results: [seriesCard] },
+    similar: { results: [] },
+  });
+});
+
+void test('trimPersonDetails projects combined credits to card fields plus role', () => {
+  const trimmed = trimPersonDetails(
+    fixture<PersonDetails>({
+      ...UNUSED,
+      id: 6193,
+      name: 'Leonardo DiCaprio',
+      profile_path: '/l.jpg',
+      birthday: '1974-11-11',
+      place_of_birth: 'Los Angeles',
+      biography: 'Actor',
+      also_known_as: ['Leo'],
+      combined_credits: {
+        cast: [
+          {
+            ...UNUSED,
+            ...movieCard,
+            media_type: 'movie',
+            character: 'Cooper',
+            backdrop_path: '/bd.jpg',
+            credit_id: 'a',
+          },
+          { ...UNUSED, ...seriesCard, media_type: 'tv', character: 'Himself', credit_id: 'b', episode_count: 1 },
+        ],
+        crew: [
+          { ...UNUSED, ...movieCard, media_type: 'movie', job: 'Producer', department: 'Production', credit_id: 'c' },
+        ],
+      },
+    }),
+  );
+
+  deepStrictEqual(trimmed, {
+    id: 6193,
+    name: 'Leonardo DiCaprio',
+    profile_path: '/l.jpg',
+    birthday: '1974-11-11',
+    place_of_birth: 'Los Angeles',
+    biography: 'Actor',
+    combined_credits: {
+      cast: [
+        { ...movieCard, media_type: 'movie', character: 'Cooper', backdrop_path: '/bd.jpg' },
+        { ...seriesCard, media_type: 'tv', character: 'Himself', backdrop_path: undefined },
+      ],
+      crew: [{ ...movieCard, media_type: 'movie', job: 'Producer' }],
+    },
+  });
+});
