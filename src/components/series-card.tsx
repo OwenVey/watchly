@@ -55,6 +55,8 @@ export function SeriesCard({
 
       {series.poster_path && (
         <img
+          loading="lazy"
+          decoding="async"
           src={series.poster_path}
           alt={`Series poster for ${series.name}`}
           className="h-full w-full object-cover"

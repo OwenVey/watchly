@@ -55,6 +55,8 @@ export function MovieCard({
 
       {movie.poster_path && (
         <img
+          loading="lazy"
+          decoding="async"
           src={movie.poster_path}
           alt={`Movie poster for ${movie.title}`}
           className="h-full w-full object-cover"

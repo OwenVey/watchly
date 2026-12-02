@@ -29,6 +29,7 @@ function Collection() {
       {collection.backdrop_path && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            decoding="async"
             className="h-180 w-full object-cover opacity-15 blur-sm"
             src={collection.backdrop_path}
             alt={`backdrop for ${collection.name}`}
@@ -41,6 +42,8 @@ function Collection() {
         <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
           {collection.poster_path ? (
             <img
+              fetchPriority="high"
+              decoding="async"
               className="w-48 rounded-xl shadow-lg"
               src={collection.poster_path}
               alt={`collection poster for ${collection.name}`}

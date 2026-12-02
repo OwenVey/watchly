@@ -28,6 +28,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootDocument,
   head: () => ({
     links: [
+      { rel: 'preconnect', href: 'https://image.tmdb.org' },
       {
         href: appCss,
         rel: 'stylesheet',

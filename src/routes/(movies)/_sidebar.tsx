@@ -472,6 +472,8 @@ function Filters() {
                           >
                             {provider.logo_path && (
                               <img
+                                loading="lazy"
+                                decoding="async"
                                 src={provider.logo_path}
                                 alt={`${provider.provider_name} logo`}
                                 className="rounded-md"

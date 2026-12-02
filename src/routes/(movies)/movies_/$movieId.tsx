@@ -30,7 +30,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { LANGUAGES_MAP } from '@/lib/constants';
+import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { cn, formatCurrency, formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
@@ -181,6 +181,7 @@ function Movie() {
       {movie.backdrop_path && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            decoding="async"
             className="h-180 w-full object-cover opacity-15 blur-sm"
             src={movie.backdrop_path}
             alt={`backdrop for ${movie.title}`}
@@ -193,6 +194,8 @@ function Movie() {
         <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
           {movie.poster_path ? (
             <img
+              fetchPriority="high"
+              decoding="async"
               className="w-48 rounded-xl shadow-lg"
               width={192}
               height={288}
@@ -286,6 +289,8 @@ function Movie() {
             <Card className="relative flex items-center justify-between overflow-hidden px-4 py-3">
               {movie.belongs_to_collection.backdrop_path && (
                 <img
+                  loading="lazy"
+                  decoding="async"
                   className="absolute right-0 left-0 -z-10 w-full object-cover opacity-20"
                   src={movie.belongs_to_collection.backdrop_path}
                   alt={`backdrop for ${movie.title}`}
@@ -332,7 +337,7 @@ function Movie() {
       <div className="mt-12 flex flex-col gap-8">
         {movie.credits.cast.length > 0 && (
           <CardCarousel title="Cast" link="cast">
-            {movie.credits.cast.map((person) => (
+            {movie.credits.cast.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
               <CarouselItem key={`${person.id}-${person.character}`}>
                 <PersonCard person={person} title={person.character} />
               </CarouselItem>
@@ -342,7 +347,7 @@ function Movie() {
 
         {movie.credits.crew.length > 0 && (
           <CardCarousel title="Crew" link="crew">
-            {movie.credits.crew.map((person) => (
+            {movie.credits.crew.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
               <CarouselItem key={`${person.id}-${person.job}`}>
                 <PersonCard person={person} title={person.job} />
               </CarouselItem>

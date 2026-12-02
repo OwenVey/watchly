@@ -1,6 +1,9 @@
 import { DiscoverTVType, MovieReleaseType, type LanguageISO6391 } from '@lorenzopant/tmdb';
 import type { Option } from '@/types';
 
+/** Max items rendered in detail-page preview carousels; full lists live on dedicated routes. */
+export const MAX_CAROUSEL_ITEMS = 20;
+
 export const DEFAULT_CARD_VIEW = {
   cardSize: 'medium' as const,
   showNames: false,

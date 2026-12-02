@@ -19,7 +19,7 @@ export const getTmdbApi = (): TMDB =>
         stills: ['null', 'en', '*'],
       },
       default_image_sizes: {
-        backdrops: 'w1280',
+        backdrops: 'w780',
         logos: 'w92',
         posters: 'w342',
         profiles: 'w185',

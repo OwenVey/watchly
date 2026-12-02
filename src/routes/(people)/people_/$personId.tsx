@@ -79,6 +79,7 @@ function Person() {
       {validCast.length > 0 && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            decoding="async"
             className={cn(
               'h-180 w-full object-cover blur-sm transition-opacity duration-1000',
               fade ? 'opacity-15' : 'opacity-0',
@@ -93,6 +94,8 @@ function Person() {
       <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
         {person.profile_path ? (
           <img
+            fetchPriority="high"
+            decoding="async"
             className="aspect-2/3 w-48 rounded-xl shadow-lg"
             src={person.profile_path}
             alt={`profile for ${person.name}`}

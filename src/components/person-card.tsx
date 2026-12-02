@@ -29,6 +29,8 @@ export function PersonCard({ person, title }: Props) {
         >
           {person.profile_path ? (
             <img
+              loading="lazy"
+              decoding="async"
               className="size-24 rounded-full border object-cover"
               src={person.profile_path}
               alt={`profile for ${person.name}`}

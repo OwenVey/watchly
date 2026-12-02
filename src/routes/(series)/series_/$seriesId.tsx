@@ -19,7 +19,7 @@ import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { LANGUAGES_MAP } from '@/lib/constants';
+import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
@@ -147,6 +147,7 @@ function RouteComponent() {
       {series.backdrop_path && (
         <div className="absolute top-0 right-0 left-0 -z-10">
           <img
+            decoding="async"
             className="h-180 w-full object-cover opacity-15 blur-sm"
             src={series.backdrop_path}
             alt={`backdrop for ${series.name}`}
@@ -160,6 +161,8 @@ function RouteComponent() {
           <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
             {series.poster_path ? (
               <img
+                fetchPriority="high"
+                decoding="async"
                 className="w-48 rounded-xl shadow-lg"
                 width={192}
                 height={288}
@@ -262,9 +265,11 @@ function RouteComponent() {
                         <div className="flex gap-4">
                           {season.poster_path ? (
                             <img
+                              loading="lazy"
+                              decoding="async"
                               className="w-12 rounded-md shadow-lg"
-                              width={76}
-                              height={48}
+                              width={48}
+                              height={72}
                               src={season.poster_path}
                               alt={`season poster of ${season.name}`}
                             />
@@ -338,7 +343,7 @@ function RouteComponent() {
       <div className="mt-12 flex flex-col gap-8">
         {series.credits.cast.length > 0 && (
           <CardCarousel title="Cast" link="cast">
-            {series.credits.cast.map((person) => (
+            {series.credits.cast.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
               <CarouselItem key={`${person.id}-${person.character}`}>
                 <PersonCard person={person} title={person.character} />
               </CarouselItem>
@@ -348,7 +353,7 @@ function RouteComponent() {
 
         {series.credits.crew.length > 0 && (
           <CardCarousel title="Crew" link="crew">
-            {series.credits.crew.map((person) => (
+            {series.credits.crew.slice(0, MAX_CAROUSEL_ITEMS).map((person) => (
               <CarouselItem key={`${person.id}-${person.job}`}>
                 <PersonCard person={person} title={person.job} />
               </CarouselItem>
@@ -434,6 +439,8 @@ function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodes
 
           {episode.still_path ? (
             <img
+              loading="lazy"
+              decoding="async"
               width={142}
               height={80}
               className="h-20 w-auto rounded shadow-lg"
