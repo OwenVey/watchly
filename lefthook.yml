@@ -1,14 +1,7 @@
-# Lefthook configuration
-# https://github.com/evilmartians/lefthook
 assert_lefthook_installed: true
 pre-commit:
-  parallel: true
   jobs:
-    - name: lint
+    - name: lint-and-format
       glob: '*.{js,jsx,ts,tsx}'
-      run: bun run lint:fix
-      stage_fixed: true
-    - name: format
-      glob: '*.{js,jsx,ts,tsx}'
-      run: bun run format
+      run: bun run lint:fix {staged_files} && bun run format {staged_files}
       stage_fixed: true

@@ -13,7 +13,7 @@
     "knip": "knip",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "prepare": "lefthook install && cf workers types",
+    "prepare": "lefthook install && bun run cf:types",
     "preview": "vite preview",
     "test": "bun test",
     "typecheck": "bun run cf:types && tsc --noEmit"

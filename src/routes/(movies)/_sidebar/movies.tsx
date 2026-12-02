@@ -1,11 +1,10 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
-import React from 'react';
-import { LoadMore } from '@/components/load-more';
+import { DiscoveryResults } from '@/components/discovery-results';
 import { MovieCard } from '@/components/movie-card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH } from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema } from '@/schemas';
 
@@ -26,46 +25,22 @@ export const Route = createFileRoute('/(movies)/_sidebar/movies')({
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(movieQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
   pendingMs: 0,
-  pendingComponent: SkeletonCards,
+  pendingComponent: DiscoveryGridPending,
   component: MovieCards,
 });
-
-function SkeletonCards() {
-  return Array.from({ length: 60 }).map((_, index) => (
-    <Skeleton className="aspect-2/3 w-full border" key={`placeholder-${index}`} />
-  ));
-}
 
 function MovieCards() {
   const deps = Route.useLoaderDeps();
   const { showNames, showRatings, showYears } = Route.useSearch();
 
   const resultsQuery = useSuspenseInfiniteQuery(movieQueryOptions(deps));
-  const { data: movies } = resultsQuery;
-
-  if (movies.pages[0]?.totalResults === 0) {
-    return <div className="col-span-full mt-48 grid place-items-center text-muted-foreground">No results</div>;
-  }
 
   return (
-    <>
-      {movies.pages.map(({ page, results }, pageIndex) => (
-        <React.Fragment key={page}>
-          {results.map((movie, index) => (
-            <li key={movie.id}>
-              <MovieCard
-                movie={movie}
-                eager={pageIndex === 0 && index < EAGER_LIST_ITEMS}
-                showName={showNames}
-                showRating={showRatings}
-                showYear={showYears}
-              />
-            </li>
-          ))}
-        </React.Fragment>
-      ))}
-
-      <LoadMore as="li" className="col-span-full" query={resultsQuery} autoLoad />
-    </>
+    <DiscoveryResults
+      query={resultsQuery}
+      renderCard={(movie, eager) => (
+        <MovieCard movie={movie} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
+      )}
+    />
   );
 }

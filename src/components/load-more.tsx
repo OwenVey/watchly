@@ -1,6 +1,6 @@
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { INFINITE_SCROLL_ROOT_MARGIN } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
@@ -24,17 +24,34 @@ export function LoadMore({ as: Container = 'div', className, autoLoad = false, q
     if (canLoad) void fetchNextPage({ cancelRefetch: false });
   };
 
-  const { ref } = useIntersectionObserver({
-    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) => {
-      if (isIntersecting && canAutoLoad) loadNextPage();
-    },
+  const containerRef = useRef<HTMLElement>(null);
+  const onIntersect = useEffectEvent(() => {
+    if (canAutoLoad) loadNextPage();
   });
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!canAutoLoad || !container || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onIntersect();
+      },
+      { rootMargin: INFINITE_SCROLL_ROOT_MARGIN },
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [canAutoLoad, Container]);
 
   if (!hasNextPage) return null;
 
   return (
-    <Container ref={canAutoLoad ? ref : undefined} className={cn('flex flex-col items-center gap-2 py-4', className)}>
+    <Container
+      ref={(node: HTMLElement | null) => {
+        containerRef.current = node;
+      }}
+      className={cn('flex flex-col items-center gap-2 py-4', className)}
+    >
       <output className="sr-only">{isFetchingNextPage ? 'Loading more results' : ''}</output>
       {showError && (
         <p role="alert" className="text-sm text-muted-foreground">

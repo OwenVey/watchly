@@ -1,6 +1,6 @@
 'use client';
 import type { ComboboxRootProps } from '@base-ui/react/combobox';
-import { skipToken, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useDebounce } from '@uidotdev/usehooks';
 import * as React from 'react';
 import {
@@ -15,43 +15,44 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/components/ui/combobox';
+import { Label } from '@/components/ui/label';
 import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
+import { companyLookupQueryOptions, keywordLookupQueryOptions } from '@/query-options';
 import type { Option } from '@/types';
 
+const lookupQueryOptions = {
+  company: companyLookupQueryOptions,
+  keyword: keywordLookupQueryOptions,
+};
+
+const EMPTY_ITEMS: Option[] = [];
+
 export default function MultiCombobox({
-  id,
+  label,
   value: values,
   onValueChange,
-  items = [],
+  items = EMPTY_ITEMS,
   placeholder,
   emptyMessage = 'No items found.',
   loadingMessage = 'Loading...',
-  onSearch,
-  searchDebounceMs = 400,
-  searchMinLength = 1,
+  lookup,
   ...props
 }: Omit<ComboboxRootProps<Option, true>, 'items'> & {
-  id?: string;
+  label: string;
   items?: Option[];
   placeholder?: string;
   emptyMessage?: string;
   loadingMessage?: string;
-  onSearch?: (query: string) => Promise<Option[]>;
-  searchDebounceMs?: number;
-  searchMinLength?: number;
+  lookup?: keyof typeof lookupQueryOptions;
 }) {
+  const id = React.useId();
   const anchor = useComboboxAnchor();
   const [search, setSearch] = React.useState('');
-  const debouncedSearch = useDebounce(search, searchDebounceMs);
+  const debouncedSearch = useDebounce(search, 400);
   const normalizedSearch = debouncedSearch.trim().slice(0, SEARCH_QUERY_MAX_LENGTH).trim();
-  const shouldSearch = Boolean(onSearch) && normalizedSearch.length >= searchMinLength;
-
-  // oxlint-disable-next-line @tanstack/query/exhaustive-deps
-  const { data: asyncItems, isFetching } = useQuery({
-    enabled: shouldSearch,
-    queryFn: shouldSearch && onSearch ? async () => await onSearch(normalizedSearch) : skipToken,
-    queryKey: ['multi-combobox', id, normalizedSearch],
-  });
+  const { data: asyncItems, isFetching } = useQuery(
+    lookup ? lookupQueryOptions[lookup](normalizedSearch) : companyLookupQueryOptions(''),
+  );
 
   const mergedItems = React.useMemo(() => {
     const map = new Map<string, Option>();
@@ -77,38 +78,50 @@ export default function MultiCombobox({
   };
 
   return (
-    <Combobox multiple autoHighlight items={mergedItems} value={values} onValueChange={handleValueChange} {...props}>
-      <ComboboxChips ref={anchor} className="w-full max-w-xs">
-        <ComboboxValue placeholder="">
-          {(val: typeof values) => (
-            <React.Fragment>
-              {val?.map((option) => (
-                <ComboboxChip key={option.value}>{option.label}</ComboboxChip>
-              ))}
-              <ComboboxChipsInput
-                placeholder={values?.length ? undefined : placeholder}
-                value={search}
-                maxLength={SEARCH_QUERY_MAX_LENGTH}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                }}
-              />
-            </React.Fragment>
-          )}
-        </ComboboxValue>
-      </ComboboxChips>
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Combobox
+        multiple
+        autoHighlight
+        items={mergedItems}
+        isItemEqualToValue={(item, value) => item.value === value.value}
+        value={values}
+        onValueChange={handleValueChange}
+        {...props}
+      >
+        <ComboboxChips ref={anchor} className="w-full max-w-xs">
+          <ComboboxValue placeholder="">
+            {(val: typeof values) => (
+              <React.Fragment>
+                {val?.map((option) => (
+                  <ComboboxChip key={option.value}>{option.label}</ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  id={id}
+                  placeholder={values?.length ? undefined : placeholder}
+                  value={search}
+                  maxLength={SEARCH_QUERY_MAX_LENGTH}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                  }}
+                />
+              </React.Fragment>
+            )}
+          </ComboboxValue>
+        </ComboboxChips>
 
-      <ComboboxContent anchor={anchor}>
-        {isFetching ? <div className="px-2 py-1.5 text-sm text-muted-foreground">{loadingMessage}</div> : null}
-        <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
-        <ComboboxList>
-          {(item: Option) => (
-            <ComboboxItem key={item.value} value={item}>
-              {item.label}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+        <ComboboxContent anchor={anchor}>
+          {isFetching ? <div className="px-2 py-1.5 text-sm text-muted-foreground">{loadingMessage}</div> : null}
+          <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+          <ComboboxList>
+            {(item: Option) => (
+              <ComboboxItem key={item.value} value={item}>
+                {item.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
   );
 }

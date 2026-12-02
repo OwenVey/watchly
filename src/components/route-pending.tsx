@@ -1,29 +1,34 @@
-import { PaddedLayout } from '@/components/padded-layout';
+import { DetailGrid } from '@/components/detail-grid';
 import { Skeleton } from '@/components/ui/skeleton';
+import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+
+function GridSkeletons({ count, as: Container }: { count: number; as: 'div' | 'li' }) {
+  return Array.from({ length: count }, (_, index) => (
+    <Container key={`placeholder-${index}`}>
+      <Skeleton className="aspect-2/3 w-full border" />
+    </Container>
+  ));
+}
 
 export function GridPending() {
   return (
-    <PaddedLayout>
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="mt-2 h-5 w-36" />
-      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
-        {Array.from({ length: 24 }).map((_, index) => (
-          <Skeleton className="aspect-2/3 w-full border" key={`placeholder-${index}`} />
-        ))}
-      </div>
-    </PaddedLayout>
+    <DetailGrid>
+      <GridSkeletons count={24} as="div" />
+    </DetailGrid>
   );
 }
 
-export function FullPageGridPending() {
+export function DiscoveryGridPending() {
+  return <GridSkeletons count={60} as="li" />;
+}
+
+export function FullPageGridPending({ title }: { title?: string } = {}) {
   return (
     <div className="w-full">
-      <ul className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4 p-4">
-        {Array.from({ length: 60 }).map((_, index) => (
-          <li key={`placeholder-${index}`}>
-            <Skeleton className="aspect-2/3 w-full border" />
-          </li>
-        ))}
+      {title && <h1 className="mt-4 px-4 text-2xl font-semibold text-foreground">{title}</h1>}
+      <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES.medium)}>
+        <DiscoveryGridPending />
       </ul>
     </div>
   );

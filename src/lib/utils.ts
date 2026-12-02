@@ -1,5 +1,3 @@
-import * as v from 'valibot';
-
 export { cn } from 'cn';
 
 export function formatMinutesToHHMM(minutes: number) {
@@ -51,11 +49,6 @@ export function formatCurrency(
     console.error('Error formatting currency:', error);
     return amount.toString(); // Fallback to a simple string representation
   }
-}
-
-export function schemaObjectKeys<T extends Record<string, unknown>>(obj: T) {
-  const keys = Object.keys(obj) as Extract<keyof T, string>[];
-  return v.picklist(keys as [Extract<keyof T, string>, ...Extract<keyof T, string>[]]);
 }
 
 export function voteAverageToPercentage(voteAverage: number) {

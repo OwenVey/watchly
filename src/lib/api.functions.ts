@@ -1,8 +1,7 @@
-import { type LanguageISO6391 } from '@lorenzopant/tmdb';
 import { createServerFn } from '@tanstack/react-start';
 import * as v from 'valibot';
 import { getOmdbApi, getTmdbApi } from '@/lib/api.server';
-import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
+import { DEFAULT_DISCOVERY_SEARCH, DEFAULT_MOVIE_SEARCH } from '@/lib/constants';
 import { SearchQuerySchema } from '@/lib/search-query';
 import { fetchTmdbPageBatch, getTmdbIdKey, getTmdbMediaKey, TMDB_MAX_PAGE } from '@/lib/tmdb-pagination';
 import {
@@ -12,7 +11,7 @@ import {
   trimSeriesDetails,
   trimWatchProviders,
 } from '@/lib/tmdb-payloads';
-import { MovieSearchSchema, SeriesSearchSchema, TrendingMediaTypeSchema } from '@/schemas';
+import { MovieSearchSchema, SeriesSearchSchema, TrendingMediaTypeSchema, type MovieSearchParams } from '@/schemas';
 
 const PageSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TMDB_MAX_PAGE));
 const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
@@ -20,41 +19,48 @@ const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 const SEARCH_PAGE_BATCH_SIZE = 1;
 const OMDB_TIMEOUT_MS = 2500;
 
+const joinOptionValues = (options: MovieSearchParams['keywords']) =>
+  options.length > 0 ? options.map(({ value }) => value).join(',') : undefined;
+
+const commonDiscoverParams = (
+  params: Omit<MovieSearchParams, 'sort' | 'releaseTypes' | 'runtimeMin' | 'runtimeMax'>,
+) => ({
+  include_adult: params.adult !== DEFAULT_DISCOVERY_SEARCH.adult ? params.adult : undefined,
+  'vote_average.gte': params.ratingMin !== DEFAULT_DISCOVERY_SEARCH.ratingMin ? params.ratingMin : undefined,
+  'vote_average.lte': params.ratingMax !== DEFAULT_DISCOVERY_SEARCH.ratingMax ? params.ratingMax : undefined,
+  'vote_count.gte': params.voteCountMin !== DEFAULT_DISCOVERY_SEARCH.voteCountMin ? params.voteCountMin : undefined,
+  'vote_count.lte': params.voteCountMax !== DEFAULT_DISCOVERY_SEARCH.voteCountMax ? params.voteCountMax : undefined,
+  with_genres: params.genres.join(',') || undefined,
+  with_keywords: joinOptionValues(params.keywords),
+  with_companies: joinOptionValues(params.studios),
+  with_original_language: params.originalLanguage,
+  ...(params.watchProviders.length > 0 && {
+    watch_region: 'US' as const,
+    with_watch_providers: params.watchProviders.join('|'),
+  }),
+});
+
+const discoverSort = <Sort extends string>(sort: Sort, direction: MovieSearchParams['sortDir']) =>
+  sort === DEFAULT_DISCOVERY_SEARCH.sort && direction === DEFAULT_DISCOVERY_SEARCH.sortDir
+    ? undefined
+    : (`${sort}.${direction}` as const);
+
 export const getMovies = createServerFn({ method: 'GET' })
   .validator(v.object({ page: PageSchema, params: MovieSearchSchema }))
   .handler(async ({ data: { page, params } }) => {
     const tmdbApi = getTmdbApi();
+    const filters = {
+      ...commonDiscoverParams(params),
+      'primary_release_date.gte': params.releasedAfter,
+      'primary_release_date.lte': params.releasedBefore,
+      'with_runtime.gte': params.runtimeMin !== DEFAULT_MOVIE_SEARCH.runtimeMin ? params.runtimeMin : undefined,
+      'with_runtime.lte': params.runtimeMax !== DEFAULT_MOVIE_SEARCH.runtimeMax ? params.runtimeMax : undefined,
+      sort_by: discoverSort(params.sort, params.sortDir),
+      with_release_type: params.releaseTypes.join('|') || undefined,
+    };
     return fetchTmdbPageBatch(
       page,
-      (pageToFetch) =>
-        tmdbApi.discover.movie({
-          page: pageToFetch,
-          ...(params.adult !== DEFAULT_MOVIE_SEARCH.adult && { include_adult: params.adult }),
-          ...(params.releasedAfter !== DEFAULT_MOVIE_SEARCH.releasedAfter && {
-            'primary_release_date.gte': params.releasedAfter,
-          }),
-          ...(params.releasedBefore !== DEFAULT_MOVIE_SEARCH.releasedBefore && {
-            'primary_release_date.lte': params.releasedBefore,
-          }),
-          ...(params.ratingMin !== DEFAULT_MOVIE_SEARCH.ratingMin && { 'vote_average.gte': params.ratingMin }),
-          ...(params.ratingMax !== DEFAULT_MOVIE_SEARCH.ratingMax && { 'vote_average.lte': params.ratingMax }),
-          ...(params.voteCountMin !== DEFAULT_MOVIE_SEARCH.voteCountMin && { 'vote_count.gte': params.voteCountMin }),
-          ...(params.voteCountMax !== DEFAULT_MOVIE_SEARCH.voteCountMax && { 'vote_count.lte': params.voteCountMax }),
-          ...(params.runtimeMin !== DEFAULT_MOVIE_SEARCH.runtimeMin && { 'with_runtime.gte': params.runtimeMin }),
-          ...(params.runtimeMax !== DEFAULT_MOVIE_SEARCH.runtimeMax && { 'with_runtime.lte': params.runtimeMax }),
-          ...((params.sort !== DEFAULT_MOVIE_SEARCH.sort || params.sortDir !== DEFAULT_MOVIE_SEARCH.sortDir) && {
-            sort_by: `${params.sort}.${params.sortDir}`,
-          }),
-          ...(params.genres.length > 0 && { with_genres: params.genres.join(',') }),
-          ...(params.releaseTypes.length > 0 && { with_release_type: params.releaseTypes.join('|') }),
-          ...(params.keywords.length > 0 && { with_keywords: params.keywords.map(({ value }) => value).join(',') }),
-          ...(params.studios.length > 0 && { with_companies: params.studios.map(({ value }) => value).join(',') }),
-          ...(params.originalLanguage && { with_original_language: params.originalLanguage as LanguageISO6391 }),
-          ...(params.watchProviders.length > 0 && {
-            watch_region: 'US',
-            with_watch_providers: params.watchProviders.join('|'),
-          }),
-        }),
+      (pageToFetch) => tmdbApi.discover.movie({ ...filters, page: pageToFetch }),
       getTmdbIdKey,
     );
   });
@@ -63,41 +69,18 @@ export const getSeries = createServerFn({ method: 'GET' })
   .validator(v.object({ page: PageSchema, params: SeriesSearchSchema }))
   .handler(async ({ data: { page, params } }) => {
     const tmdbApi = getTmdbApi();
+    const filters = {
+      ...commonDiscoverParams(params),
+      'first_air_date.gte': params.firstAirDateAfter,
+      'first_air_date.lte': params.firstAirDateBefore,
+      sort_by: discoverSort(params.sort, params.sortDir),
+      with_status: params.status || undefined,
+      with_type: params.types.join('|') || undefined,
+      with_networks: joinOptionValues(params.networks),
+    };
     return fetchTmdbPageBatch(
       page,
-      (pageToFetch) =>
-        tmdbApi.discover.tv({
-          page: pageToFetch,
-          ...(params.adult !== DEFAULT_SERIES_SEARCH.adult && { include_adult: params.adult }),
-          ...(params.firstAirDateAfter !== DEFAULT_SERIES_SEARCH.firstAirDateAfter && {
-            'first_air_date.gte': params.firstAirDateAfter,
-          }),
-          ...(params.firstAirDateBefore !== DEFAULT_SERIES_SEARCH.firstAirDateBefore && {
-            'first_air_date.lte': params.firstAirDateBefore,
-          }),
-          ...(params.ratingMin !== DEFAULT_SERIES_SEARCH.ratingMin && { 'vote_average.gte': params.ratingMin }),
-          ...(params.ratingMax !== DEFAULT_SERIES_SEARCH.ratingMax && { 'vote_average.lte': params.ratingMax }),
-          ...(params.voteCountMin !== DEFAULT_SERIES_SEARCH.voteCountMin && {
-            'vote_count.gte': params.voteCountMin,
-          }),
-          ...(params.voteCountMax !== DEFAULT_SERIES_SEARCH.voteCountMax && {
-            'vote_count.lte': params.voteCountMax,
-          }),
-          ...((params.sort !== DEFAULT_SERIES_SEARCH.sort || params.sortDir !== DEFAULT_SERIES_SEARCH.sortDir) && {
-            sort_by: `${params.sort}.${params.sortDir}`,
-          }),
-          ...(params.genres.length > 0 && { with_genres: params.genres.join(',') }),
-          ...(params.status.length > 0 && { with_status: params.status }),
-          ...(params.types.length > 0 && { with_type: params.types.join('|') }),
-          ...(params.keywords.length > 0 && { with_keywords: params.keywords.map(({ value }) => value).join(',') }),
-          ...(params.studios.length > 0 && { with_companies: params.studios.map(({ value }) => value).join(',') }),
-          ...(params.networks.length > 0 && { with_networks: params.networks.map(({ value }) => value).join(',') }),
-          ...(params.originalLanguage && { with_original_language: params.originalLanguage as LanguageISO6391 }),
-          ...(params.watchProviders.length > 0 && {
-            watch_region: 'US',
-            with_watch_providers: params.watchProviders.join('|'),
-          }),
-        }),
+      (pageToFetch) => tmdbApi.discover.tv({ ...filters, page: pageToFetch }),
       getTmdbIdKey,
     );
   });

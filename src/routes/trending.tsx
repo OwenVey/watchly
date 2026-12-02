@@ -3,10 +3,8 @@ import { createFileRoute, retainSearchParams, stripSearchParams, useNavigate } f
 import * as v from 'valibot';
 import { CardNameToggle } from '@/components/card-name-toggle';
 import { LoadMore } from '@/components/load-more';
-import { MovieCard } from '@/components/movie-card';
-import { PersonCard } from '@/components/person-card';
+import { MixedMediaCard } from '@/components/mixed-media-card';
 import { FullPageGridPending } from '@/components/route-pending';
-import { SeriesCard } from '@/components/series-card';
 import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { routeCacheHeaders } from '@/lib/cache';
@@ -14,7 +12,7 @@ import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW, EAGER_LIST_ITEMS } from '@/l
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
-import { TrendingMediaTypeSchema } from '@/schemas';
+import { cardViewEntries, searchField, TrendingMediaTypeSchema } from '@/schemas';
 import type { TrendingMediaType } from '@/types';
 
 const TRENDING_MEDIA_OPTIONS = [
@@ -32,30 +30,9 @@ const DEFAULT_TRENDING_SEARCH = {
 
 export const Route = createFileRoute('/trending')({
   validateSearch: v.object({
-    media: v.optional(
-      v.fallback(TrendingMediaTypeSchema, DEFAULT_TRENDING_SEARCH.media),
-      DEFAULT_TRENDING_SEARCH.media,
-    ),
-    timeWindow: v.optional(
-      v.fallback(v.picklist(['day', 'week']), DEFAULT_TRENDING_SEARCH.timeWindow),
-      DEFAULT_TRENDING_SEARCH.timeWindow,
-    ),
-    showNames: v.optional(
-      v.fallback(v.boolean(), DEFAULT_TRENDING_SEARCH.showNames),
-      DEFAULT_TRENDING_SEARCH.showNames,
-    ),
-    showRatings: v.optional(
-      v.fallback(v.boolean(), DEFAULT_TRENDING_SEARCH.showRatings),
-      DEFAULT_TRENDING_SEARCH.showRatings,
-    ),
-    showYears: v.optional(
-      v.fallback(v.boolean(), DEFAULT_TRENDING_SEARCH.showYears),
-      DEFAULT_TRENDING_SEARCH.showYears,
-    ),
-    cardSize: v.optional(
-      v.fallback(v.picklist(['small', 'medium', 'large']), DEFAULT_TRENDING_SEARCH.cardSize),
-      DEFAULT_TRENDING_SEARCH.cardSize,
-    ),
+    ...cardViewEntries,
+    media: searchField(TrendingMediaTypeSchema, DEFAULT_TRENDING_SEARCH.media),
+    timeWindow: searchField(v.picklist(['day', 'week']), DEFAULT_TRENDING_SEARCH.timeWindow),
   }),
   search: {
     middlewares: [
@@ -63,7 +40,7 @@ export const Route = createFileRoute('/trending')({
       stripSearchParams(DEFAULT_TRENDING_SEARCH),
     ],
   },
-  loaderDeps: ({ search }) => search,
+  loaderDeps: ({ search: { media, timeWindow } }) => ({ media, timeWindow }),
 
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(trendingQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
@@ -72,10 +49,12 @@ export const Route = createFileRoute('/trending')({
 });
 
 function Trending() {
-  const { cardSize, media, showNames, showRatings, showYears, timeWindow } = Route.useLoaderDeps();
+  const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
+  const deps = Route.useLoaderDeps();
+  const { media, timeWindow } = deps;
   const navigate = useNavigate({ from: Route.fullPath });
 
-  const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions({ media, timeWindow }));
+  const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions(deps));
   const { data } = resultsQuery;
 
   if (data.pages[0]?.totalResults === 0) {
@@ -152,29 +131,14 @@ function Trending() {
               const eager = pageIndex === 0 && index < EAGER_LIST_ITEMS;
               return (
                 <li key={`${page}-${getTmdbMediaKey(result)}`}>
-                  {result.media_type === 'movie' && (
-                    <MovieCard
-                      movie={result}
-                      eager={eager}
-                      showBadge={media === 'all'}
-                      showName={showNames}
-                      showRating={showRatings}
-                      showYear={showYears}
-                    />
-                  )}
-                  {result.media_type === 'tv' && (
-                    <SeriesCard
-                      series={result}
-                      eager={eager}
-                      showBadge={media === 'all'}
-                      showName={showNames}
-                      showRating={showRatings}
-                      showYear={showYears}
-                    />
-                  )}
-                  {result.media_type === 'person' && (
-                    <PersonCard person={result} title={result.known_for_department} eager={eager} />
-                  )}
+                  <MixedMediaCard
+                    media={result}
+                    eager={eager}
+                    showBadge={media === 'all'}
+                    showName={showNames}
+                    showRating={showRatings}
+                    showYear={showYears}
+                  />
                 </li>
               );
             }),
