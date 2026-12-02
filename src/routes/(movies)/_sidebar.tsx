@@ -48,7 +48,6 @@ function MovieFilters() {
       sortItems={SORT_ITEMS}
       genreLabels={MOVIE_GENRES_MAP}
       providerOptions={movieWatchProvidersQueryOptions}
-      studioLabel="Studio"
       activeFilterCount={countActiveFilters(search, DEFAULT_MOVIE_SEARCH)}
       resetSearch={RESET_SEARCH}
       dateRange={

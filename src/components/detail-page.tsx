@@ -11,15 +11,22 @@ import { CarouselItem } from '@/components/ui/carousel';
 import { formatCalendarYear } from '@/lib/date';
 import type { TrimmedCredits } from '@/lib/tmdb-payloads';
 import { cn } from '@/lib/utils';
-import type { SeriesSearchParams } from '@/schemas';
+import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { DiscoveryPath } from '@/types';
 
 const KEYWORD_PREVIEW_COUNT = 10;
 
-type FilterSearch = Partial<
+type MovieFilterSearch = Partial<Pick<MovieSearchParams, 'genres' | 'keywords' | 'originalLanguage' | 'studios'>>;
+type SeriesFilterSearch = Partial<
   Pick<SeriesSearchParams, 'genres' | 'keywords' | 'networks' | 'originalLanguage' | 'studios'>
 >;
+type FilterLinkProps =
+  | { to: '/movies'; search: MovieFilterSearch; children: ReactNode }
+  | { to: '/series'; search: SeriesFilterSearch; children: ReactNode };
 type NamedItem = { id: number; name: string };
+type FilterLinkListProps =
+  | { to: '/movies'; items: NamedItem[]; param: 'studios' }
+  | { to: '/series'; items: NamedItem[]; param: 'networks' | 'studios' };
 
 const toOption = ({ id, name }: NamedItem) => ({ value: id.toString(), label: name });
 
@@ -107,35 +114,37 @@ export function CertificationBadge({ children }: { children: ReactNode }) {
 }
 
 /** Text link that opens a discovery page with one filter applied. */
-export function FilterLink({ to, search, children }: { to: DiscoveryPath; search: FilterSearch; children: ReactNode }) {
+export function FilterLink(props: FilterLinkProps) {
+  const className = '-m-1 rounded-md p-1 underline-offset-2 transition-colors hover:text-foreground hover:underline';
+  if (props.to === '/movies') {
+    return (
+      <Link to="/movies" search={props.search} className={className}>
+        {props.children}
+      </Link>
+    );
+  }
   return (
-    <Link
-      to={to}
-      search={search}
-      className="-m-1 rounded-md p-1 underline-offset-2 transition-colors hover:text-foreground hover:underline"
-    >
-      {children}
+    <Link to="/series" search={props.search} className={className}>
+      {props.children}
     </Link>
   );
 }
 
 /** List of companies or networks, each linking to the discovery page filtered by it. */
-export function FilterLinkList({
-  to,
-  items,
-  param,
-}: {
-  to: DiscoveryPath;
-  items: NamedItem[];
-  param: 'networks' | 'studios';
-}) {
+export function FilterLinkList(props: FilterLinkListProps) {
   return (
     <ul>
-      {items.map((item) => (
+      {props.items.map((item) => (
         <li key={item.id}>
-          <FilterLink to={to} search={{ [param]: [toOption(item)] }}>
-            {item.name}
-          </FilterLink>
+          {props.to === '/movies' ? (
+            <FilterLink to="/movies" search={{ studios: [toOption(item)] }}>
+              {item.name}
+            </FilterLink>
+          ) : (
+            <FilterLink to="/series" search={{ [props.param]: [toOption(item)] }}>
+              {item.name}
+            </FilterLink>
+          )}
         </li>
       ))}
     </ul>

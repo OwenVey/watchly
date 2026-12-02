@@ -110,7 +110,10 @@ function Movie() {
 
   const facts = [
     { label: 'Status', value: movie.status },
-    { label: 'Release Dates', value: <ReleaseDates releaseDates={movie.us_release_dates} /> },
+    {
+      label: 'Release Dates',
+      value: movie.us_release_dates.length > 0 && <ReleaseDates releaseDates={movie.us_release_dates} />,
+    },
     { label: 'Revenue', value: formatCurrency(movie.revenue) },
     { label: 'Budget', value: formatCurrency(movie.budget) },
     {
@@ -124,7 +127,9 @@ function Movie() {
     { label: 'Production Country', value: movie.production_countries.at(0)?.name },
     {
       label: movie.production_companies.length > 1 ? 'Studios' : 'Studio',
-      value: <FilterLinkList to="/movies" items={movie.production_companies} param="studios" />,
+      value: movie.production_companies.length > 0 && (
+        <FilterLinkList to="/movies" items={movie.production_companies} param="studios" />
+      ),
     },
   ];
 

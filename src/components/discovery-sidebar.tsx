@@ -115,7 +115,6 @@ type DiscoverySidebarProps<Sort extends string> = {
   sortItems: { value: Sort | null; label: string }[];
   genreLabels: Partial<Record<number, string>>;
   providerOptions: typeof movieWatchProvidersQueryOptions;
-  studioLabel: string;
   dateRange: ReactNode;
   runtime?: ReactNode;
   mediaFilters: ReactNode;
@@ -131,7 +130,6 @@ export function DiscoverySidebar<Sort extends string>({
   sortItems,
   genreLabels,
   providerOptions,
-  studioLabel,
   dateRange,
   runtime,
   mediaFilters,
@@ -228,7 +226,7 @@ export function DiscoverySidebar<Sort extends string>({
             lookup="keyword"
           />
           <MultiCombobox
-            label={studioLabel}
+            label="Studios"
             placeholder="Select studios"
             value={studios}
             onValueChange={(studios) => updateSearch({ studios })}

@@ -51,7 +51,6 @@ function SeriesFilters() {
       sortItems={SORT_ITEMS}
       genreLabels={SERIES_GENRES_MAP}
       providerOptions={seriesWatchProvidersQueryOptions}
-      studioLabel="Studios"
       activeFilterCount={countActiveFilters(search, DEFAULT_SERIES_SEARCH)}
       resetSearch={RESET_SEARCH}
       dateRange={
