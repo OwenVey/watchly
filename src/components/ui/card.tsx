@@ -4,7 +4,7 @@ import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const cardVariants = cva('border bg-card backdrop-blur-xl transition-all', {
+export const cardVariants = cva('border bg-card backdrop-blur-xl transition-all', {
   defaultVariants: {
     hover: false,
     rounded: true,
