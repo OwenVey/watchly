@@ -11,6 +11,7 @@ import { RottenTomatoesLogo } from '@/components/logos/rotten-tomatoes-logo';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { PaddedLayout } from '@/components/padded-layout';
 import { PersonCard } from '@/components/person-card';
+import { RatingsBar, type Rating } from '@/components/ratings-bar';
 import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
@@ -18,12 +19,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
-import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
+import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions, type OmdbRatings } from '@/query-options';
 import { SeriesIdParamsSchema } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
@@ -35,13 +35,8 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
   loader: async ({ context, params }) => {
     const series = await context.queryClient.ensureQueryData(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {
-      const omdbPrefetch = context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
-      // On the server, wait for OMDb so the SSR ratings row and the hydrating client agree;
-      // a still-pending query would stream in and could land before hydration (mismatch + CLS).
-      // Client-side navigations don't hydrate, so they keep rendering without waiting.
-      if (typeof window === 'undefined') {
-        await omdbPrefetch;
-      }
+      // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
+      void context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
     }
   },
   headers: routeCacheHeaders('entityDetails'),
@@ -52,7 +47,6 @@ function RouteComponent() {
   const { seriesId } = Route.useParams();
 
   const { data: series } = useSuspenseQuery(seriesIdQueryOptions(seriesId));
-  const { data: omdb } = useQuery(omdbQueryOptions(series.imdb_id));
 
   const { content_rating: contentRating } = series;
 
@@ -127,7 +121,7 @@ function RouteComponent() {
     },
   ].filter(({ value }) => value);
 
-  const ratings = [
+  const getRatings = (omdb: OmdbRatings | null): Rating[] => [
     {
       id: 'tmdb',
       score: voteAverageToPercentage(series.vote_average),
@@ -149,7 +143,7 @@ function RouteComponent() {
       tooltip: 'IMDb Rating',
       logoClass: 'w-7',
     },
-  ].filter((rating) => rating.score);
+  ];
 
   const [showAllKeywords, toggleShowAllKeywords] = useToggle(false);
 
@@ -325,19 +319,7 @@ function RouteComponent() {
 
         <div className="flex min-w-72 flex-col gap-2 md:w-80">
           <Card className="h-fit">
-            {ratings.length > 0 && (
-              <div className="flex justify-center gap-6 border-b py-3">
-                {ratings.map((rating) => (
-                  <Tooltip key={rating.id}>
-                    <TooltipTrigger className="-m-1 flex items-center gap-1.5 rounded-md p-1">
-                      <rating.logo className={rating.logoClass} />
-                      <span className="text-sm font-medium text-muted-foreground">{rating.score}</span>
-                    </TooltipTrigger>
-                    <TooltipContent>{rating.tooltip}</TooltipContent>
-                  </Tooltip>
-                ))}
-              </div>
-            )}
+            <RatingsBar imdbId={series.imdb_id} getRatings={getRatings} pendingSlots={2} className="gap-6" />
             <dl className="divide-y text-sm">
               {seriesDetails.map(({ label, value }) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">

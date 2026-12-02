@@ -1,5 +1,5 @@
 import { MovieReleaseTypeLabel, type LanguageISO6391, type MovieReleaseType } from '@lorenzopant/tmdb';
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import {
@@ -24,6 +24,7 @@ import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { PersonCard } from '@/components/person-card';
+import { RatingsBar, type Rating } from '@/components/ratings-bar';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -34,7 +35,7 @@ import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { cn, formatCurrency, formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
-import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
+import { movieIdQueryOptions, omdbQueryOptions, type OmdbRatings } from '@/query-options';
 import { Route as CollectionIdRoute } from '@/routes/collections/$collectionId';
 import { MovieIdParamsSchema } from '@/schemas';
 
@@ -47,13 +48,8 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId')({
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.ensureQueryData(movieIdQueryOptions(params.movieId));
     if (movie.imdb_id) {
-      const omdbPrefetch = context.queryClient.prefetchQuery(omdbQueryOptions(movie.imdb_id));
-      // On the server, wait for OMDb so the SSR ratings row and the hydrating client agree;
-      // a still-pending query would stream in and could land before hydration (mismatch + CLS).
-      // Client-side navigations don't hydrate, so they keep rendering without waiting.
-      if (typeof window === 'undefined') {
-        await omdbPrefetch;
-      }
+      // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
+      void context.queryClient.prefetchQuery(omdbQueryOptions(movie.imdb_id));
     }
   },
   headers: routeCacheHeaders('entityDetails'),
@@ -64,7 +60,6 @@ function Movie() {
   const { movieId } = Route.useParams();
 
   const { data: movie } = useSuspenseQuery(movieIdQueryOptions(movieId));
-  const { data: omdb } = useQuery(omdbQueryOptions(movie.imdb_id));
 
   const { us_release_dates: usReleaseDates } = movie;
   const certification = usReleaseDates
@@ -155,7 +150,7 @@ function Movie() {
     },
   ];
 
-  const ratings = [
+  const getRatings = (omdb: OmdbRatings | null): Rating[] => [
     {
       id: 'tmdb',
       score: voteAverageToPercentage(movie.vote_average),
@@ -184,7 +179,7 @@ function Movie() {
       tooltip: 'Metacritic Score',
       logoClass: 'size-5',
     },
-  ].filter((rating) => rating.score);
+  ];
 
   const [showAllKeywords, toggleShowAllKeywords] = useToggle(false);
 
@@ -320,19 +315,7 @@ function Movie() {
             </Card>
           )}
           <Card className="h-fit">
-            {ratings.length > 0 && (
-              <div className="flex justify-center gap-4 border-b px-4 py-3">
-                {ratings.map((rating) => (
-                  <Tooltip key={rating.id}>
-                    <TooltipTrigger className="-m-1 flex items-center gap-1.5 rounded-md p-1">
-                      <rating.logo className={rating.logoClass} />
-                      <span className="text-sm font-medium text-muted-foreground">{rating.score}</span>
-                    </TooltipTrigger>
-                    <TooltipContent>{rating.tooltip}</TooltipContent>
-                  </Tooltip>
-                ))}
-              </div>
-            )}
+            <RatingsBar imdbId={movie.imdb_id} getRatings={getRatings} pendingSlots={3} className="gap-4 px-4" />
             <dl className="divide-y text-sm">
               {movieDetails.map(({ label, value }) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">

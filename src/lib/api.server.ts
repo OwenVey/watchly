@@ -77,7 +77,7 @@ const createOmdbApi = (apiKey: string) =>
     query: { apikey: apiKey },
     throw: true,
     schema: omdbSchema,
-    // Detail-page SSR waits on OMDb, so cap how long a slow response can hold up the page.
+    // Cap how long the streamed ratings row can stay pending on a slow OMDb response.
     timeout: OMDB_TIMEOUT_MS,
   });
 

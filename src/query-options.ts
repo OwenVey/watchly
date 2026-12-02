@@ -66,11 +66,20 @@ export const collectionIdQueryOptions = (collectionId: number) =>
     queryFn: () => getCollectionDetails({ data: { collectionId } }),
   });
 
-export const omdbQueryOptions = (imdbId?: string) =>
+export type OmdbRatings = NonNullable<Awaited<ReturnType<typeof getOmdbRatings>>>;
+
+export const omdbQueryOptions = (imdbId: string) =>
   queryOptions({
-    queryKey: ['omdb', imdbId ?? null],
-    queryFn: () => (imdbId ? getOmdbRatings({ data: { imdbId } }) : null),
-    enabled: Boolean(imdbId),
+    queryKey: ['omdb', imdbId],
+    // Ratings are supplementary and read with `useSuspenseQuery`, so a failed or timed-out OMDb
+    // lookup resolves to "no ratings" instead of throwing to the route's error boundary.
+    queryFn: async (): Promise<OmdbRatings | null> => {
+      try {
+        return await getOmdbRatings({ data: { imdbId } });
+      } catch {
+        return null;
+      }
+    },
   });
 
 export const movieWatchProvidersQueryOptions = queryOptions({
