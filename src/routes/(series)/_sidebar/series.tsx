@@ -6,7 +6,7 @@ import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
 import { seriesQueryOptions } from '@/query-options';
-import { SeriesSearchSchema } from '@/schemas';
+import { SeriesSearchSchema, omitCardView } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/_sidebar/series')({
   validateSearch: SeriesSearchSchema,
@@ -19,10 +19,7 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
       stripSearchParams({ ...DEFAULT_SERIES_SEARCH, ...DEFAULT_CARD_VIEW }),
     ],
   },
-
-  loaderDeps: ({
-    search: { cardSize: _cardSize, showNames: _showNames, showRatings: _showRatings, showYears: _showYears, ...params },
-  }) => params,
+  loaderDeps: ({ search }) => omitCardView(search),
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(seriesQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
   pendingMs: 0,

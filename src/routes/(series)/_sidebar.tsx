@@ -1,9 +1,8 @@
 import { DiscoverTVStatusLabel, DiscoverTVTypeLabel, type DiscoverTVType } from '@lorenzopant/tmdb';
 import { createFileRoute, getRouteApi, Outlet, useNavigate } from '@tanstack/react-router';
-import { useId } from 'react';
-import { DiscoveryDateRange, DiscoveryLayout, DiscoverySelect, DiscoverySidebar } from '@/components/discovery-sidebar';
+import { DiscoveryDateRange, DiscoveryLayout, DiscoverySidebar } from '@/components/discovery-sidebar';
+import { LabeledSelect } from '@/components/labeled-select';
 import MultiCombobox from '@/components/multi-combobox';
-import { Label } from '@/components/ui/label';
 import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, SERIES_GENRES_MAP } from '@/lib/constants';
 import { countActiveFilters } from '@/lib/utils';
 import { seriesWatchProvidersQueryOptions } from '@/query-options';
@@ -40,7 +39,6 @@ function SeriesLayout() {
 }
 
 function SeriesFilters() {
-  const statusId = useId();
   const search = SeriesRoute.useSearch();
   const navigate = useNavigate({ from: '/series' });
   const updateSearch = (patch: Partial<SeriesSearchParams>) => void navigate({ to: '/series', search: patch });
@@ -68,17 +66,14 @@ function SeriesFilters() {
       }
       mediaFilters={
         <>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={statusId}>Status</Label>
-            <DiscoverySelect
-              key={search.status}
-              id={statusId}
-              items={STATUS_ITEMS}
-              value={search.status || null}
-              placeholder="Select status"
-              onChange={(status) => updateSearch({ status: status ?? DEFAULT_SERIES_SEARCH.status })}
-            />
-          </div>
+          <LabeledSelect
+            key={search.status}
+            label="Status"
+            items={STATUS_ITEMS}
+            value={search.status || null}
+            placeholder="Select status"
+            onChange={(status) => updateSearch({ status: status ?? DEFAULT_SERIES_SEARCH.status })}
+          />
           <MultiCombobox
             label="Types"
             placeholder="Select show types"

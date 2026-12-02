@@ -2,26 +2,26 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
 import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
+import { LabeledSelect } from '@/components/labeled-select';
+import { LabeledSwitch } from '@/components/labeled-switch';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_DISCOVERY_SEARCH, LANGUAGES_MAP, type CardSize } from '@/lib/constants';
 import { cn, toggleItemInArray } from '@/lib/utils';
 import type { movieWatchProvidersQueryOptions } from '@/query-options';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
+import type { DiscoveryPath } from '@/types';
 
-type DiscoveryPath = '/movies' | '/series';
 type SharedSearch = Omit<Pick<MovieSearchParams, keyof MovieSearchParams & keyof SeriesSearchParams>, 'sort'>;
 
 const LANGUAGE_ITEMS = [
@@ -106,35 +106,6 @@ export function DiscoveryDateRange({
   );
 }
 
-export function DiscoverySelect<Value extends string>({
-  id,
-  items,
-  value,
-  placeholder,
-  onChange,
-}: {
-  id: string;
-  items: { value: Value | null; label: string }[];
-  value: Value | null;
-  placeholder: string;
-  onChange: (value: Value | null) => void;
-}) {
-  return (
-    <Select items={items} value={value} onValueChange={onChange}>
-      <SelectTrigger id={id} className="w-full">
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map(({ value, label }) => (
-          <SelectItem key={value ?? 'placeholder'} value={value}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
-
 type DiscoverySidebarProps<Sort extends string> = {
   to: DiscoveryPath;
   search: SharedSearch & { sort: Sort };
@@ -166,7 +137,6 @@ export function DiscoverySidebar<Sort extends string>({
   mediaFilters,
   networks,
 }: DiscoverySidebarProps<Sort>) {
-  const id = useId();
   const {
     adult,
     genres,
@@ -224,27 +194,23 @@ export function DiscoverySidebar<Sort extends string>({
           />
           {runtime}
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-sort`}>Sort By</Label>
-            <div className="flex gap-2">
-              <DiscoverySelect
-                id={`${id}-sort`}
-                items={sortItems}
-                value={sort}
-                placeholder="Select sort"
-                onChange={(value) => updateSearch({ sort: value ?? undefined })}
-              />
-              <Link
-                from={to}
-                to={to}
-                search={{ sortDir: sortDir === 'asc' ? 'desc' : 'asc' }}
-                aria-label={sortDir === 'asc' ? 'Sort descending' : 'Sort ascending'}
-                className={cn('shrink-0', buttonVariants({ variant: 'outline', size: 'icon' }))}
-              >
-                {sortDir === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}
-              </Link>
-            </div>
-          </div>
+          <LabeledSelect
+            label="Sort By"
+            items={sortItems}
+            value={sort}
+            placeholder="Select sort"
+            onChange={(value) => updateSearch({ sort: value ?? undefined })}
+          >
+            <Link
+              from={to}
+              to={to}
+              search={{ sortDir: sortDir === 'asc' ? 'desc' : 'asc' }}
+              aria-label={sortDir === 'asc' ? 'Sort descending' : 'Sort ascending'}
+              className={cn('shrink-0', buttonVariants({ variant: 'outline', size: 'icon' }))}
+            >
+              {sortDir === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}
+            </Link>
+          </LabeledSelect>
 
           <MultiCombobox
             label="Genres"
@@ -270,23 +236,21 @@ export function DiscoverySidebar<Sort extends string>({
           />
           {networks}
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-language`}>Original Language</Label>
-            <DiscoverySelect
-              key={originalLanguage}
-              id={`${id}-language`}
-              items={LANGUAGE_ITEMS}
-              value={originalLanguage ?? null}
-              placeholder="Select language"
-              onChange={(value) => updateSearch({ originalLanguage: value ?? undefined })}
-            />
-          </div>
+          <LabeledSelect
+            key={originalLanguage}
+            label="Original Language"
+            items={LANGUAGE_ITEMS}
+            value={originalLanguage ?? null}
+            placeholder="Select language"
+            onChange={(value) => updateSearch({ originalLanguage: value ?? undefined })}
+          />
           <WatchProviderFilter to={to} selected={watchProviders} options={providerOptions} />
 
-          <div className="flex items-center gap-2">
-            <Switch id={`${id}-adult`} checked={adult} onCheckedChange={(adult) => updateSearch({ adult })} />
-            <Label htmlFor={`${id}-adult`}>Include Adult Content</Label>
-          </div>
+          <LabeledSwitch
+            label="Include Adult Content"
+            checked={adult}
+            onCheckedChange={(adult) => updateSearch({ adult })}
+          />
         </div>
       </div>
 

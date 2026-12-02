@@ -80,10 +80,10 @@ export function PosterCard({
       )}
 
       {showRating && (
-        <div className="absolute top-1 left-1 z-10 flex items-center gap-1 rounded-md bg-black/50 px-1 backdrop-blur-sm transition-all group-hover:bg-transparent group-hover:backdrop-blur-none">
-          <TmdbLogo className="size-6" />
-          <span className="text-xs font-medium text-white">{ratingLabel}</span>
-        </div>
+        <RatingChip
+          label={ratingLabel}
+          className="top-1 left-1 z-10 rounded-md bg-black/50 px-1 backdrop-blur-sm transition-all group-hover:bg-transparent group-hover:backdrop-blur-none"
+        />
       )}
 
       {poster && (
@@ -105,12 +105,7 @@ export function PosterCard({
             'bg-black/50 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
         )}
       >
-        {!showRating && (
-          <div className="absolute top-2 left-2 flex items-center gap-1">
-            <TmdbLogo className="size-6" />
-            <span className="text-xs font-medium text-white">{ratingLabel}</span>
-          </div>
-        )}
+        {!showRating && <RatingChip label={ratingLabel} className="top-2 left-2" />}
 
         {!showYear && year && <div className="text-sm font-medium text-white">{year}</div>}
         <div className="text-lg leading-6 font-bold text-balance text-white">{title}</div>
@@ -130,6 +125,15 @@ export function PosterCard({
         {showYear && year && <div className="text-xs text-muted-foreground">{year}</div>}
         {showName && <div className="line-clamp-2 text-sm leading-snug font-medium text-foreground">{title}</div>}
       </div>
+    </div>
+  );
+}
+
+function RatingChip({ label, className }: { label: string; className: string }) {
+  return (
+    <div className={cn('absolute flex items-center gap-1', className)}>
+      <TmdbLogo className="size-6" />
+      <span className="text-xs font-medium text-white">{label}</span>
     </div>
   );
 }

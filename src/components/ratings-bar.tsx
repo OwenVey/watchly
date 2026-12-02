@@ -1,11 +1,15 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import React from 'react';
+import { ImdbLogo } from '@/components/logos/imdb-logo';
+import { MetacriticLogo } from '@/components/logos/metacritic-logo';
+import { RottenTomatoesLogo } from '@/components/logos/rotten-tomatoes-logo';
+import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, type OmdbRatings } from '@/query-options';
 
-export type Rating = {
+type Rating = {
   id: string;
   score: string | false | null | undefined;
   logo: React.ComponentType<{ className?: string }>;
@@ -15,41 +19,91 @@ export type Rating = {
 
 type RatingsBarProps = {
   imdbId: string | null | undefined;
-  /** Builds the ratings to show; called with `null` before (or without) OMDb data. */
-  getRatings: (omdb: OmdbRatings | null) => Rating[];
-  /** How many OMDb ratings to reserve space for while they stream in. */
-  pendingSlots: number;
+  /** TMDb's 0–10 vote average, which is part of the page's own data. */
+  voteAverage: number;
+  /** Metacritic rarely scores TV, so only movies show it. */
+  includeMetacritic?: boolean;
   className?: string;
 };
 
+const findOmdbRating = (omdb: OmdbRatings | null, source: string) =>
+  omdb?.Ratings.find((rating) => rating.Source === source)?.Value;
+
+/** Builds the ratings row; called with `null` before (or without) OMDb data. */
+function buildRatings(voteAverage: number, omdb: OmdbRatings | null, includeMetacritic: boolean): Rating[] {
+  const ratings: Rating[] = [
+    {
+      id: 'tmdb',
+      score: voteAverageToPercentage(voteAverage),
+      logo: TmdbLogo,
+      tooltip: 'TMDb User Score',
+      logoClass: 'w-7',
+    },
+    {
+      id: 'rotten-tomatoes',
+      score: findOmdbRating(omdb, 'Rotten Tomatoes'),
+      logo: RottenTomatoesLogo,
+      tooltip: 'Rotten Tomatoes Tomatometer',
+      logoClass: 'w-5',
+    },
+    {
+      id: 'imdb',
+      score: omdb?.imdbRating !== 'N/A' && omdb?.imdbRating,
+      logo: ImdbLogo,
+      tooltip: omdb?.imdbVotes && omdb.imdbVotes !== 'N/A' ? `IMDb Rating (${omdb.imdbVotes} votes)` : 'IMDb Rating',
+      logoClass: 'w-7',
+    },
+  ];
+
+  if (includeMetacritic) {
+    ratings.push({
+      id: 'metacritic',
+      score: findOmdbRating(omdb, 'Metacritic')?.replace('/100', '%'),
+      logo: MetacriticLogo,
+      tooltip: 'Metacritic Score',
+      logoClass: 'size-5',
+    });
+  }
+
+  return ratings;
+}
+
 /**
  * Ratings row for detail pages. The TMDb score renders immediately (it's part of the page's own data); OMDb scores are
- * streamed into a Suspense boundary, so the server never waits on OMDb before sending the page. The fallback reserves
- * the row so nothing shifts when they arrive.
+ * streamed into a Suspense boundary, so the server never waits on OMDb before sending the page. The fallback reserves a
+ * slot per OMDb rating so nothing shifts when they arrive.
  */
-export function RatingsBar({ imdbId, getRatings, pendingSlots, className }: RatingsBarProps) {
+export function RatingsBar({ imdbId, voteAverage, includeMetacritic = false, className }: RatingsBarProps) {
+  const initialRatings = buildRatings(voteAverage, null, includeMetacritic);
+
   if (!imdbId) {
-    return <RatingsRow ratings={getRatings(null)} className={className} />;
+    return <RatingsRow ratings={initialRatings} className={className} />;
   }
 
   return (
     <React.Suspense
-      fallback={<RatingsRow ratings={getRatings(null)} pendingSlots={pendingSlots} className={className} />}
+      fallback={<RatingsRow ratings={initialRatings} pendingSlots={initialRatings.length - 1} className={className} />}
     >
-      <StreamedRatingsRow imdbId={imdbId} getRatings={getRatings} className={className} />
+      <StreamedRatingsRow
+        imdbId={imdbId}
+        voteAverage={voteAverage}
+        includeMetacritic={includeMetacritic}
+        className={className}
+      />
     </React.Suspense>
   );
 }
 
 function StreamedRatingsRow({
   imdbId,
-  getRatings,
+  voteAverage,
+  includeMetacritic,
   className,
-}: Pick<RatingsBarProps, 'getRatings' | 'className'> & { imdbId: string }) {
+}: Required<Pick<RatingsBarProps, 'voteAverage' | 'includeMetacritic'>> & { imdbId: string; className?: string }) {
   const {
     data: { ratings },
   } = useSuspenseQuery(omdbQueryOptions(imdbId));
-  return <RatingsRow ratings={getRatings(ratings)} className={className} />;
+  return <RatingsRow ratings={buildRatings(voteAverage, ratings, includeMetacritic)} className={className} />;
 }
 
 function RatingsRow({

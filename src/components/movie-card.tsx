@@ -8,7 +8,6 @@ export function MovieCard({ movie, ...options }: Props) {
   return (
     <PosterCard
       {...options}
-      key={movie.id}
       media="movie"
       link={{ to: MovieIdRoute.to, params: { movieId: movie.id } }}
       title={movie.title}

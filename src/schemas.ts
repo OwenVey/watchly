@@ -15,11 +15,30 @@ const CalendarDateParamSchema = v.pipe(
   v.transform((date) => date.slice(0, CALENDAR_DATE_LENGTH)),
 );
 
-export const CollectionIdParamsSchema = v.object({ collectionId: PositiveIntegerParamSchema });
-export const MovieIdParamsSchema = v.object({ movieId: PositiveIntegerParamSchema });
+const CollectionIdParamsSchema = v.object({ collectionId: PositiveIntegerParamSchema });
+const MovieIdParamsSchema = v.object({ movieId: PositiveIntegerParamSchema });
+const PersonIdParamsSchema = v.object({ personId: PositiveIntegerParamSchema });
+const SeriesIdParamsSchema = v.object({ seriesId: PositiveIntegerParamSchema });
+
+// Route `params` configs: parse the id segment to a number, stringify it back for links.
+export const collectionIdParams = {
+  parse: (params: Record<string, string>) => v.parse(CollectionIdParamsSchema, params),
+  stringify: ({ collectionId }: { collectionId: number }) => ({ collectionId: collectionId.toString() }),
+};
+export const movieIdParams = {
+  parse: (params: Record<string, string>) => v.parse(MovieIdParamsSchema, params),
+  stringify: ({ movieId }: { movieId: number }) => ({ movieId: movieId.toString() }),
+};
+export const personIdParams = {
+  parse: (params: Record<string, string>) => v.parse(PersonIdParamsSchema, params),
+  stringify: ({ personId }: { personId: number }) => ({ personId: personId.toString() }),
+};
+export const seriesIdParams = {
+  parse: (params: Record<string, string>) => v.parse(SeriesIdParamsSchema, params),
+  stringify: ({ seriesId }: { seriesId: number }) => ({ seriesId: seriesId.toString() }),
+};
+
 export const OptionsSchema = v.array(v.object({ value: v.string(), label: v.string() }));
-export const PersonIdParamsSchema = v.object({ personId: PositiveIntegerParamSchema });
-export const SeriesIdParamsSchema = v.object({ seriesId: PositiveIntegerParamSchema });
 
 export const TrendingMediaTypeSchema = v.picklist(['all', 'movies', 'tv', 'people']);
 
@@ -37,6 +56,20 @@ export const cardViewEntries = {
   showRatings: searchField(v.boolean(), DEFAULT_CARD_VIEW.showRatings),
   showYears: searchField(v.boolean(), DEFAULT_CARD_VIEW.showYears),
 };
+
+type CardView = Record<keyof typeof DEFAULT_CARD_VIEW, unknown>;
+
+/** Card view options only change rendering, so they are left out of loader deps and query keys. */
+export function omitCardView<Search extends CardView>(search: Search): Omit<Search, keyof CardView> {
+  const {
+    cardSize: _cardSize,
+    showNames: _showNames,
+    showRatings: _showRatings,
+    showYears: _showYears,
+    ...params
+  } = search;
+  return params;
+}
 
 const discoveryEntries = {
   ratingMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax - 1, DEFAULT_DISCOVERY_SEARCH.ratingMin),

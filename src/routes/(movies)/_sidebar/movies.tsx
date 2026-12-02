@@ -6,7 +6,7 @@ import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH } from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
-import { MovieSearchSchema } from '@/schemas';
+import { MovieSearchSchema, omitCardView } from '@/schemas';
 
 export const Route = createFileRoute('/(movies)/_sidebar/movies')({
   validateSearch: MovieSearchSchema,
@@ -19,9 +19,7 @@ export const Route = createFileRoute('/(movies)/_sidebar/movies')({
       stripSearchParams({ ...DEFAULT_MOVIE_SEARCH, ...DEFAULT_CARD_VIEW }),
     ],
   },
-  loaderDeps: ({
-    search: { cardSize: _cardSize, showNames: _showNames, showRatings: _showRatings, showYears: _showYears, ...params },
-  }) => params,
+  loaderDeps: ({ search }) => omitCardView(search),
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(movieQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
   pendingMs: 0,

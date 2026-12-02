@@ -8,6 +8,15 @@ interface ShowMoreButtonProps extends ComponentProps<'button'> {
 }
 
 export function ShowMoreButton({ showAll, className, ...buttonProps }: ShowMoreButtonProps) {
+  const icon = (
+    <ChevronsDownIcon
+      className={cn(
+        'size-4 text-muted-foreground transition-colors group-hover:text-secondary-foreground',
+        showAll && 'rotate-180',
+      )}
+    />
+  );
+
   return (
     <button
       className={cn(
@@ -19,19 +28,9 @@ export function ShowMoreButton({ showAll, className, ...buttonProps }: ShowMoreB
       )}
       {...buttonProps}
     >
-      <ChevronsDownIcon
-        className={cn(
-          'size-4 text-muted-foreground transition-colors group-hover:text-secondary-foreground',
-          showAll && 'rotate-180',
-        )}
-      />
+      {icon}
       {showAll ? 'Show Less' : 'Show More'}
-      <ChevronsDownIcon
-        className={cn(
-          'size-4 text-muted-foreground transition-colors group-hover:text-secondary-foreground',
-          showAll && 'rotate-180',
-        )}
-      />
+      {icon}
     </button>
   );
 }

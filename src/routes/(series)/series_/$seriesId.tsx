@@ -1,37 +1,36 @@
 import { Accordion } from '@base-ui/react/accordion';
 import type { LanguageISO6391 } from '@lorenzopant/tmdb';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useToggle } from '@uidotdev/usehooks';
-import { ChevronDownIcon, ImageIcon, RotateCwIcon, StarIcon, TagIcon, TvIcon } from 'lucide-react';
-import * as v from 'valibot';
-import { CardCarousel } from '@/components/card-carousel';
-import { ImdbLogo } from '@/components/logos/imdb-logo';
-import { RottenTomatoesLogo } from '@/components/logos/rotten-tomatoes-logo';
-import { TmdbLogo } from '@/components/logos/tmdb-logo';
+import { createFileRoute } from '@tanstack/react-router';
+import { ChevronDownIcon, ImageIcon, RotateCwIcon, StarIcon, TvIcon } from 'lucide-react';
+import {
+  CertificationBadge,
+  DetailBackdrop,
+  DetailCarousels,
+  DetailFacts,
+  DetailHeader,
+  DetailMeta,
+  DetailTitle,
+  FilterLink,
+  FilterLinkList,
+  GenreBadges,
+  KeywordBadges,
+} from '@/components/detail-page';
 import { PaddedLayout } from '@/components/padded-layout';
-import { PersonCard } from '@/components/person-card';
-import { RatingsBar, type Rating } from '@/components/ratings-bar';
+import { RatingsBar } from '@/components/ratings-bar';
 import { SeriesCard } from '@/components/series-card';
-import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { CarouselItem } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
-import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions, type OmdbRatings } from '@/query-options';
-import { SeriesIdParamsSchema } from '@/schemas';
+import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
+import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
-  params: {
-    parse: (params) => v.parse(SeriesIdParamsSchema, params),
-    stringify: (params) => ({ seriesId: params.seriesId.toString() }),
-  },
-
+  params: seriesIdParams,
   loader: async ({ context, params }) => {
     const series = await context.queryClient.ensureQueryData(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {
@@ -40,217 +39,67 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
     }
   },
   headers: routeCacheHeaders('entityDetails'),
-  component: RouteComponent,
+  component: Series,
 });
 
-function RouteComponent() {
+function Series() {
   const { seriesId } = Route.useParams();
-
   const { data: series } = useSuspenseQuery(seriesIdQueryOptions(seriesId));
 
-  const { content_rating: contentRating } = series;
+  const language = series.original_language as LanguageISO6391;
+  const studios = series.production_companies ?? [];
+  const networks = series.networks ?? [];
 
-  const seriesDetails = [
+  const facts = [
     { label: 'Status', value: series.status },
-    {
-      label: 'First Air Date',
-      value: series.first_air_date && formatCalendarDate(series.first_air_date),
-    },
+    { label: 'First Air Date', value: series.first_air_date && formatCalendarDate(series.first_air_date) },
     {
       label: 'Next Air Date',
       value: series.next_episode_air_date && formatCalendarDate(series.next_episode_air_date),
     },
-    {
-      label: 'Episode Runtime',
-      value: series.episode_run_time && `${series.episode_run_time} Minutes`,
-    },
+    { label: 'Episode Runtime', value: series.episode_run_time && `${series.episode_run_time} Minutes` },
     {
       label: 'Original Language',
       value: (
-        <Link
-          from={Route.fullPath}
-          to="/series"
-          search={{ originalLanguage: series.original_language as LanguageISO6391 }}
-          className="-m-1 rounded-md p-1 underline-offset-2 transition-colors hover:text-foreground hover:underline"
-        >
-          {LANGUAGES_MAP[series.original_language as LanguageISO6391]}
-        </Link>
+        <FilterLink to="/series" search={{ originalLanguage: language }}>
+          {LANGUAGES_MAP[language]}
+        </FilterLink>
       ),
     },
+    { label: 'Production Country', value: series.production_countries?.at(0)?.name },
     {
-      label: 'Production Country',
-      value: series.production_countries?.at(0)?.name,
+      label: studios.length > 1 ? 'Studios' : 'Studio',
+      value: studios.length > 0 && <FilterLinkList to="/series" items={studios} param="studios" />,
     },
     {
-      label: (series.production_companies?.length ?? 0) > 1 ? 'Studios' : 'Studio',
-      value: series.production_companies ? (
-        <ul>
-          {series.production_companies.map(({ id, name }) => (
-            <li key={id}>
-              <Link
-                from={Route.fullPath}
-                to="/series"
-                search={{ studios: [{ value: id.toString(), label: name }] }}
-                className="-m-1 rounded-md p-1 underline-offset-2 transition-colors hover:text-foreground hover:underline"
-              >
-                {name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null,
-    },
-    {
-      label: (series.networks?.length ?? 0) > 1 ? 'Networks' : 'Network',
-      value: series.networks ? (
-        <ul>
-          {series.networks.map(({ id, name }) => (
-            <li key={id}>
-              <Link
-                from={Route.fullPath}
-                to="/series"
-                search={{ networks: [{ value: id.toString(), label: name }] }}
-                className="-m-1 rounded-md p-1 underline-offset-2 transition-colors hover:text-foreground hover:underline"
-              >
-                {name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null,
-    },
-  ].filter(({ value }) => value);
-
-  const getRatings = (omdb: OmdbRatings | null): Rating[] => [
-    {
-      id: 'tmdb',
-      score: voteAverageToPercentage(series.vote_average),
-      logo: TmdbLogo,
-      tooltip: 'TMDb User Score',
-      logoClass: 'w-7',
-    },
-    {
-      id: 'rotten-tomatoes',
-      score: omdb?.Ratings.find((r) => r.Source === 'Rotten Tomatoes')?.Value,
-      logo: RottenTomatoesLogo,
-      tooltip: 'Rotten Tomatoes Tomatometer',
-      logoClass: 'w-5',
-    },
-    {
-      id: 'imdb',
-      score: omdb?.imdbRating !== 'N/A' && omdb?.imdbRating,
-      logo: ImdbLogo,
-      tooltip: 'IMDb Rating',
-      logoClass: 'w-7',
+      label: networks.length > 1 ? 'Networks' : 'Network',
+      value: networks.length > 0 && <FilterLinkList to="/series" items={networks} param="networks" />,
     },
   ];
 
-  const [showAllKeywords, toggleShowAllKeywords] = useToggle(false);
-
   return (
     <PaddedLayout>
-      {series.backdrop_path && (
-        <div className="absolute top-0 right-0 left-0 -z-10">
-          <img
-            fetchPriority="low"
-            decoding="async"
-            className="h-180 w-full object-cover opacity-15 blur-sm"
-            src={series.backdrop_path}
-            alt={`backdrop for ${series.name}`}
-          />
-          <div className="absolute right-0 -bottom-4 left-0 h-1/2 bg-linear-to-t from-background" />
-        </div>
-      )}
+      {series.backdrop_path && <DetailBackdrop src={series.backdrop_path} alt={`backdrop for ${series.name}`} />}
 
       <div className="flex flex-col justify-between gap-16 md:flex-row">
         <div className="flex w-full flex-col gap-8">
-          <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
-            {series.poster_path ? (
-              <img
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg"
-                width={192}
-                height={288}
-                src={series.poster_path}
-                alt={`movie poster for ${series.name}`}
-                style={{ viewTransitionName: `series-poster-${series.id}` }}
-              />
-            ) : (
-              <div className="grid aspect-2/3 w-48 shrink-0 place-items-center rounded-xl bg-card shadow-lg">
-                <div className="grid size-24 place-items-center rounded-full border bg-muted">
-                  <TvIcon className="size-8 text-muted-foreground" />
-                </div>
+          <DetailHeader
+            poster={series.poster_path}
+            posterAlt={`series poster for ${series.name}`}
+            fallbackIcon={TvIcon}
+            transitionName={`series-poster-${series.id}`}
+          >
+            <DetailTitle title={series.name} date={series.first_air_date} />
+            <DetailMeta>
+              {series.content_rating && <CertificationBadge>{series.content_rating}</CertificationBadge>}
+              <div className="text-sm font-medium whitespace-nowrap text-foreground">
+                {series.seasons?.length ?? 0} Seasons
               </div>
-            )}
-            <div className="flex flex-col items-center md:items-baseline">
-              <h1 className="text-center md:text-left">
-                <span className="text-3xl font-bold text-foreground">{series.name}</span>
-                {series.first_air_date && (
-                  <span className="ml-1 text-base font-medium text-muted-foreground">
-                    {' '}
-                    ({formatCalendarYear(series.first_air_date)})
-                  </span>
-                )}
-              </h1>
-              <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:justify-start">
-                {contentRating && (
-                  <div className="rounded border p-0.5 text-xs leading-none font-medium text-foreground uppercase">
-                    {contentRating}
-                  </div>
-                )}
-
-                <div className="text-sm font-medium whitespace-nowrap text-foreground">
-                  {series.seasons?.length ?? 0} Seasons
-                </div>
-
-                <div className="flex flex-wrap gap-1">
-                  {series.genres.map(({ id, name }) => (
-                    <Badge
-                      key={id}
-                      variant="secondary"
-                      render={
-                        <Link from={Route.fullPath} to="/series" search={{ genres: [id] }}>
-                          {name}
-                        </Link>
-                      }
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 text-balance text-muted-foreground md:text-left">{series.overview}</p>
-
-              <div>
-                <ul className="mt-4 flex flex-wrap gap-1">
-                  {series.keywords.results
-                    .slice(0, showAllKeywords ? series.keywords.results.length : 10)
-                    .map(({ id, name }) => (
-                      <li key={id}>
-                        <Badge
-                          variant="secondary"
-                          render={
-                            <Link
-                              from={Route.fullPath}
-                              to="/series"
-                              search={{
-                                keywords: [{ value: id.toString(), label: name }],
-                              }}
-                            >
-                              <TagIcon className="mr-1 size-3 text-muted-foreground" />
-                              {name}
-                            </Link>
-                          }
-                        />
-                      </li>
-                    ))}
-                </ul>
-                {series.keywords.results.length > 10 && (
-                  <ShowMoreButton className="mt-1" onClick={() => toggleShowAllKeywords()} showAll={showAllKeywords} />
-                )}
-              </div>
-            </div>
-          </div>
+              <GenreBadges to="/series" genres={series.genres} />
+            </DetailMeta>
+            <p className="mt-4 text-balance text-muted-foreground md:text-left">{series.overview}</p>
+            <KeywordBadges to="/series" keywords={series.keywords.results} />
+          </DetailHeader>
           {series.seasons && (
             <div>
               <h2 className="text-2xl leading-5 font-semibold text-foreground">Seasons</h2>
@@ -318,61 +167,19 @@ function RouteComponent() {
         </div>
 
         <div className="flex min-w-72 flex-col gap-2 md:w-80">
-          <Card className="h-fit">
-            <RatingsBar imdbId={series.imdb_id} getRatings={getRatings} pendingSlots={2} className="gap-6" />
-            <dl className="divide-y text-sm">
-              {seriesDetails.map(({ label, value }) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">
-                  <dt className="font-medium whitespace-nowrap text-foreground">{label}</dt>
-                  <dd className="text-end text-muted-foreground">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
+          <DetailFacts
+            ratings={<RatingsBar imdbId={series.imdb_id} voteAverage={series.vote_average} className="gap-6" />}
+            facts={facts}
+          />
         </div>
       </div>
 
-      <div className="mt-12 flex flex-col gap-8">
-        {series.credits.cast.length > 0 && (
-          <CardCarousel title="Cast" link="cast">
-            {series.credits.cast.map((person) => (
-              <CarouselItem key={person.credit_id}>
-                <PersonCard person={person} title={person.character} />
-              </CarouselItem>
-            ))}
-          </CardCarousel>
-        )}
-
-        {series.credits.crew.length > 0 && (
-          <CardCarousel title="Crew" link="crew">
-            {series.credits.crew.map((person) => (
-              <CarouselItem key={person.credit_id}>
-                <PersonCard person={person} title={person.job} />
-              </CarouselItem>
-            ))}
-          </CardCarousel>
-        )}
-
-        {series.recommendations.results.length > 0 && (
-          <CardCarousel title="Recommendations" link="recommendations">
-            {series.recommendations.results.map((series) => (
-              <CarouselItem key={series.id}>
-                <SeriesCard series={series} />
-              </CarouselItem>
-            ))}
-          </CardCarousel>
-        )}
-
-        {series.similar.results.length > 0 && (
-          <CardCarousel title="Similar Titles" link="similar">
-            {series.similar.results.map((series) => (
-              <CarouselItem key={series.id}>
-                <SeriesCard series={series} />
-              </CarouselItem>
-            ))}
-          </CardCarousel>
-        )}
-      </div>
+      <DetailCarousels
+        credits={series.credits}
+        recommendations={series.recommendations.results}
+        similar={series.similar.results}
+        renderCard={(item) => <SeriesCard series={item} />}
+      />
     </PaddedLayout>
   );
 }
