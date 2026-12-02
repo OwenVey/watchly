@@ -22,7 +22,7 @@ export const Route = createFileRoute('/(people)/people_/$personId')({
   },
 
   loader: async ({ context, params }) => {
-    await context.queryClient.prefetchQuery(personIdQueryOptions(params.personId));
+    await context.queryClient.ensureQueryData(personIdQueryOptions(params.personId));
     return { today: getTodayCalendarDate() };
   },
   headers: routeCacheHeaders('entityDetails'),

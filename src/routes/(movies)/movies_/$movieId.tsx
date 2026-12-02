@@ -331,7 +331,7 @@ function Movie() {
       <div className="mt-12 flex flex-col gap-8">
         {movie.credits.cast.length > 0 && (
           <CardCarousel title="Cast" link="cast">
-            {movie.credits.cast.slice(0).map((person) => (
+            {movie.credits.cast.map((person) => (
               <CarouselItem key={person.credit_id}>
                 <PersonCard person={person} title={person.character} />
               </CarouselItem>
@@ -341,7 +341,7 @@ function Movie() {
 
         {movie.credits.crew.length > 0 && (
           <CardCarousel title="Crew" link="crew">
-            {movie.credits.crew.slice(0).map((person) => (
+            {movie.credits.crew.map((person) => (
               <CarouselItem key={person.credit_id}>
                 <PersonCard person={person} title={person.job} />
               </CarouselItem>
