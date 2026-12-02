@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { useToggle } from '@uidotdev/usehooks';
 import { UserRoundIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import * as v from 'valibot';
@@ -7,7 +8,6 @@ import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
-import { useToggle } from '@/hooks/useToggle';
 import { differenceInCalendarYears, formatNumericCalendarDate, getTodayCalendarDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';

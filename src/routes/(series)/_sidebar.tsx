@@ -1,6 +1,7 @@
-import type { DiscoverTVType } from '@lorenzopant/tmdb';
+import { DiscoverTVStatusLabel, DiscoverTVType, DiscoverTVTypeLabel } from '@lorenzopant/tmdb';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
+import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import React from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
@@ -16,14 +17,11 @@ import { Skeleton } from '@/components/ui/skeleton.js';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
-import { useToggle } from '@/hooks/useToggle';
 import { searchCompanies, searchKeywords } from '@/lib/api.functions';
 import {
   CARD_GRID_SIZE_CLASSES,
   DEFAULT_CARD_VIEW,
   DEFAULT_SERIES_SEARCH,
-  DISCOVER_TV_STATUS_LABELS,
-  DISCOVER_TV_TYPE_LABELS,
   LANGUAGES_MAP,
   SERIES_GENRES_MAP,
 } from '@/lib/constants';
@@ -57,7 +55,7 @@ const SERIES_SORT_ITEMS = [
 
 const SERIES_STATUS_ITEMS = [
   { value: null, label: 'Select status' },
-  ...Object.entries(DISCOVER_TV_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+  ...Object.entries(DiscoverTVStatusLabel).map(([value, label]) => ({ value, label })),
 ];
 
 const SERIES_LANGUAGE_ITEMS = [
@@ -385,10 +383,10 @@ function Filters() {
           <MultiCombobox
             id="types"
             placeholder="Select show types"
-            items={Object.entries(DISCOVER_TV_TYPE_LABELS).map(([value, label]) => ({ label, value }))}
+            items={Object.entries(DiscoverTVTypeLabel).map(([value, label]) => ({ label, value }))}
             value={types.map((value) => ({
               value: value.toString(),
-              label: DISCOVER_TV_TYPE_LABELS[value],
+              label: DiscoverTVTypeLabel[value],
             }))}
             onValueChange={(options) =>
               navigate({

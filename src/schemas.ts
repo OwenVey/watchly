@@ -1,12 +1,6 @@
+import { DiscoverTVType, MovieReleaseType } from '@lorenzopant/tmdb';
 import * as v from 'valibot';
-import {
-  DEFAULT_CARD_VIEW,
-  DEFAULT_MOVIE_SEARCH,
-  DEFAULT_SERIES_SEARCH,
-  DISCOVER_TV_TYPES,
-  LANGUAGES_MAP,
-  MOVIE_RELEASE_TYPES,
-} from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH, LANGUAGES_MAP } from '@/lib/constants';
 import { schemaObjectKeys } from '@/lib/utils';
 
 const CALENDAR_DATE_LENGTH = 10;
@@ -87,7 +81,7 @@ export const MovieSearchSchema = v.object({
   ),
   genres: v.optional(v.fallback(v.array(v.number()), DEFAULT_MOVIE_SEARCH.genres), DEFAULT_MOVIE_SEARCH.genres),
   releaseTypes: v.optional(
-    v.fallback(v.array(v.picklist(MOVIE_RELEASE_TYPES)), DEFAULT_MOVIE_SEARCH.releaseTypes),
+    v.fallback(v.array(v.picklist(Object.values(MovieReleaseType))), DEFAULT_MOVIE_SEARCH.releaseTypes),
     DEFAULT_MOVIE_SEARCH.releaseTypes,
   ),
   keywords: v.optional(v.fallback(OptionsSchema, DEFAULT_MOVIE_SEARCH.keywords), DEFAULT_MOVIE_SEARCH.keywords),
@@ -154,7 +148,7 @@ export const SeriesSearchSchema = v.object({
   genres: v.optional(v.fallback(v.array(v.number()), DEFAULT_SERIES_SEARCH.genres), DEFAULT_SERIES_SEARCH.genres),
   status: v.optional(v.fallback(v.string(), DEFAULT_SERIES_SEARCH.status), DEFAULT_SERIES_SEARCH.status),
   types: v.optional(
-    v.fallback(v.array(v.picklist(DISCOVER_TV_TYPES)), DEFAULT_SERIES_SEARCH.types),
+    v.fallback(v.array(v.picklist(Object.values(DiscoverTVType))), DEFAULT_SERIES_SEARCH.types),
     DEFAULT_SERIES_SEARCH.types,
   ),
   keywords: v.optional(v.fallback(OptionsSchema, DEFAULT_SERIES_SEARCH.keywords), DEFAULT_SERIES_SEARCH.keywords),

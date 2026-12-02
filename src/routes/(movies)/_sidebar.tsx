@@ -1,6 +1,7 @@
-import type { MovieReleaseType } from '@lorenzopant/tmdb';
+import { MovieReleaseType, MovieReleaseTypeLabel } from '@lorenzopant/tmdb';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
+import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import React from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
@@ -16,7 +17,6 @@ import { Skeleton } from '@/components/ui/skeleton.js';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
-import { useToggle } from '@/hooks/useToggle';
 import { searchCompanies, searchKeywords } from '@/lib/api.functions';
 import {
   CARD_GRID_SIZE_CLASSES,
@@ -24,7 +24,6 @@ import {
   DEFAULT_MOVIE_SEARCH,
   LANGUAGES_MAP,
   MOVIE_GENRES_MAP,
-  MOVIE_RELEASE_TYPE_LABELS,
 } from '@/lib/constants';
 import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
 import { cn, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
@@ -371,10 +370,10 @@ function Filters() {
           <MultiCombobox
             id="release-types"
             placeholder="Select release types"
-            items={Object.entries(MOVIE_RELEASE_TYPE_LABELS).map(([value, label]) => ({ label, value }))}
+            items={Object.entries(MovieReleaseTypeLabel).map(([value, label]) => ({ label, value }))}
             value={releaseTypes.map((value) => ({
               value: value.toString(),
-              label: MOVIE_RELEASE_TYPE_LABELS[value],
+              label: MovieReleaseTypeLabel[value],
             }))}
             onValueChange={(options) =>
               navigate({

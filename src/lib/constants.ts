@@ -1,37 +1,5 @@
-import type { DiscoverTVStatus, DiscoverTVType, LanguageISO6391, MovieReleaseType } from '@lorenzopant/tmdb';
+import { DiscoverTVType, MovieReleaseType, type LanguageISO6391 } from '@lorenzopant/tmdb';
 import type { Option } from '@/types';
-
-export const MOVIE_RELEASE_TYPES = [1, 2, 3, 4, 5, 6] as const satisfies readonly MovieReleaseType[];
-
-export const MOVIE_RELEASE_TYPE_LABELS = {
-  1: 'Premiere',
-  2: 'Theatrical (Limited)',
-  3: 'Theatrical',
-  4: 'Digital',
-  5: 'Physical',
-  6: 'TV',
-} as const satisfies Record<MovieReleaseType, string>;
-
-export const DISCOVER_TV_TYPES = [0, 1, 2, 3, 4, 5, 6] as const satisfies readonly DiscoverTVType[];
-
-export const DISCOVER_TV_TYPE_LABELS = {
-  0: 'Documentary',
-  1: 'News',
-  2: 'Miniseries',
-  3: 'Reality',
-  4: 'Scripted',
-  5: 'Talk Show',
-  6: 'Video',
-} as const satisfies Record<DiscoverTVType, string>;
-
-export const DISCOVER_TV_STATUS_LABELS = {
-  0: 'Returning Series',
-  1: 'Planned',
-  2: 'In Production',
-  3: 'Ended',
-  4: 'Canceled',
-  5: 'Pilot',
-} as const satisfies Record<DiscoverTVStatus, string>;
 
 export const DEFAULT_CARD_VIEW = {
   cardSize: 'medium' as const,

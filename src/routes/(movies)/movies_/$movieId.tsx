@@ -1,6 +1,7 @@
-import type { LanguageISO6391, MovieReleaseType } from '@lorenzopant/tmdb';
+import { MovieReleaseTypeLabel, type LanguageISO6391, type MovieReleaseType } from '@lorenzopant/tmdb';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router';
+import { useToggle } from '@uidotdev/usehooks';
 import {
   ClapperboardIcon,
   ClockIcon,
@@ -29,8 +30,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useToggle } from '@/hooks/useToggle';
-import { LANGUAGES_MAP, MOVIE_RELEASE_TYPE_LABELS } from '@/lib/constants';
+import { LANGUAGES_MAP } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { cn, formatCurrency, formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
@@ -93,7 +93,7 @@ function Movie() {
                       <TooltipTrigger render={<IconComponent className="size-4" />} />
 
                       <TooltipContent side="left" sideOffset={8}>
-                        {MOVIE_RELEASE_TYPE_LABELS[type as MovieReleaseType]}
+                        {MovieReleaseTypeLabel[type as MovieReleaseType]}
                       </TooltipContent>
                     </Tooltip>
                     {formatCalendarDate(release_date)}
