@@ -30,7 +30,6 @@ function Slider({
       value={value}
       min={min}
       max={max}
-      thumbAlignment="edge"
       thumbCollisionBehavior="none"
       {...props}
     >
