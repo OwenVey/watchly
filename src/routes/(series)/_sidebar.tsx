@@ -1,14 +1,12 @@
-import { DiscoverTVStatusLabel, DiscoverTVType, DiscoverTVTypeLabel } from '@lorenzopant/tmdb';
+import type { DiscoverTVType } from '@lorenzopant/tmdb';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import React from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar.js';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.js';
@@ -18,11 +16,14 @@ import { Skeleton } from '@/components/ui/skeleton.js';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
+import { useToggle } from '@/hooks/useToggle';
 import { searchCompanies, searchKeywords } from '@/lib/api.functions';
 import {
   CARD_GRID_SIZE_CLASSES,
   DEFAULT_CARD_VIEW,
   DEFAULT_SERIES_SEARCH,
+  DISCOVER_TV_STATUS_LABELS,
+  DISCOVER_TV_TYPE_LABELS,
   LANGUAGES_MAP,
   SERIES_GENRES_MAP,
 } from '@/lib/constants';
@@ -30,6 +31,14 @@ import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } fro
 import { cn, toggleItemInArray } from '@/lib/utils.js';
 import { seriesWatchProvidersQueryOptions } from '@/query-options';
 import type { SeriesSearchParams } from '@/schemas';
+
+const LazyCalendar = React.lazy(() =>
+  import('@/components/ui/calendar').then((module) => ({ default: module.Calendar })),
+);
+
+function CalendarFallback() {
+  return <Skeleton className="m-2 h-64 w-56 rounded-md" />;
+}
 
 const SeriesRoute = getRouteApi('/(series)/_sidebar/series');
 
@@ -48,7 +57,7 @@ const SERIES_SORT_ITEMS = [
 
 const SERIES_STATUS_ITEMS = [
   { value: null, label: 'Select status' },
-  ...Object.entries(DiscoverTVStatusLabel).map(([value, label]) => ({ value, label })),
+  ...Object.entries(DISCOVER_TV_STATUS_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
 const SERIES_LANGUAGE_ITEMS = [
@@ -195,18 +204,20 @@ function Filters() {
                 }
               />
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={firstAirDateAfter ? calendarDateToDate(firstAirDateAfter) : undefined}
-                  onSelect={(firstAirDateAfter) =>
-                    navigate({
-                      to: '/series',
-                      search: {
-                        firstAirDateAfter: firstAirDateAfter ? dateToCalendarDate(firstAirDateAfter) : undefined,
-                      },
-                    })
-                  }
-                />
+                <React.Suspense fallback={<CalendarFallback />}>
+                  <LazyCalendar
+                    mode="single"
+                    selected={firstAirDateAfter ? calendarDateToDate(firstAirDateAfter) : undefined}
+                    onSelect={(firstAirDateAfter) =>
+                      navigate({
+                        to: '/series',
+                        search: {
+                          firstAirDateAfter: firstAirDateAfter ? dateToCalendarDate(firstAirDateAfter) : undefined,
+                        },
+                      })
+                    }
+                  />
+                </React.Suspense>
               </PopoverContent>
             </Popover>
 
@@ -226,18 +237,20 @@ function Filters() {
                 }
               />
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={firstAirDateBefore ? calendarDateToDate(firstAirDateBefore) : undefined}
-                  onSelect={(firstAirDateBefore) =>
-                    navigate({
-                      to: '/series',
-                      search: {
-                        firstAirDateBefore: firstAirDateBefore ? dateToCalendarDate(firstAirDateBefore) : undefined,
-                      },
-                    })
-                  }
-                />
+                <React.Suspense fallback={<CalendarFallback />}>
+                  <LazyCalendar
+                    mode="single"
+                    selected={firstAirDateBefore ? calendarDateToDate(firstAirDateBefore) : undefined}
+                    onSelect={(firstAirDateBefore) =>
+                      navigate({
+                        to: '/series',
+                        search: {
+                          firstAirDateBefore: firstAirDateBefore ? dateToCalendarDate(firstAirDateBefore) : undefined,
+                        },
+                      })
+                    }
+                  />
+                </React.Suspense>
               </PopoverContent>
             </Popover>
           </div>
@@ -372,10 +385,10 @@ function Filters() {
           <MultiCombobox
             id="types"
             placeholder="Select show types"
-            items={Object.entries(DiscoverTVTypeLabel).map(([value, label]) => ({ label, value }))}
+            items={Object.entries(DISCOVER_TV_TYPE_LABELS).map(([value, label]) => ({ label, value }))}
             value={types.map((value) => ({
               value: value.toString(),
-              label: DiscoverTVTypeLabel[value],
+              label: DISCOVER_TV_TYPE_LABELS[value],
             }))}
             onValueChange={(options) =>
               navigate({

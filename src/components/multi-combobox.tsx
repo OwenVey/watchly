@@ -1,7 +1,6 @@
 'use client';
-import type { ComboboxRootProps } from '@base-ui/react';
+import type { ComboboxRootProps } from '@base-ui/react/combobox';
 import { skipToken, useQuery } from '@tanstack/react-query';
-import { useDebounce } from '@uidotdev/usehooks';
 import * as React from 'react';
 import {
   Combobox,
@@ -15,6 +14,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/components/ui/combobox';
+import { useDebounce } from '@/hooks/useDebounce';
 import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
 import type { Option } from '@/types';
 

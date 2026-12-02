@@ -1,14 +1,12 @@
-import { MovieReleaseType, MovieReleaseTypeLabel } from '@lorenzopant/tmdb';
+import type { MovieReleaseType } from '@lorenzopant/tmdb';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import React from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar.js';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.js';
@@ -18,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton.js';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
+import { useToggle } from '@/hooks/useToggle';
 import { searchCompanies, searchKeywords } from '@/lib/api.functions';
 import {
   CARD_GRID_SIZE_CLASSES,
@@ -25,11 +24,20 @@ import {
   DEFAULT_MOVIE_SEARCH,
   LANGUAGES_MAP,
   MOVIE_GENRES_MAP,
+  MOVIE_RELEASE_TYPE_LABELS,
 } from '@/lib/constants';
 import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
 import { cn, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
 import { movieWatchProvidersQueryOptions } from '@/query-options';
 import type { MovieSearchParams } from '@/schemas';
+
+const LazyCalendar = React.lazy(() =>
+  import('@/components/ui/calendar').then((module) => ({ default: module.Calendar })),
+);
+
+function CalendarFallback() {
+  return <Skeleton className="m-2 h-64 w-56 rounded-md" />;
+}
 
 const MoviesRoute = getRouteApi('/(movies)/_sidebar/movies');
 
@@ -191,16 +199,18 @@ function Filters() {
                 }
               />
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={releasedAfter ? calendarDateToDate(releasedAfter) : undefined}
-                  onSelect={(releasedAfter) =>
-                    navigate({
-                      to: '/movies',
-                      search: { releasedAfter: releasedAfter ? dateToCalendarDate(releasedAfter) : undefined },
-                    })
-                  }
-                />
+                <React.Suspense fallback={<CalendarFallback />}>
+                  <LazyCalendar
+                    mode="single"
+                    selected={releasedAfter ? calendarDateToDate(releasedAfter) : undefined}
+                    onSelect={(releasedAfter) =>
+                      navigate({
+                        to: '/movies',
+                        search: { releasedAfter: releasedAfter ? dateToCalendarDate(releasedAfter) : undefined },
+                      })
+                    }
+                  />
+                </React.Suspense>
               </PopoverContent>
             </Popover>
 
@@ -220,16 +230,18 @@ function Filters() {
                 }
               />
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={releasedBefore ? calendarDateToDate(releasedBefore) : undefined}
-                  onSelect={(releasedBefore) =>
-                    navigate({
-                      to: '/movies',
-                      search: { releasedBefore: releasedBefore ? dateToCalendarDate(releasedBefore) : undefined },
-                    })
-                  }
-                />
+                <React.Suspense fallback={<CalendarFallback />}>
+                  <LazyCalendar
+                    mode="single"
+                    selected={releasedBefore ? calendarDateToDate(releasedBefore) : undefined}
+                    onSelect={(releasedBefore) =>
+                      navigate({
+                        to: '/movies',
+                        search: { releasedBefore: releasedBefore ? dateToCalendarDate(releasedBefore) : undefined },
+                      })
+                    }
+                  />
+                </React.Suspense>
               </PopoverContent>
             </Popover>
           </div>
@@ -359,10 +371,10 @@ function Filters() {
           <MultiCombobox
             id="release-types"
             placeholder="Select release types"
-            items={Object.entries(MovieReleaseTypeLabel).map(([value, label]) => ({ label, value }))}
+            items={Object.entries(MOVIE_RELEASE_TYPE_LABELS).map(([value, label]) => ({ label, value }))}
             value={releaseTypes.map((value) => ({
               value: value.toString(),
-              label: MovieReleaseTypeLabel[value],
+              label: MOVIE_RELEASE_TYPE_LABELS[value],
             }))}
             onValueChange={(options) =>
               navigate({
