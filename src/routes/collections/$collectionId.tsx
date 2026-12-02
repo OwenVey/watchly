@@ -17,7 +17,7 @@ export const Route = createFileRoute('/collections/$collectionId')({
     stringify: (params) => ({ collectionId: params.collectionId.toString() }),
   },
 
-  loader: ({ context, params }) => context.queryClient.prefetchQuery(collectionIdQueryOptions(params.collectionId)),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(collectionIdQueryOptions(params.collectionId)),
   headers: routeCacheHeaders('entityDetails'),
   component: Collection,
 });

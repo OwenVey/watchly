@@ -2,9 +2,9 @@ import { DiscoverTVStatusLabel, DiscoverTVType, DiscoverTVTypeLabel } from '@lor
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
-import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
-import React from 'react';
+import { ArrowDownIcon, ArrowUpIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import { CardViewOptions } from '@/components/card-view-options';
+import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
@@ -12,7 +12,6 @@ import { SidebarSkeleton } from '@/components/sidebar-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton.js';
@@ -28,18 +27,9 @@ import {
   SERIES_GENRES_MAP,
   DESKTOP_MEDIA_QUERY,
 } from '@/lib/constants';
-import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
 import { cn, countActiveFilters, toggleItemInArray } from '@/lib/utils.js';
 import { seriesWatchProvidersQueryOptions } from '@/query-options';
 import type { SeriesSearchParams } from '@/schemas';
-
-const LazyCalendar = React.lazy(() =>
-  import('@/components/ui/calendar').then((module) => ({ default: module.Calendar })),
-);
-
-function CalendarFallback() {
-  return <Skeleton className="m-2 h-64 w-56 rounded-md" />;
-}
 
 const SeriesRoute = getRouteApi('/(series)/_sidebar/series');
 
@@ -176,71 +166,18 @@ function Filters() {
         <div className="flex flex-col gap-1.5">
           <Label>First Air Date</Label>
           <div className="flex gap-2">
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'flex-1 justify-start px-3 text-left font-normal',
-                      !firstAirDateAfter && 'text-muted-foreground',
-                    )}
-                  >
-                    <CalendarIcon />
-                    {firstAirDateAfter ? formatNumericCalendarDate(firstAirDateAfter) : 'After'}
-                  </Button>
-                }
-              />
-              <PopoverContent className="w-auto p-0" align="start">
-                <React.Suspense fallback={<CalendarFallback />}>
-                  <LazyCalendar
-                    mode="single"
-                    selected={firstAirDateAfter ? calendarDateToDate(firstAirDateAfter) : undefined}
-                    onSelect={(firstAirDateAfter) =>
-                      navigate({
-                        to: '/series',
-                        search: {
-                          firstAirDateAfter: firstAirDateAfter ? dateToCalendarDate(firstAirDateAfter) : undefined,
-                        },
-                      })
-                    }
-                  />
-                </React.Suspense>
-              </PopoverContent>
-            </Popover>
-
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'flex-1 justify-start px-3 text-left font-normal',
-                      !firstAirDateBefore && 'text-muted-foreground',
-                    )}
-                  >
-                    <CalendarIcon />
-                    {firstAirDateBefore ? formatNumericCalendarDate(firstAirDateBefore) : 'Before'}
-                  </Button>
-                }
-              />
-              <PopoverContent className="w-auto p-0" align="start">
-                <React.Suspense fallback={<CalendarFallback />}>
-                  <LazyCalendar
-                    mode="single"
-                    selected={firstAirDateBefore ? calendarDateToDate(firstAirDateBefore) : undefined}
-                    onSelect={(firstAirDateBefore) =>
-                      navigate({
-                        to: '/series',
-                        search: {
-                          firstAirDateBefore: firstAirDateBefore ? dateToCalendarDate(firstAirDateBefore) : undefined,
-                        },
-                      })
-                    }
-                  />
-                </React.Suspense>
-              </PopoverContent>
-            </Popover>
+            <DateFilterPopover
+              label="After"
+              accessibleLabel="First aired after"
+              value={firstAirDateAfter}
+              onChange={(firstAirDateAfter) => void navigate({ to: '/series', search: { firstAirDateAfter } })}
+            />
+            <DateFilterPopover
+              label="Before"
+              accessibleLabel="First aired before"
+              value={firstAirDateBefore}
+              onChange={(firstAirDateBefore) => void navigate({ to: '/series', search: { firstAirDateBefore } })}
+            />
           </div>
         </div>
 

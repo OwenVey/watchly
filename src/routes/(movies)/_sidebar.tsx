@@ -2,9 +2,9 @@ import { MovieReleaseType, MovieReleaseTypeLabel } from '@lorenzopant/tmdb';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
-import { ArrowDownIcon, ArrowUpIcon, CalendarIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
-import React from 'react';
+import { ArrowDownIcon, ArrowUpIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import { CardViewOptions } from '@/components/card-view-options';
+import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
@@ -12,7 +12,6 @@ import { SidebarSkeleton } from '@/components/sidebar-skeleton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.js';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton.js';
@@ -28,18 +27,9 @@ import {
   MOVIE_GENRES_MAP,
   DESKTOP_MEDIA_QUERY,
 } from '@/lib/constants';
-import { calendarDateToDate, dateToCalendarDate, formatNumericCalendarDate } from '@/lib/date.js';
 import { cn, countActiveFilters, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
 import { movieWatchProvidersQueryOptions } from '@/query-options';
 import type { MovieSearchParams } from '@/schemas';
-
-const LazyCalendar = React.lazy(() =>
-  import('@/components/ui/calendar').then((module) => ({ default: module.Calendar })),
-);
-
-function CalendarFallback() {
-  return <Skeleton className="m-2 h-64 w-56 rounded-md" />;
-}
 
 const MoviesRoute = getRouteApi('/(movies)/_sidebar/movies');
 
@@ -172,67 +162,18 @@ function Filters() {
         <div className="flex flex-col gap-1.5">
           <Label>Release Date</Label>
           <div className="flex gap-2">
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'flex-1 justify-start px-3 text-left font-normal',
-                      !releasedAfter && 'text-muted-foreground',
-                    )}
-                  >
-                    <CalendarIcon />
-                    {releasedAfter ? formatNumericCalendarDate(releasedAfter) : 'After'}
-                  </Button>
-                }
-              />
-              <PopoverContent className="w-auto p-0" align="start">
-                <React.Suspense fallback={<CalendarFallback />}>
-                  <LazyCalendar
-                    mode="single"
-                    selected={releasedAfter ? calendarDateToDate(releasedAfter) : undefined}
-                    onSelect={(releasedAfter) =>
-                      navigate({
-                        to: '/movies',
-                        search: { releasedAfter: releasedAfter ? dateToCalendarDate(releasedAfter) : undefined },
-                      })
-                    }
-                  />
-                </React.Suspense>
-              </PopoverContent>
-            </Popover>
-
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'flex-1 justify-start px-3 text-left font-normal',
-                      !releasedBefore && 'text-muted-foreground',
-                    )}
-                  >
-                    <CalendarIcon />
-                    {releasedBefore ? formatNumericCalendarDate(releasedBefore) : 'Before'}
-                  </Button>
-                }
-              />
-              <PopoverContent className="w-auto p-0" align="start">
-                <React.Suspense fallback={<CalendarFallback />}>
-                  <LazyCalendar
-                    mode="single"
-                    selected={releasedBefore ? calendarDateToDate(releasedBefore) : undefined}
-                    onSelect={(releasedBefore) =>
-                      navigate({
-                        to: '/movies',
-                        search: { releasedBefore: releasedBefore ? dateToCalendarDate(releasedBefore) : undefined },
-                      })
-                    }
-                  />
-                </React.Suspense>
-              </PopoverContent>
-            </Popover>
+            <DateFilterPopover
+              label="After"
+              accessibleLabel="Released after"
+              value={releasedAfter}
+              onChange={(releasedAfter) => void navigate({ to: '/movies', search: { releasedAfter } })}
+            />
+            <DateFilterPopover
+              label="Before"
+              accessibleLabel="Released before"
+              value={releasedBefore}
+              onChange={(releasedBefore) => void navigate({ to: '/movies', search: { releasedBefore } })}
+            />
           </div>
         </div>
 

@@ -14,7 +14,7 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/similar')({
     stringify: (params) => ({ movieId: params.movieId.toString() }),
   },
 
-  loader: ({ context, params }) => context.queryClient.prefetchQuery(movieIdQueryOptions(params.movieId)),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(movieIdQueryOptions(params.movieId)),
   headers: routeCacheHeaders('entityDetails'),
   pendingMs: 0,
   pendingComponent: GridPending,

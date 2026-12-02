@@ -5,7 +5,7 @@ import { PaddedLayout } from '@/components/padded-layout';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { seriesIdQueryOptions } from '@/query-options';
+import { seriesCreditsQueryOptions } from '@/query-options';
 import { SeriesIdParamsSchema } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId_/cast')({
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/cast')({
     stringify: (params) => ({ seriesId: params.seriesId.toString() }),
   },
 
-  loader: ({ context, params }) => context.queryClient.prefetchQuery(seriesIdQueryOptions(params.seriesId)),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(seriesCreditsQueryOptions(params.seriesId)),
   headers: routeCacheHeaders('entityDetails'),
   pendingMs: 0,
   pendingComponent: GridPending,
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/cast')({
 
 function Cast() {
   const { seriesId } = Route.useParams();
-  const { data: series } = useSuspenseQuery(seriesIdQueryOptions(seriesId));
+  const { data: series } = useSuspenseQuery(seriesCreditsQueryOptions(seriesId));
 
   return (
     <PaddedLayout>
@@ -31,7 +31,7 @@ function Cast() {
       <h2 className="text-muted-foreground">{series.name}</h2>
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
         {series.credits.cast.map((person) => (
-          <PersonCard key={`${person.id}-${person.character}`} person={person} title={person.character} />
+          <PersonCard key={person.credit_id} person={person} title={person.character} />
         ))}
       </div>
     </PaddedLayout>

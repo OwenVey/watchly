@@ -1,5 +1,4 @@
 import React from 'react';
-import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 
 type FilterRangeSliderProps = {
@@ -37,20 +36,19 @@ export function FilterRangeSlider({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label>{label}</Label>
-      <Slider
-        className="mt-1 mb-4"
-        value={localValue}
-        onValueChange={(nextValue) => setLocalValue(nextValue as [number, number])}
-        onValueCommitted={(nextValue) => onCommit(nextValue as [number, number])}
-        defaultValue={[defaultValue[0], defaultValue[1]]}
-        min={min}
-        max={max}
-        step={step}
-        minStepsBetweenValues={minStepsBetweenValues}
-        label={formatLabel}
-      />
-    </div>
+    <Slider
+      className="mb-4"
+      groupLabel={label}
+      getAriaLabel={(index) => `${index === 0 ? 'Minimum' : 'Maximum'} ${label.toLowerCase()}`}
+      value={localValue}
+      onValueChange={(nextValue) => setLocalValue(nextValue as [number, number])}
+      onValueCommitted={(nextValue) => onCommit(nextValue as [number, number])}
+      defaultValue={[defaultValue[0], defaultValue[1]]}
+      min={min}
+      max={max}
+      step={step}
+      minStepsBetweenValues={minStepsBetweenValues}
+      label={formatLabel}
+    />
   );
 }

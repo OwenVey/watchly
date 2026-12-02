@@ -20,7 +20,7 @@ type ResultKey = number | string;
 export const getTmdbIdKey = ({ id }: { id: number }): ResultKey => id;
 
 // Multi-type endpoints (trending/search) can return a movie and a series with the same id.
-export const getTmdbMediaKey = ({ id, media_type }: { id: number; media_type: string }): ResultKey =>
+export const getTmdbMediaKey = ({ id, media_type }: { id: number; media_type: string }): string =>
   `${media_type}-${id}`;
 
 const ignoreRejection = () => undefined;

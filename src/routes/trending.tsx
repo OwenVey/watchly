@@ -2,22 +2,15 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams, useNavigate } from '@tanstack/react-router';
 import * as v from 'valibot';
 import { CardNameToggle } from '@/components/card-name-toggle';
-import { LoadMoreError } from '@/components/load-more-error';
+import { LoadMore } from '@/components/load-more';
 import { MovieCard } from '@/components/movie-card';
 import { PersonCard } from '@/components/person-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { SeriesCard } from '@/components/series-card';
 import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import {
-  CARD_GRID_SIZE_CLASSES,
-  DEFAULT_CARD_VIEW,
-  EAGER_LIST_ITEMS,
-  INFINITE_SCROLL_ROOT_MARGIN,
-} from '@/lib/constants';
+import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
@@ -82,15 +75,8 @@ function Trending() {
   const { cardSize, media, showNames, showRatings, showYears, timeWindow } = Route.useLoaderDeps();
   const navigate = useNavigate({ from: Route.fullPath });
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useSuspenseInfiniteQuery(
-    trendingQueryOptions({ media, timeWindow }),
-  );
-
-  const { ref: loadMoreRef } = useIntersectionObserver({
-    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
-    onChange: (isIntersecting) =>
-      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
-  });
+  const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions({ media, timeWindow }));
+  const { data } = resultsQuery;
 
   if (data.pages[0]?.totalResults === 0) {
     return <div className="mt-48 grid w-full place-items-center text-muted-foreground">No results</div>;
@@ -195,18 +181,7 @@ function Trending() {
           )}
         </ul>
 
-        {isFetchingNextPage ? (
-          <ul className={cn('mt-4 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
-            {Array.from({ length: 60 }).map((_, index) => (
-              <li key={`placeholder-${index}`}>
-                <Skeleton className="aspect-2/3 w-full border" />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div ref={loadMoreRef} aria-hidden="true" className="h-1" />
-        )}
-        {isFetchNextPageError && !isFetchingNextPage && <LoadMoreError onRetry={() => void fetchNextPage()} />}
+        <LoadMore query={resultsQuery} autoLoad />
       </div>
     </div>
   );

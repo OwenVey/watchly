@@ -111,6 +111,8 @@ When switching the Worker to this configuration, use these commands in Cloudflar
 
 Each deploy command builds with the appropriate Cloudflare configuration. Set `TMDB_API_KEY` and `OMDB_API_KEY` as runtime secrets in **Production** and, if using branch previews, in **Previews Base**. The build itself can run without API credentials. Use separate credentials for Previews if available.
 
+Public HTML uses [Workers Cache](https://developers.cloudflare.com/workers/cache/). To verify it without changing production traffic, run `bun x cf workers versions create --preview-alias workers-cache-check` and send two identical GET requests to `/search` on the version preview URL. Expect `CF-Cache-Status: MISS` followed by `HIT`. Server functions, redirects, and error responses send `Cache-Control: no-store`.
+
 ## API and Security Notes
 
 - TMDB is the primary data source for movies, TV, people, providers, and collections.
