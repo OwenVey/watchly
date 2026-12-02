@@ -4,6 +4,7 @@ import React from 'react';
 import { MovieCard } from '@/components/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema } from '@/schemas';
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/(movies)/_sidebar/movies')({
     search: { cardSize: _cardSize, showNames: _showNames, showRatings: _showRatings, showYears: _showYears, ...params },
   }) => params,
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(movieQueryOptions(deps)),
+  headers: routeCacheHeaders('discovery'),
   pendingMs: 0,
   pendingComponent: SkeletonCards,
   component: MovieCards,

@@ -8,6 +8,7 @@ import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
+import { routeCacheHeaders } from '@/lib/cache';
 import { differenceInCalendarYears, formatNumericCalendarDate, getTodayCalendarDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/(people)/people_/$personId')({
     await context.queryClient.prefetchQuery(personIdQueryOptions(params.personId));
     return { today: getTodayCalendarDate() };
   },
+  headers: routeCacheHeaders('entityDetails'),
   component: Person,
 });
 

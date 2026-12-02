@@ -6,6 +6,7 @@ import { PersonCard } from '@/components/person-card';
 import { SeriesCard } from '@/components/series-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { routeCacheHeaders } from '@/lib/cache';
 import { EAGER_LIST_ITEMS } from '@/lib/constants';
 import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/search')({
   },
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(searchQueryOptions(deps.query)),
+  headers: routeCacheHeaders('discovery'),
   pendingMs: 0,
   pendingComponent: () => (
     <div className="w-full">

@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
@@ -37,6 +38,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
       void context.queryClient.prefetchQuery(omdbQueryOptions(series.external_ids.imdb_id));
     }
   },
+  headers: routeCacheHeaders('entityDetails'),
   component: RouteComponent,
 });
 

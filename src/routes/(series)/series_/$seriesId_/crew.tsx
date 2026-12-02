@@ -4,6 +4,7 @@ import * as v from 'valibot';
 import { PaddedLayout } from '@/components/padded-layout';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
+import { routeCacheHeaders } from '@/lib/cache';
 import { seriesIdQueryOptions } from '@/query-options';
 import { SeriesIdParamsSchema } from '@/schemas';
 
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/crew')({
   },
 
   loader: ({ context, params }) => context.queryClient.prefetchQuery(seriesIdQueryOptions(params.seriesId)),
+  headers: routeCacheHeaders('entityDetails'),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Crew,

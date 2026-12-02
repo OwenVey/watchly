@@ -4,6 +4,7 @@ import React from 'react';
 import { SeriesCard } from '@/components/series-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema } from '@/schemas';
@@ -24,6 +25,7 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
     search: { cardSize: _cardSize, showNames: _showNames, showRatings: _showRatings, showYears: _showYears, ...params },
   }) => params,
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(seriesQueryOptions(deps)),
+  headers: routeCacheHeaders('discovery'),
   pendingMs: 0,
   pendingComponent: SkeletonCards,
   component: SeriesCards,
