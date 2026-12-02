@@ -1,8 +1,7 @@
 import { Columns2Icon, Columns3Icon, Columns4Icon, EyeIcon } from 'lucide-react';
 import { useId } from 'react';
-import { CardNameToggle } from '@/components/card-name-toggle';
+import { LabeledSwitch } from '@/components/labeled-switch';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CardSize } from '@/lib/constants';
@@ -36,8 +35,6 @@ export function CardViewOptions({
   showRatings,
   showYears,
 }: Props) {
-  const ratingsId = useId();
-  const yearsId = useId();
   const cardSizeId = useId();
 
   return (
@@ -77,17 +74,9 @@ export function CardViewOptions({
         </ToggleGroup>
       </div>
 
-      <CardNameToggle checked={showNames} onCheckedChange={onShowNamesChange} />
-
-      <div className="flex items-center gap-2">
-        <Switch id={ratingsId} checked={showRatings} onCheckedChange={onShowRatingsChange} />
-        <Label htmlFor={ratingsId}>Show ratings</Label>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <Switch id={yearsId} checked={showYears} onCheckedChange={onShowYearsChange} />
-        <Label htmlFor={yearsId}>Show years</Label>
-      </div>
+      <LabeledSwitch label="Show names" checked={showNames} onCheckedChange={onShowNamesChange} />
+      <LabeledSwitch label="Show ratings" checked={showRatings} onCheckedChange={onShowRatingsChange} />
+      <LabeledSwitch label="Show years" checked={showYears} onCheckedChange={onShowYearsChange} />
     </section>
   );
 }

@@ -46,6 +46,8 @@ export const trimCredits = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) => (
   crew: crew.map(toCrewCredit),
 });
 
+export type TrimmedCredits = ReturnType<typeof trimCredits>;
+
 const trimCreditPreviews = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) =>
   trimCredits({ cast: cast.slice(0, MAX_CAROUSEL_ITEMS), crew: crew.slice(0, MAX_CAROUSEL_ITEMS) });
 

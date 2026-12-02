@@ -1,19 +1,14 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import * as v from 'valibot';
+import { DetailGrid } from '@/components/detail-grid';
 import { MovieCard } from '@/components/movie-card';
-import { PaddedLayout } from '@/components/padded-layout';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { movieIdQueryOptions } from '@/query-options';
-import { MovieIdParamsSchema } from '@/schemas';
+import { movieIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId_/similar')({
-  params: {
-    parse: (params) => v.parse(MovieIdParamsSchema, params),
-    stringify: (params) => ({ movieId: params.movieId.toString() }),
-  },
-
+  params: movieIdParams,
   loader: ({ context, params }) => context.queryClient.ensureQueryData(movieIdQueryOptions(params.movieId)),
   headers: routeCacheHeaders('entityDetails'),
   pendingMs: 0,
@@ -26,14 +21,10 @@ function Similar() {
   const { data: movie } = useSuspenseQuery(movieIdQueryOptions(movieId));
 
   return (
-    <PaddedLayout>
-      <h1 className="text-2xl font-semibold text-foreground">Similar Titles</h1>
-      <h2 className="text-muted-foreground">{movie.title}</h2>
-      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
-        {movie.similar.results.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
-        ))}
-      </div>
-    </PaddedLayout>
+    <DetailGrid title="Similar Titles" subtitle={movie.title}>
+      {movie.similar.results.map((movie) => (
+        <MovieCard key={movie.id} movie={movie} />
+      ))}
+    </DetailGrid>
   );
 }

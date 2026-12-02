@@ -4,7 +4,6 @@ import { Slider } from '@/components/ui/slider';
 type FilterRangeSliderProps = {
   label: string;
   value: readonly [number, number];
-  defaultValue: readonly [number, number];
   min: number;
   max: number;
   step?: number;
@@ -16,7 +15,6 @@ type FilterRangeSliderProps = {
 export function FilterRangeSlider({
   label,
   value,
-  defaultValue,
   min,
   max,
   step = 1,
@@ -43,7 +41,6 @@ export function FilterRangeSlider({
       value={localValue}
       onValueChange={(nextValue) => setLocalValue(nextValue as [number, number])}
       onValueCommitted={(nextValue) => onCommit(nextValue as [number, number])}
-      defaultValue={[defaultValue[0], defaultValue[1]]}
       min={min}
       max={max}
       step={step}

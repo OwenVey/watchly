@@ -1,13 +1,12 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
-import React from 'react';
-import { LoadMore } from '@/components/load-more';
+import { DiscoveryResults } from '@/components/discovery-results';
+import { DiscoveryGridPending } from '@/components/route-pending';
 import { SeriesCard } from '@/components/series-card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
 import { seriesQueryOptions } from '@/query-options';
-import { SeriesSearchSchema } from '@/schemas';
+import { SeriesSearchSchema, omitCardView } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/_sidebar/series')({
   validateSearch: SeriesSearchSchema,
@@ -20,53 +19,26 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
       stripSearchParams({ ...DEFAULT_SERIES_SEARCH, ...DEFAULT_CARD_VIEW }),
     ],
   },
-
-  loaderDeps: ({
-    search: { cardSize: _cardSize, showNames: _showNames, showRatings: _showRatings, showYears: _showYears, ...params },
-  }) => params,
+  loaderDeps: ({ search }) => omitCardView(search),
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(seriesQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
   pendingMs: 0,
-  pendingComponent: SkeletonCards,
+  pendingComponent: DiscoveryGridPending,
   component: SeriesCards,
 });
-
-function SkeletonCards() {
-  return Array.from({ length: 60 }).map((_, index) => (
-    <Skeleton className="aspect-2/3 w-full border" key={`placeholder-${index}`} />
-  ));
-}
 
 function SeriesCards() {
   const deps = Route.useLoaderDeps();
   const { showNames, showRatings, showYears } = Route.useSearch();
 
   const resultsQuery = useSuspenseInfiniteQuery(seriesQueryOptions(deps));
-  const { data: series } = resultsQuery;
-
-  if (series.pages[0]?.totalResults === 0) {
-    return <div className="col-span-full mt-48 grid place-items-center text-muted-foreground">No results</div>;
-  }
 
   return (
-    <>
-      {series.pages.map(({ page, results }, pageIndex) => (
-        <React.Fragment key={page}>
-          {results.map((show, index) => (
-            <li key={show.id}>
-              <SeriesCard
-                series={show}
-                eager={pageIndex === 0 && index < EAGER_LIST_ITEMS}
-                showName={showNames}
-                showRating={showRatings}
-                showYear={showYears}
-              />
-            </li>
-          ))}
-        </React.Fragment>
-      ))}
-
-      <LoadMore as="li" className="col-span-full" query={resultsQuery} autoLoad />
-    </>
+    <DiscoveryResults
+      query={resultsQuery}
+      renderCard={(series, eager) => (
+        <SeriesCard series={series} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
+      )}
+    />
   );
 }

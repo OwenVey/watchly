@@ -1,434 +1,86 @@
-import { MovieReleaseType, MovieReleaseTypeLabel } from '@lorenzopant/tmdb';
-import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, getRouteApi, Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { useToggle } from '@uidotdev/usehooks';
-import { ArrowDownIcon, ArrowUpIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
-import { useId } from 'react';
-import { CardViewOptions } from '@/components/card-view-options';
-import { DateFilterPopover } from '@/components/date-filter-popover';
+import { MovieReleaseTypeLabel, type MovieReleaseType } from '@lorenzopant/tmdb';
+import { createFileRoute, getRouteApi, Outlet, useNavigate } from '@tanstack/react-router';
+import { DiscoveryDateRange, DiscoveryLayout, DiscoverySidebar } from '@/components/discovery-sidebar';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
-import { ShowMoreButton } from '@/components/show-more-button';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Skeleton } from '@/components/ui/skeleton.js';
-import { Switch } from '@/components/ui/switch';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.js';
-import { searchCompanies, searchKeywords } from '@/lib/api.functions';
-import {
-  CARD_GRID_SIZE_CLASSES,
-  DEFAULT_CARD_VIEW,
-  DEFAULT_MOVIE_SEARCH,
-  LANGUAGES_MAP,
-  MOVIE_GENRES_MAP,
-} from '@/lib/constants';
-import { cn, countActiveFilters, formatMinutesToHHMM, toggleItemInArray } from '@/lib/utils.js';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, MOVIE_GENRES_MAP } from '@/lib/constants';
+import { countActiveFilters, formatMinutesToHHMM } from '@/lib/utils';
 import { movieWatchProvidersQueryOptions } from '@/query-options';
 import type { MovieSearchParams } from '@/schemas';
 
 const MoviesRoute = getRouteApi('/(movies)/_sidebar/movies');
-
-const MOVIE_SORT_MAP: Record<MovieSearchParams['sort'], string> = {
-  vote_average: 'Rating',
-  primary_release_date: 'Release Date',
-  revenue: 'Revenue',
-  popularity: 'Popularity',
-  title: 'Title',
-  vote_count: 'Vote Count',
-};
-
-const MOVIE_SORT_ITEMS = [
+const SORT_ITEMS = [
   { value: null, label: 'Select sort' },
-  ...Object.entries(MOVIE_SORT_MAP).map(([value, label]) => ({ value, label })),
-];
-
-const MOVIE_LANGUAGE_ITEMS = [
-  { value: null, label: 'Select language' },
-  ...Object.entries(LANGUAGES_MAP).map(([value, label]) => ({ value, label })),
-];
+  { value: 'vote_average', label: 'Rating' },
+  { value: 'primary_release_date', label: 'Release Date' },
+  { value: 'revenue', label: 'Revenue' },
+  { value: 'popularity', label: 'Popularity' },
+  { value: 'title', label: 'Title' },
+  { value: 'vote_count', label: 'Vote Count' },
+] satisfies { value: MovieSearchParams['sort'] | null; label: string }[];
+const RELEASE_TYPES = Object.entries(MovieReleaseTypeLabel).map(([value, label]) => ({ value, label }));
+const RESET_SEARCH = { ...DEFAULT_MOVIE_SEARCH, ...DEFAULT_CARD_VIEW };
 
 export const Route = createFileRoute('/(movies)/_sidebar')({
   loader: ({ context }) => context.queryClient.prefetchQuery(movieWatchProvidersQueryOptions),
-  component: MoviesSidebar,
+  component: MoviesLayout,
 });
 
-function MoviesSidebar() {
-  const { cardSize } = MoviesRoute.useSearch();
-
+function MoviesLayout() {
+  const cardSize = MoviesRoute.useSearch({ select: (search) => search.cardSize });
   return (
-    <>
-      <Card
-        className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100vh-94px-16px)] w-80 flex-col md:flex"
-        render={<aside />}
-      >
-        <SidebarContent />
-      </Card>
-      <main className="flex flex-1 flex-col">
-        <Sheet>
-          <SheetTrigger
-            render={
-              <Button className="mx-4 mt-4 md:hidden" variant="outline">
-                <FilterIcon />
-                Filters
-              </Button>
-            }
-          />
-          <SheetContent>
-            <SidebarContent />
-          </SheetContent>
-        </Sheet>
-
-        <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
-          <Outlet />
-        </ul>
-      </main>
-    </>
+    <DiscoveryLayout cardSize={cardSize} sidebar={<MovieFilters />}>
+      <Outlet />
+    </DiscoveryLayout>
   );
 }
 
-function SidebarContent() {
-  return (
-    <>
-      <div className="flex flex-1 flex-col overflow-y-auto">
-        <ViewOptions />
-        <Filters />
-      </div>
-      <ClearFilters />
-    </>
-  );
-}
-
-function ViewOptions() {
-  const { cardSize, showNames, showRatings, showYears } = MoviesRoute.useSearch();
-  const navigate = useNavigate({ from: '/movies' });
-
-  return (
-    <CardViewOptions
-      cardSize={cardSize}
-      showNames={showNames}
-      showRatings={showRatings}
-      showYears={showYears}
-      onCardSizeChange={(cardSize) => void navigate({ search: { cardSize }, to: '/movies' })}
-      onShowNamesChange={(showNames) => void navigate({ search: { showNames }, to: '/movies' })}
-      onShowRatingsChange={(showRatings) => void navigate({ search: { showRatings }, to: '/movies' })}
-      onShowYearsChange={(showYears) => void navigate({ search: { showYears }, to: '/movies' })}
-    />
-  );
-}
-
-function Filters() {
-  const id = useId();
+function MovieFilters() {
   const search = MoviesRoute.useSearch();
-  const {
-    releasedAfter,
-    releasedBefore,
-    ratingMin,
-    ratingMax,
-    voteCountMin,
-    voteCountMax,
-    runtimeMin,
-    runtimeMax,
-    sort,
-    sortDir,
-    genres,
-    releaseTypes,
-    keywords,
-    studios,
-    originalLanguage,
-    watchProviders,
-    adult,
-  } = search;
-
-  const { data: movieWatchProviders, isPending: providersPending } = useQuery(movieWatchProvidersQueryOptions);
   const navigate = useNavigate({ from: '/movies' });
-  const [showAllServices, toggleShowAllServices] = useToggle(false);
-  const activeFilterCount = countActiveFilters(search, DEFAULT_MOVIE_SEARCH);
+  const updateSearch = (patch: Partial<MovieSearchParams>) => void navigate({ to: '/movies', search: patch });
 
   return (
-    <>
-      <div className="flex items-center justify-between px-4 py-2">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-          <FilterIcon className="size-5" />
-          Filters
-        </h2>
-        <span className="text-sm text-muted-foreground">{activeFilterCount} Active</span>
-      </div>
-
-      <div className="flex flex-col gap-6 p-4">
-        {/* Release Date */}
-        <div className="flex flex-col gap-1.5">
-          <Label>Release Date</Label>
-          <div className="flex gap-2">
-            <DateFilterPopover
-              label="After"
-              accessibleLabel="Released after"
-              value={releasedAfter}
-              onChange={(releasedAfter) => void navigate({ to: '/movies', search: { releasedAfter } })}
-            />
-            <DateFilterPopover
-              label="Before"
-              accessibleLabel="Released before"
-              value={releasedBefore}
-              onChange={(releasedBefore) => void navigate({ to: '/movies', search: { releasedBefore } })}
-            />
-          </div>
-        </div>
-
-        {/* Rating */}
-        <FilterRangeSlider
-          label="Rating"
-          value={[ratingMin, ratingMax]}
-          defaultValue={[DEFAULT_MOVIE_SEARCH.ratingMin, DEFAULT_MOVIE_SEARCH.ratingMax]}
-          min={DEFAULT_MOVIE_SEARCH.ratingMin}
-          max={DEFAULT_MOVIE_SEARCH.ratingMax}
-          formatLabel={(value) => value}
-          onCommit={([nextRatingMin, nextRatingMax]) => {
-            void navigate({ to: '/movies', search: { ratingMin: nextRatingMin, ratingMax: nextRatingMax } });
-          }}
+    <DiscoverySidebar
+      to="/movies"
+      search={search}
+      updateSearch={updateSearch}
+      sortItems={SORT_ITEMS}
+      genreLabels={MOVIE_GENRES_MAP}
+      providerOptions={movieWatchProvidersQueryOptions}
+      activeFilterCount={countActiveFilters(search, DEFAULT_MOVIE_SEARCH)}
+      resetSearch={RESET_SEARCH}
+      dateRange={
+        <DiscoveryDateRange
+          label="Release Date"
+          accessiblePrefix="Released"
+          after={search.releasedAfter}
+          before={search.releasedBefore}
+          onAfterChange={(releasedAfter) => updateSearch({ releasedAfter })}
+          onBeforeChange={(releasedBefore) => updateSearch({ releasedBefore })}
         />
-
-        {/* Vote Count */}
-        <FilterRangeSlider
-          label="Vote Count"
-          value={[voteCountMin, voteCountMax]}
-          defaultValue={[DEFAULT_MOVIE_SEARCH.voteCountMin, DEFAULT_MOVIE_SEARCH.voteCountMax]}
-          min={DEFAULT_MOVIE_SEARCH.voteCountMin}
-          max={DEFAULT_MOVIE_SEARCH.voteCountMax}
-          formatLabel={(value) =>
-            `${value?.toLocaleString('en-US')}${value === DEFAULT_MOVIE_SEARCH.voteCountMax ? '+' : ''}`
-          }
-          onCommit={([nextVoteCountMin, nextVoteCountMax]) => {
-            void navigate({
-              to: '/movies',
-              search: { voteCountMin: nextVoteCountMin, voteCountMax: nextVoteCountMax },
-            });
-          }}
-        />
-
-        {/* Runtime */}
+      }
+      runtime={
         <FilterRangeSlider
           label="Runtime"
-          value={[runtimeMin, runtimeMax]}
-          defaultValue={[DEFAULT_MOVIE_SEARCH.runtimeMin, DEFAULT_MOVIE_SEARCH.runtimeMax]}
+          value={[search.runtimeMin, search.runtimeMax]}
           min={DEFAULT_MOVIE_SEARCH.runtimeMin}
           max={DEFAULT_MOVIE_SEARCH.runtimeMax}
           formatLabel={(value) => formatMinutesToHHMM(value ?? 0)}
-          onCommit={([nextRuntimeMin, nextRuntimeMax]) => {
-            void navigate({ to: '/movies', search: { runtimeMin: nextRuntimeMin, runtimeMax: nextRuntimeMax } });
-          }}
+          onCommit={([runtimeMin, runtimeMax]) => updateSearch({ runtimeMin, runtimeMax })}
         />
-
-        {/* Sort */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-sort`}>Sort By</Label>
-          <div className="flex gap-2">
-            <Select
-              items={MOVIE_SORT_ITEMS}
-              value={sort ?? null}
-              onValueChange={(sort) =>
-                navigate({
-                  to: '/movies',
-                  search: {
-                    sort: (sort ?? DEFAULT_MOVIE_SEARCH.sort) as MovieSearchParams['sort'],
-                  },
-                })
-              }
-            >
-              <SelectTrigger id={`${id}-sort`} className="flex-1">
-                <SelectValue placeholder="Select sort" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {MOVIE_SORT_ITEMS.map(({ value, label }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-
-            <Link
-              from="/movies"
-              to="/movies"
-              search={{ sortDir: (sortDir === 'asc' ? 'desc' : 'asc') as MovieSearchParams['sortDir'] }}
-              className={cn('shrink-0', buttonVariants({ variant: 'outline', size: 'icon' }))}
-            >
-              {sortDir === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}
-            </Link>
-          </div>
-        </div>
-
-        {/* Genres */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="genres">Genres</Label>
-          <MultiCombobox
-            id="genres"
-            placeholder="Select genres"
-            items={Object.entries(MOVIE_GENRES_MAP).map(([value, label]) => ({ value, label }))}
-            value={genres.map((value) => ({
-              value: value.toString(),
-              label: MOVIE_GENRES_MAP[value as keyof typeof MOVIE_GENRES_MAP],
-            }))}
-            onValueChange={(options) =>
-              navigate({ to: '/movies', search: { genres: options.map(({ value }) => +value) } })
-            }
-          />
-        </div>
-
-        {/* Release Type */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="release-types">Release Type</Label>
-          <MultiCombobox
-            id="release-types"
-            placeholder="Select release types"
-            items={Object.entries(MovieReleaseTypeLabel).map(([value, label]) => ({ label, value }))}
-            value={releaseTypes.map((value) => ({
-              value: value.toString(),
-              label: MovieReleaseTypeLabel[value],
-            }))}
-            onValueChange={(options) =>
-              navigate({
-                to: '/movies',
-                search: {
-                  releaseTypes: options.map(({ value }) => +value as MovieReleaseType),
-                },
-              })
-            }
-          />
-        </div>
-
-        {/* Keywords */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="keywords">Keywords</Label>
-          <MultiCombobox
-            id="keywords"
-            placeholder="Select keywords"
-            items={[]}
-            value={keywords}
-            onValueChange={(keywords) => navigate({ to: '/movies', search: { keywords } })}
-            onSearch={(query) => searchKeywords({ data: { query } })}
-          />
-        </div>
-
-        {/* Studio */}
-        <div className="flex flex-col gap-1.5">
-          <Label>Studio</Label>
-          <MultiCombobox
-            id="studio"
-            placeholder="Select studios"
-            items={[]}
-            value={studios}
-            onValueChange={(studios) => navigate({ to: '/movies', search: { studios } })}
-            onSearch={(query) => searchCompanies({ data: { query } })}
-          />
-        </div>
-
-        {/* Original Language */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-original-language`}>Original Language</Label>
-          <Select
-            key={originalLanguage}
-            items={MOVIE_LANGUAGE_ITEMS}
-            value={originalLanguage ?? null}
-            onValueChange={(originalLanguage) =>
-              navigate({
-                to: '/movies',
-                search: {
-                  originalLanguage: originalLanguage ?? undefined,
-                },
-              })
-            }
-          >
-            <SelectTrigger id={`${id}-original-language`} className="w-full">
-              <SelectValue placeholder="Select language" />
-            </SelectTrigger>
-            <SelectContent>
-              {MOVIE_LANGUAGE_ITEMS.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Streaming Services */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="streaming-services">Streaming Services</Label>
-          <div className="grid grid-cols-5 gap-1">
-            {providersPending
-              ? Array.from({ length: 10 }).map((_, index) => (
-                  <Skeleton className="aspect-square" key={`placeholder-${index}`} />
-                ))
-              : (movieWatchProviders?.results ?? [])
-                  .slice(0, showAllServices ? movieWatchProviders?.results.length : 10)
-                  .map((provider) => (
-                    <Tooltip key={provider.provider_id}>
-                      <TooltipTrigger
-                        render={
-                          <Link
-                            from="/movies"
-                            to="/movies"
-                            search={{
-                              watchProviders: toggleItemInArray(watchProviders, provider.provider_id),
-                            }}
-                            className={cn(
-                              'aspect-square overflow-hidden rounded-lg border p-1.5',
-                              'outline-none focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground',
-                              watchProviders.includes(provider.provider_id)
-                                ? 'border-primary/50 bg-primary/10 hover:border-primary hover:bg-primary/30'
-                                : 'bg-muted hover:border-ring hover:bg-accent',
-                            )}
-                          >
-                            {provider.logo_path && (
-                              <img
-                                loading="lazy"
-                                decoding="async"
-                                src={provider.logo_path}
-                                alt={`${provider.provider_name} logo`}
-                                className="rounded-md"
-                              />
-                            )}
-                          </Link>
-                        }
-                      />
-                      <TooltipContent>{provider.provider_name}</TooltipContent>
-                    </Tooltip>
-                  ))}
-          </div>
-          <ShowMoreButton className="mt-1 w-full" onClick={() => toggleShowAllServices()} showAll={showAllServices} />
-        </div>
-
-        {/* Adult Content */}
-        <div className="flex items-center gap-2">
-          <Switch
-            id={`${id}-adult-content`}
-            checked={adult}
-            onCheckedChange={(adult) => navigate({ to: '/movies', search: { adult } })}
-          />
-          <Label htmlFor={`${id}-adult-content`}>Include Adult Content</Label>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function ClearFilters() {
-  return (
-    <div className="border-t p-4">
-      <Link
-        from="/movies"
-        to="/movies"
-        search={{ ...DEFAULT_MOVIE_SEARCH, ...DEFAULT_CARD_VIEW }}
-        className={cn('w-full', buttonVariants({ variant: 'outline' }))}
-      >
-        <RotateCcwIcon />
-        Reset
-      </Link>
-    </div>
+      }
+      mediaFilters={
+        <MultiCombobox
+          label="Release Type"
+          placeholder="Select release types"
+          items={RELEASE_TYPES}
+          value={search.releaseTypes.map((value) => ({ value: String(value), label: MovieReleaseTypeLabel[value] }))}
+          onValueChange={(options) =>
+            updateSearch({ releaseTypes: options.map(({ value }) => Number(value) as MovieReleaseType) })
+          }
+        />
+      }
+    />
   );
 }

@@ -3,24 +3,21 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { UserRoundIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import * as v from 'valibot';
+import { DetailBackdrop, DetailHeader } from '@/components/detail-page';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { routeCacheHeaders } from '@/lib/cache';
+import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
 import { differenceInCalendarYears, formatNumericCalendarDate, getTodayCalendarDate } from '@/lib/date';
 import { groupPersonCredits } from '@/lib/person-credits';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';
-import { PersonIdParamsSchema } from '@/schemas';
+import { personIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(people)/people_/$personId')({
-  params: {
-    parse: (params) => v.parse(PersonIdParamsSchema, params),
-    stringify: (params) => ({ personId: params.personId.toString() }),
-  },
-
+  params: personIdParams,
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(personIdQueryOptions(params.personId));
     return { today: getTodayCalendarDate() };
@@ -61,19 +58,11 @@ function PersonBackdrop({ backdrops }: { backdrops: string[] }) {
   if (!currentBackdrop) return null;
 
   return (
-    <div className="absolute top-0 right-0 left-0 -z-10">
-      <img
-        fetchPriority="low"
-        decoding="async"
-        className={cn(
-          'h-180 w-full object-cover blur-sm transition-opacity duration-1000',
-          fade ? 'opacity-15' : 'opacity-0',
-        )}
-        src={currentBackdrop}
-        alt="cast backdrop"
-      />
-      <div className="absolute right-0 -bottom-4 left-0 h-1/2 bg-linear-to-t from-background" />
-    </div>
+    <DetailBackdrop
+      src={currentBackdrop}
+      alt="cast backdrop"
+      className={cn('transition-opacity duration-1000', !fade && 'opacity-0')}
+    />
   );
 }
 
@@ -93,50 +82,36 @@ function Person() {
     <PaddedLayout>
       <PersonBackdrop key={person.id} backdrops={backdrops} />
 
-      <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
-        {person.profile_path ? (
-          <img
-            fetchPriority="high"
-            decoding="async"
-            className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg"
-            width={192}
-            height={288}
-            src={person.profile_path}
-            alt={`profile for ${person.name}`}
-            style={{ viewTransitionName: `person-profile-${person.id}` }}
-          />
-        ) : (
-          <div className="grid aspect-2/3 w-48 shrink-0 place-items-center rounded-xl bg-card shadow-lg">
-            <div className="grid size-24 place-items-center rounded-full border bg-muted">
-              <UserRoundIcon className="size-8 text-muted-foreground" />
-            </div>
+      <DetailHeader
+        poster={person.profile_path}
+        posterAlt={`profile for ${person.name}`}
+        fallbackIcon={UserRoundIcon}
+        transitionName={`person-profile-${person.id}`}
+        className="max-w-xl"
+      >
+        <h1 className="text-3xl font-bold text-foreground">{person.name}</h1>
+        {person.birthday && (
+          <div className="text-muted-foreground">
+            Born {formatNumericCalendarDate(person.birthday)} ({differenceInCalendarYears(person.birthday, today)} years
+            old)
           </div>
         )}
-        <div className="flex max-w-xl flex-col items-center md:items-baseline">
-          <h1 className="text-3xl font-bold text-foreground">{person.name}</h1>
-          {person.birthday && (
-            <div className="text-muted-foreground">
-              Born {formatNumericCalendarDate(person.birthday)} ({differenceInCalendarYears(person.birthday, today)}{' '}
-              years old)
-            </div>
-          )}
-          <div className="text-muted-foreground">{person.place_of_birth}</div>
+        <div className="text-muted-foreground">{person.place_of_birth}</div>
 
-          {person.biography && (
-            <div>
-              <p className={cn('mt-4 text-sm text-muted-foreground', !showEntireBio && 'line-clamp-8')}>
-                {person.biography}
-              </p>
-              <ShowMoreButton onClick={() => toggleShowEntireBio()} className="mt-1" showAll={showEntireBio} />
-            </div>
-          )}
-        </div>
-      </div>
+        {person.biography && (
+          <div>
+            <p className={cn('mt-4 text-sm text-muted-foreground', !showEntireBio && 'line-clamp-8')}>
+              {person.biography}
+            </p>
+            <ShowMoreButton onClick={() => toggleShowEntireBio()} className="mt-1" showAll={showEntireBio} />
+          </div>
+        )}
+      </DetailHeader>
 
       {cast.length > 0 && (
         <div className="mt-12">
           <h2 className="text-2xl font-semibold text-foreground">Appearances</h2>
-          <ul className="mt-2 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
+          <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
             {cast.map(([mediaKey, { credit, roles: characters }]) => (
               <li key={mediaKey}>
                 {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
@@ -155,7 +130,7 @@ function Person() {
       {crew.length > 0 && (
         <div>
           <h2 className="mt-12 text-2xl font-semibold text-foreground">Crew</h2>
-          <ul className="mt-2 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
+          <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
             {crew.map(([mediaKey, { credit, roles: jobs }]) => (
               <li key={mediaKey}>
                 {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}

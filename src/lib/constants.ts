@@ -25,18 +25,13 @@ export const CARD_GRID_SIZE_CLASSES: Record<CardSize, string> = {
   large: 'grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]',
 };
 
-export const DEFAULT_MOVIE_SEARCH = {
+export const DEFAULT_DISCOVERY_SEARCH = {
   adult: false,
   genres: [] as number[],
   keywords: [] as Option[],
   originalLanguage: undefined,
   ratingMax: 10,
   ratingMin: 0,
-  releaseTypes: [] as MovieReleaseType[],
-  releasedAfter: undefined,
-  releasedBefore: undefined,
-  runtimeMax: 300,
-  runtimeMin: 0,
   sort: 'popularity',
   sortDir: 'desc',
   studios: [] as Option[],
@@ -45,24 +40,22 @@ export const DEFAULT_MOVIE_SEARCH = {
   watchProviders: [] as number[],
 } as const;
 
+export const DEFAULT_MOVIE_SEARCH = {
+  ...DEFAULT_DISCOVERY_SEARCH,
+  releaseTypes: [] as MovieReleaseType[],
+  releasedAfter: undefined,
+  releasedBefore: undefined,
+  runtimeMax: 300,
+  runtimeMin: 0,
+} as const;
+
 export const DEFAULT_SERIES_SEARCH = {
-  adult: false,
+  ...DEFAULT_DISCOVERY_SEARCH,
   firstAirDateAfter: undefined,
   firstAirDateBefore: undefined,
-  genres: [] as number[],
-  keywords: [] as Option[],
   networks: [] as Option[],
-  originalLanguage: undefined,
-  ratingMax: 10,
-  ratingMin: 0,
-  sort: 'popularity',
-  sortDir: 'desc',
   status: '',
-  studios: [] as Option[],
   types: [] as DiscoverTVType[],
-  voteCountMax: 1000,
-  voteCountMin: 0,
-  watchProviders: [] as number[],
 } as const;
 
 export const MOVIE_GENRES_MAP = {

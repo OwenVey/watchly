@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
 import {
   getCollectionDetails,
   getMovieCredits,
@@ -14,14 +14,16 @@ import {
   getSeriesDetails,
   getSeriesWatchProviders,
   getTrending,
+  searchCompanies,
+  searchKeywords,
   searchMedia,
 } from '@/lib/api.functions';
 import { normalizeSearchQuery } from '@/lib/search-query';
 import type { TmdbPageBatch } from '@/lib/tmdb-pagination';
-import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
+import type { cardViewEntries, MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { TrendingMediaType } from '@/types';
 
-type ViewParam = 'cardSize' | 'showNames' | 'showRatings' | 'showYears';
+type ViewParam = keyof typeof cardViewEntries;
 type QueryOptionsParams<T> = Omit<T, ViewParam>;
 
 const tmdbPaginationOptions = {
@@ -106,6 +108,18 @@ export const seriesWatchProvidersQueryOptions = queryOptions({
   queryKey: ['watch-providers', 'series'],
   queryFn: () => getSeriesWatchProviders(),
 });
+
+export const keywordLookupQueryOptions = (query: string) =>
+  queryOptions({
+    queryKey: ['keyword-lookup', query],
+    queryFn: query ? () => searchKeywords({ data: { query } }) : skipToken,
+  });
+
+export const companyLookupQueryOptions = (query: string) =>
+  queryOptions({
+    queryKey: ['company-lookup', query],
+    queryFn: query ? () => searchCompanies({ data: { query } }) : skipToken,
+  });
 
 export const searchQueryOptions = (input: string) => {
   const query = normalizeSearchQuery(input);
