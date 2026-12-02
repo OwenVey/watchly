@@ -12,116 +12,79 @@ import type {
   WatchProviderListResponse,
 } from '@lorenzopant/tmdb';
 
+/**
+ * Server-side projections of TMDB responses. Each function keeps TMDB's field names and nesting for the fields the UI
+ * renders, so route components read the same shape they would from TMDB, minus the bulk (other regions, unused fields)
+ * that would otherwise be serialized into SSR HTML.
+ */
+
 const US_REGION = 'US';
 
-export type MovieCardItem = Pick<
-  MovieResultItem,
-  'id' | 'title' | 'overview' | 'poster_path' | 'release_date' | 'vote_average'
->;
+const pick = <T extends object, const K extends keyof T>(source: T, keys: readonly K[]): Pick<T, K> => {
+  const picked: Partial<Pick<T, K>> = {};
+  for (const key of keys) picked[key] = source[key];
+  return picked as Pick<T, K>;
+};
 
-export type SeriesCardItem = Pick<
-  TVSeriesResultItem,
-  'id' | 'name' | 'overview' | 'poster_path' | 'first_air_date' | 'vote_average'
->;
+const idAndName = <T extends { id: number; name: string }>(item: T) => pick(item, ['id', 'name']);
 
+const MOVIE_CARD_KEYS = ['id', 'title', 'overview', 'poster_path', 'release_date', 'vote_average'] as const;
+const SERIES_CARD_KEYS = ['id', 'name', 'overview', 'poster_path', 'first_air_date', 'vote_average'] as const;
+
+export type MovieCardItem = Pick<MovieResultItem, (typeof MOVIE_CARD_KEYS)[number]>;
+export type SeriesCardItem = Pick<TVSeriesResultItem, (typeof SERIES_CARD_KEYS)[number]>;
 export type PersonCardItem = Pick<PersonResultItem, 'id' | 'name' | 'profile_path'>;
 
-const trimMovieCardItem = (movie: MovieCardItem): MovieCardItem => ({
-  id: movie.id,
-  title: movie.title,
-  overview: movie.overview,
-  release_date: movie.release_date,
-  vote_average: movie.vote_average,
-  ...(movie.poster_path && { poster_path: movie.poster_path }),
-});
+const toMovieCard = (movie: MovieCardItem) => pick(movie, MOVIE_CARD_KEYS);
+const toSeriesCard = (series: SeriesCardItem) => pick(series, SERIES_CARD_KEYS);
+const toCastCredit = (member: Cast) => pick(member, ['id', 'name', 'profile_path', 'character']);
+const toCrewCredit = (member: Crew) => pick(member, ['id', 'name', 'profile_path', 'job']);
 
-const trimSeriesCardItem = (series: SeriesCardItem): SeriesCardItem => ({
-  id: series.id,
-  name: series.name,
-  overview: series.overview,
-  first_air_date: series.first_air_date,
-  vote_average: series.vote_average,
-  ...(series.poster_path && { poster_path: series.poster_path }),
-});
-
-const trimCastMember = (member: Cast) => ({
-  id: member.id,
-  name: member.name,
-  character: member.character,
-  ...(member.profile_path && { profile_path: member.profile_path }),
-});
-
-const trimCrewMember = (member: Crew) => ({
-  id: member.id,
-  name: member.name,
-  job: member.job,
-  ...(member.profile_path && { profile_path: member.profile_path }),
-});
-
-export const trimWatchProviders = (response: WatchProviderListResponse) => ({
-  results: [...response.results]
-    .sort((a, b) => a.display_priority - b.display_priority)
-    .map(({ provider_id, provider_name, logo_path }) => ({
-      provider_id,
-      provider_name,
-      logo_path,
-    })),
+/** Discover filters with `watch_region=US`, so only offer providers TMDB ranks for the US, ordered by their US priority. */
+export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
+  results: results
+    .flatMap((provider) => {
+      const priority = provider.display_priorities[US_REGION];
+      return priority === undefined ? [] : [{ provider, priority }];
+    })
+    .sort((a, b) => a.priority - b.priority)
+    .map(({ provider }) => pick(provider, ['provider_id', 'provider_name', 'logo_path'])),
 });
 
 export const trimMovieDetails = (
   movie: MovieDetailsWithAppends<['recommendations', 'similar', 'credits', 'release_dates', 'keywords']>,
 ) => ({
-  id: movie.id,
-  title: movie.title,
-  release_date: movie.release_date,
-  status: movie.status,
-  revenue: movie.revenue,
-  budget: movie.budget,
-  original_language: movie.original_language,
-  vote_average: movie.vote_average,
-  ...(movie.imdb_id && { imdb_id: movie.imdb_id }),
-  ...(movie.runtime && { runtime: movie.runtime }),
-  ...(movie.tagline && { tagline: movie.tagline }),
-  ...(movie.overview && { overview: movie.overview }),
-  ...(movie.poster_path && { poster_path: movie.poster_path }),
-  ...(movie.backdrop_path && { backdrop_path: movie.backdrop_path }),
-  ...(movie.belongs_to_collection && {
-    belongs_to_collection: {
-      id: movie.belongs_to_collection.id,
-      name: movie.belongs_to_collection.name,
-      ...(movie.belongs_to_collection.backdrop_path && {
-        backdrop_path: movie.belongs_to_collection.backdrop_path,
-      }),
-    },
-  }),
-  genres: movie.genres.map(({ id, name }) => ({ id, name })),
-  production_countries: movie.production_countries.map(({ name }) => ({ name })),
-  production_companies: movie.production_companies.map(({ id, name }) => ({ id, name })),
-  keywords: {
-    keywords: movie.keywords.keywords.map(({ id, name }) => ({ id, name })),
-  },
-  release_dates: {
-    results: movie.release_dates.results
-      .filter(({ iso_3166_1 }) => iso_3166_1 === US_REGION)
-      .map(({ iso_3166_1, release_dates }) => ({
-        iso_3166_1,
-        release_dates: release_dates.map(({ certification, release_date, type }) => ({
-          certification,
-          release_date,
-          type,
-        })),
-      })),
-  },
+  ...pick(movie, [
+    'id',
+    'imdb_id',
+    'title',
+    'tagline',
+    'overview',
+    'release_date',
+    'runtime',
+    'status',
+    'revenue',
+    'budget',
+    'original_language',
+    'vote_average',
+    'poster_path',
+    'backdrop_path',
+  ]),
+  belongs_to_collection:
+    movie.belongs_to_collection && pick(movie.belongs_to_collection, ['id', 'name', 'backdrop_path']),
+  genres: movie.genres.map(idAndName),
+  production_countries: movie.production_countries.map((country) => pick(country, ['name'])),
+  production_companies: movie.production_companies.map(idAndName),
+  keywords: { keywords: movie.keywords.keywords.map(idAndName) },
+  us_release_dates: (
+    movie.release_dates.results.find(({ iso_3166_1 }) => iso_3166_1 === US_REGION)?.release_dates ?? []
+  ).map((release) => pick(release, ['certification', 'release_date', 'type'])),
   credits: {
-    cast: movie.credits.cast.map(trimCastMember),
-    crew: movie.credits.crew.map(trimCrewMember),
+    cast: movie.credits.cast.map(toCastCredit),
+    crew: movie.credits.crew.map(toCrewCredit),
   },
-  recommendations: {
-    results: movie.recommendations.results.map(trimMovieCardItem),
-  },
-  similar: {
-    results: movie.similar.results.map(trimMovieCardItem),
-  },
+  recommendations: { results: movie.recommendations.results.map(toMovieCard) },
+  similar: { results: movie.similar.results.map(toMovieCard) },
 });
 
 export const trimSeriesDetails = (
@@ -129,103 +92,62 @@ export const trimSeriesDetails = (
     ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings']
   >,
 ) => ({
-  id: series.id,
-  name: series.name,
-  first_air_date: series.first_air_date,
-  episode_run_time: series.episode_run_time.slice(0, 1),
-  original_language: series.original_language,
-  vote_average: series.vote_average,
-  ...(series.status && { status: series.status }),
-  ...(series.overview && { overview: series.overview }),
-  ...(series.poster_path && { poster_path: series.poster_path }),
-  ...(series.backdrop_path && { backdrop_path: series.backdrop_path }),
-  ...(series.next_episode_to_air?.air_date && {
-    next_episode_to_air: { air_date: series.next_episode_to_air.air_date },
-  }),
-  genres: series.genres.map(({ id, name }) => ({ id, name })),
-  ...(series.production_countries && {
-    production_countries: series.production_countries.map(({ name }) => ({ name })),
-  }),
-  ...(series.production_companies && {
-    production_companies: series.production_companies.map(({ id, name }) => ({ id, name })),
-  }),
-  ...(series.networks && {
-    networks: series.networks.map(({ id, name }) => ({ id, name })),
-  }),
-  ...(series.seasons && {
-    seasons: series.seasons.map(
-      ({ id, name, overview, season_number, episode_count, vote_average, air_date, poster_path }) => ({
-        id,
-        name,
-        overview,
-        season_number,
-        episode_count,
-        vote_average,
-        ...(air_date && { air_date }),
-        ...(poster_path && { poster_path }),
-      }),
-    ),
-  }),
-  external_ids: {
-    ...(series.external_ids.imdb_id && { imdb_id: series.external_ids.imdb_id }),
-  },
-  keywords: {
-    results: series.keywords.results.map(({ id, name }) => ({ id, name })),
-  },
-  content_ratings: {
-    results: series.content_ratings.results
-      .filter(({ iso_3166_1 }) => iso_3166_1 === US_REGION)
-      .map(({ iso_3166_1, rating }) => ({ iso_3166_1, rating })),
-  },
+  ...pick(series, [
+    'id',
+    'name',
+    'overview',
+    'status',
+    'first_air_date',
+    'original_language',
+    'vote_average',
+    'poster_path',
+    'backdrop_path',
+  ]),
+  imdb_id: series.external_ids.imdb_id,
+  episode_run_time: series.episode_run_time.at(0),
+  next_episode_air_date: series.next_episode_to_air?.air_date,
+  content_rating: series.content_ratings.results.find(({ iso_3166_1 }) => iso_3166_1 === US_REGION)?.rating,
+  genres: series.genres.map(idAndName),
+  production_countries: series.production_countries?.map((country) => pick(country, ['name'])),
+  production_companies: series.production_companies?.map(idAndName),
+  networks: series.networks?.map(idAndName),
+  seasons: series.seasons?.map((season) =>
+    pick(season, [
+      'id',
+      'name',
+      'overview',
+      'season_number',
+      'episode_count',
+      'vote_average',
+      'air_date',
+      'poster_path',
+    ]),
+  ),
+  keywords: { results: series.keywords.results.map(idAndName) },
   credits: {
-    cast: series.credits.cast.map(trimCastMember),
-    crew: series.credits.crew.map(trimCrewMember),
+    cast: series.credits.cast.map(toCastCredit),
+    crew: series.credits.crew.map(toCrewCredit),
   },
-  recommendations: {
-    results: series.recommendations.results.map(trimSeriesCardItem),
-  },
-  similar: {
-    results: series.similar.results.map(trimSeriesCardItem),
-  },
+  recommendations: { results: series.recommendations.results.map(toSeriesCard) },
+  similar: { results: series.similar.results.map(toSeriesCard) },
 });
 
-const trimPersonCastCredit = (credit: PersonCombinedCastCredit) =>
-  credit.media_type === 'movie'
-    ? {
-        ...trimMovieCardItem(credit),
-        media_type: 'movie' as const,
-        character: credit.character,
-        ...(credit.backdrop_path && { backdrop_path: credit.backdrop_path }),
-      }
-    : {
-        ...trimSeriesCardItem(credit),
-        media_type: 'tv' as const,
-        character: credit.character,
-        ...(credit.backdrop_path && { backdrop_path: credit.backdrop_path }),
-      };
+const toPersonCastCredit = (credit: PersonCombinedCastCredit) => {
+  const role = pick(credit, ['character', 'backdrop_path']);
+  return credit.media_type === 'movie'
+    ? { ...toMovieCard(credit), ...role, media_type: credit.media_type }
+    : { ...toSeriesCard(credit), ...role, media_type: credit.media_type };
+};
 
-const trimPersonCrewCredit = (credit: PersonCombinedCrewCredit) =>
+const toPersonCrewCredit = (credit: PersonCombinedCrewCredit) =>
   credit.media_type === 'movie'
-    ? {
-        ...trimMovieCardItem(credit),
-        media_type: 'movie' as const,
-        job: credit.job,
-      }
-    : {
-        ...trimSeriesCardItem(credit),
-        media_type: 'tv' as const,
-        job: credit.job,
-      };
+    ? { ...toMovieCard(credit), job: credit.job, media_type: credit.media_type }
+    : { ...toSeriesCard(credit), job: credit.job, media_type: credit.media_type };
 
 export const trimPersonDetails = (person: PersonDetailsWithAppends<['combined_credits']>) => ({
-  id: person.id,
-  name: person.name,
-  ...(person.profile_path && { profile_path: person.profile_path }),
-  ...(person.birthday && { birthday: person.birthday }),
-  ...(person.place_of_birth && { place_of_birth: person.place_of_birth }),
-  ...(person.biography && { biography: person.biography }),
+  ...pick(person, ['id', 'name', 'profile_path', 'birthday', 'place_of_birth', 'biography']),
   combined_credits: {
-    cast: person.combined_credits.cast.map(trimPersonCastCredit),
-    crew: person.combined_credits.crew.map(trimPersonCrewCredit),
+    cast: person.combined_credits.cast.map(toPersonCastCredit),
+    crew: person.combined_credits.crew.map(toPersonCrewCredit),
   },
 });

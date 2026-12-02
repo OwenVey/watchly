@@ -31,7 +31,7 @@ function Crew() {
       <h2 className="text-muted-foreground">{movie.title}</h2>
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
         {movie.credits.crew.map((person) => (
-          <PersonCard key={person.id} person={person} title={person.job} />
+          <PersonCard key={`${person.id}-${person.job}`} person={person} title={person.job} />
         ))}
       </div>
     </PaddedLayout>

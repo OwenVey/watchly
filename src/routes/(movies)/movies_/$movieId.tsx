@@ -60,7 +60,7 @@ function Movie() {
   const { data: movie } = useSuspenseQuery(movieIdQueryOptions(movieId));
   const { data: omdb } = useQuery(omdbQueryOptions(movie.imdb_id));
 
-  const usReleaseDates = movie.release_dates.results.find((a) => a.iso_3166_1 === 'US')?.release_dates ?? [];
+  const { us_release_dates: usReleaseDates } = movie;
   const certification = usReleaseDates
     .map(({ certification }) => certification)
     .filter(Boolean)
