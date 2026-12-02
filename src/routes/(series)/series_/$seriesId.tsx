@@ -1,7 +1,7 @@
 import { Accordion } from '@base-ui/react/accordion';
 import type { LanguageISO6391 } from '@lorenzopant/tmdb';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { ChevronDownIcon, ImageIcon, RotateCwIcon, StarIcon, TagIcon, TvIcon } from 'lucide-react';
 import * as v from 'valibot';
@@ -11,6 +11,7 @@ import { RottenTomatoesLogo } from '@/components/logos/rotten-tomatoes-logo';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { PaddedLayout } from '@/components/padded-layout';
 import { PersonCard } from '@/components/person-card';
+import { RatingsBar, type Rating } from '@/components/ratings-bar';
 import { SeriesCard } from '@/components/series-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
@@ -18,12 +19,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
-import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
+import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions, type OmdbRatings } from '@/query-options';
 import { SeriesIdParamsSchema } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
@@ -35,6 +35,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
   loader: async ({ context, params }) => {
     const series = await context.queryClient.ensureQueryData(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {
+      // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
       void context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
     }
   },
@@ -46,7 +47,6 @@ function RouteComponent() {
   const { seriesId } = Route.useParams();
 
   const { data: series } = useSuspenseQuery(seriesIdQueryOptions(seriesId));
-  const { data: omdb } = useQuery(omdbQueryOptions(series.imdb_id));
 
   const { content_rating: contentRating } = series;
 
@@ -121,26 +121,29 @@ function RouteComponent() {
     },
   ].filter(({ value }) => value);
 
-  const ratings = [
+  const getRatings = (omdb: OmdbRatings | null): Rating[] => [
     {
+      id: 'tmdb',
       score: voteAverageToPercentage(series.vote_average),
       logo: TmdbLogo,
       tooltip: 'TMDb User Score',
       logoClass: 'w-7',
     },
     {
+      id: 'rotten-tomatoes',
       score: omdb?.Ratings.find((r) => r.Source === 'Rotten Tomatoes')?.Value,
       logo: RottenTomatoesLogo,
       tooltip: 'Rotten Tomatoes Tomatometer',
       logoClass: 'w-5',
     },
     {
+      id: 'imdb',
       score: omdb?.imdbRating !== 'N/A' && omdb?.imdbRating,
       logo: ImdbLogo,
       tooltip: 'IMDb Rating',
       logoClass: 'w-7',
     },
-  ].filter((rating) => rating.score);
+  ];
 
   const [showAllKeywords, toggleShowAllKeywords] = useToggle(false);
 
@@ -316,21 +319,7 @@ function RouteComponent() {
 
         <div className="flex min-w-72 flex-col gap-2 md:w-80">
           <Card className="h-fit">
-            <ClientOnly>
-              {ratings.length > 0 && (
-                <div className="flex justify-center gap-6 border-b py-3">
-                  {ratings.map((rating, index) => (
-                    <Tooltip key={index}>
-                      <TooltipTrigger className="-m-1 flex items-center gap-1.5 rounded-md p-1">
-                        <rating.logo className={rating.logoClass} />
-                        <span className="text-sm font-medium text-muted-foreground">{rating.score}</span>
-                      </TooltipTrigger>
-                      <TooltipContent>{rating.tooltip}</TooltipContent>
-                    </Tooltip>
-                  ))}
-                </div>
-              )}
-            </ClientOnly>
+            <RatingsBar imdbId={series.imdb_id} getRatings={getRatings} pendingSlots={2} className="gap-6" />
             <dl className="divide-y text-sm">
               {seriesDetails.map(({ label, value }) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">

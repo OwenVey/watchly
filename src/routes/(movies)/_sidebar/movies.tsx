@@ -1,11 +1,17 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
 import React from 'react';
+import { LoadMoreError } from '@/components/load-more-error';
 import { MovieCard } from '@/components/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, EAGER_LIST_ITEMS } from '@/lib/constants';
+import {
+  DEFAULT_CARD_VIEW,
+  DEFAULT_MOVIE_SEARCH,
+  EAGER_LIST_ITEMS,
+  INFINITE_SCROLL_ROOT_MARGIN,
+} from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema } from '@/schemas';
 
@@ -45,10 +51,13 @@ function MovieCards() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useSuspenseInfiniteQuery(movieQueryOptions(deps));
 
   const { ref: loadMoreRef } = useIntersectionObserver({
-    onChange: (isIntersecting) => isIntersecting && !isFetchingNextPage && hasNextPage && void fetchNextPage(),
+    rootMargin: INFINITE_SCROLL_ROOT_MARGIN,
+    onChange: (isIntersecting) =>
+      isIntersecting && !isFetchingNextPage && !isFetchNextPageError && hasNextPage && void fetchNextPage(),
   });
 
   if (movies.pages[0]?.totalResults === 0) {
@@ -80,7 +89,12 @@ function MovieCards() {
           </li>
         ))
       ) : (
-        <div ref={loadMoreRef} className="h-1" />
+        <li ref={loadMoreRef} aria-hidden="true" className="col-span-full h-1" />
+      )}
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <li className="col-span-full">
+          <LoadMoreError onRetry={() => void fetchNextPage()} />
+        </li>
       )}
     </>
   );

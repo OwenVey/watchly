@@ -66,11 +66,21 @@ export const collectionIdQueryOptions = (collectionId: number) =>
     queryFn: () => getCollectionDetails({ data: { collectionId } }),
   });
 
-export const omdbQueryOptions = (imdbId?: string) =>
+export type OmdbRatings = NonNullable<Awaited<ReturnType<typeof getOmdbRatings>>>;
+
+export const omdbQueryOptions = (imdbId: string) =>
   queryOptions({
-    queryKey: ['omdb', imdbId ?? null],
-    queryFn: () => (imdbId ? getOmdbRatings({ data: { imdbId } }) : null),
-    enabled: Boolean(imdbId),
+    queryKey: ['omdb', imdbId],
+    // Keep the ratings row usable on failure and let the next visit retry.
+    queryFn: async () => {
+      try {
+        const ratings = await getOmdbRatings({ data: { imdbId } });
+        return { ratings, retryable: false };
+      } catch {
+        return { ratings: null, retryable: true };
+      }
+    },
+    staleTime: (query) => (query.state.data?.retryable ? 0 : Number.POSITIVE_INFINITY),
   });
 
 export const movieWatchProvidersQueryOptions = queryOptions({

@@ -13,6 +13,7 @@ const PageSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TMD
 const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 // Search is driven by an explicit "Load More" button, so fetch one page at a time.
 const SEARCH_PAGE_BATCH_SIZE = 1;
+const OMDB_TIMEOUT_MS = 2500;
 
 const discoveryCache = createCacheMiddleware('discovery');
 const entityDetailsCache = createCacheMiddleware('entityDetails');
@@ -140,7 +141,10 @@ export const getOmdbRatings = createServerFn({ method: 'GET' })
       return null;
     }
 
-    const omdbResponse = await omdbApi('/', { query: { i: imdbId } });
+    const omdbResponse = await omdbApi('/', {
+      query: { i: imdbId },
+      signal: AbortSignal.timeout(OMDB_TIMEOUT_MS),
+    });
     return omdbResponse.Response === 'True' ? omdbResponse : null;
   });
 

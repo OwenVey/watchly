@@ -61,3 +61,23 @@ export function schemaObjectKeys<T extends Record<string, unknown>>(obj: T) {
 export function voteAverageToPercentage(voteAverage: number) {
   return `${Math.round(voteAverage * 10)}%`;
 }
+
+export function countActiveFilters(search: Record<string, unknown>, defaults: Record<string, unknown>): number {
+  let count = 0;
+
+  for (const [key, defaultValue] of Object.entries(defaults)) {
+    const value = search[key];
+    const matchesDefault =
+      value === defaultValue ||
+      (Array.isArray(value) &&
+        Array.isArray(defaultValue) &&
+        value.length === defaultValue.length &&
+        defaultValue.every((item, index) => item === value[index]));
+
+    if (!matchesDefault) {
+      count += 1;
+    }
+  }
+
+  return count;
+}
