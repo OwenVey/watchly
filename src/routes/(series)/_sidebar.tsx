@@ -476,7 +476,6 @@ function Filters() {
                   <Skeleton className="aspect-square" key={`placeholder-${index}`} />
                 ))
               : (seriesWatchProviders?.results ?? [])
-                  .sort((a, b) => a.display_priority - b.display_priority)
                   .slice(0, showAllServices ? seriesWatchProviders?.results.length : 10)
                   .map((provider) => (
                     <Tooltip key={provider.provider_id}>

@@ -1,12 +1,12 @@
-import type { Credit, PersonResultItem } from '@lorenzopant/tmdb';
 import { Link } from '@tanstack/react-router';
 import { UserRoundIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
+import type { PersonCardItem } from '@/lib/tmdb-payloads';
 import { Route as PersonIdRoute } from '@/routes/(people)/people_/$personId';
 
 interface Props {
-  person: PersonResultItem | Credit;
+  person: PersonCardItem;
   title?: string | null;
   eager?: boolean;
 }

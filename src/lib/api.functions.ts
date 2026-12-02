@@ -6,6 +6,7 @@ import { createCacheMiddleware } from '@/lib/cache-middleware';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
 import { SearchQuerySchema } from '@/lib/search-query';
 import { fetchTmdbPageBatch, getTmdbIdKey, getTmdbMediaKey, TMDB_MAX_PAGE } from '@/lib/tmdb-pagination';
+import { trimMovieDetails, trimPersonDetails, trimSeriesDetails, trimWatchProviders } from '@/lib/tmdb-payloads';
 import { MovieSearchSchema, SeriesSearchSchema, TrendingMediaTypeSchema } from '@/schemas';
 
 const PageSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TMDB_MAX_PAGE));
@@ -105,21 +106,24 @@ export const getSeriesDetails = createServerFn({ method: 'GET' })
   .middleware([entityDetailsCache])
   .validator(v.object({ seriesId: IdSchema }))
   .handler(async ({ data: { seriesId } }) =>
-    getTmdbApi().tv_series.details({
-      series_id: seriesId,
-      append_to_response: ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings'],
-    }),
+    trimSeriesDetails(
+      await getTmdbApi().tv_series.details({
+        series_id: seriesId,
+        append_to_response: ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings'],
+      }),
+    ),
   );
 
-// TMDB types release-date descriptors as unknown[], though the payload is JSON-serializable.
-export const getMovieDetails = createServerFn({ method: 'GET', strict: { output: false } })
+export const getMovieDetails = createServerFn({ method: 'GET' })
   .middleware([entityDetailsCache])
   .validator(v.object({ movieId: IdSchema }))
   .handler(async ({ data: { movieId } }) =>
-    getTmdbApi().movies.details({
-      movie_id: movieId,
-      append_to_response: ['recommendations', 'similar', 'credits', 'release_dates', 'keywords'],
-    }),
+    trimMovieDetails(
+      await getTmdbApi().movies.details({
+        movie_id: movieId,
+        append_to_response: ['recommendations', 'similar', 'credits', 'release_dates', 'keywords'],
+      }),
+    ),
   );
 
 export const getCollectionDetails = createServerFn({ method: 'GET' })
@@ -142,11 +146,11 @@ export const getOmdbRatings = createServerFn({ method: 'GET' })
 
 export const getMovieWatchProviders = createServerFn({ method: 'GET' })
   .middleware([watchProvidersCache])
-  .handler(async () => getTmdbApi().watch_providers.movie_providers());
+  .handler(async () => trimWatchProviders(await getTmdbApi().watch_providers.movie_providers()));
 
 export const getSeriesWatchProviders = createServerFn({ method: 'GET' })
   .middleware([watchProvidersCache])
-  .handler(async () => getTmdbApi().watch_providers.tv_providers());
+  .handler(async () => trimWatchProviders(await getTmdbApi().watch_providers.tv_providers()));
 
 export const searchMedia = createServerFn({ method: 'GET' })
   .middleware([discoveryCache])
@@ -174,7 +178,9 @@ export const getPersonDetails = createServerFn({ method: 'GET' })
   .middleware([entityDetailsCache])
   .validator(v.object({ personId: IdSchema }))
   .handler(async ({ data: { personId } }) =>
-    getTmdbApi().people.details({ person_id: personId, append_to_response: ['combined_credits'] }),
+    trimPersonDetails(
+      await getTmdbApi().people.details({ person_id: personId, append_to_response: ['combined_credits'] }),
+    ),
   );
 
 export const getTrending = createServerFn({ method: 'GET' })
