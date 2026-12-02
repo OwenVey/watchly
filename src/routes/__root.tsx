@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
 import { HeadContent, Scripts, createRootRouteWithContext } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
+import { preconnect } from 'react-dom';
 import { Navbar } from '@/components/navbar';
 import { StatusPage } from '@/components/status-page';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -28,7 +29,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootDocument,
   head: () => ({
     links: [
-      { rel: 'preconnect', href: 'https://image.tmdb.org' },
       {
         href: appCss,
         rel: 'stylesheet',
@@ -55,6 +55,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  preconnect('https://image.tmdb.org');
+
   return (
     <html lang="en" suppressHydrationWarning className="overscroll-y-none">
       <head>

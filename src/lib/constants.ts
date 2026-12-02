@@ -4,8 +4,8 @@ import type { Option } from '@/types';
 /** Max items rendered in detail-page preview carousels; full lists live on dedicated routes. */
 export const MAX_CAROUSEL_ITEMS = 20;
 
-/** Number of initial cards loaded eagerly on list/grid routes to keep the first row out of lazy-load delay. */
-export const EAGER_LIST_ITEMS = 8;
+/** Eager card budget for the first row of narrow list grids. */
+export const EAGER_LIST_ITEMS = 2;
 
 export const DEFAULT_CARD_VIEW = {
   cardSize: 'medium' as const,
