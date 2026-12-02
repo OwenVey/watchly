@@ -30,6 +30,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate, formatCalendarYear } from '@/lib/date';
 import { cn, formatCurrency, formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
@@ -49,6 +50,7 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId')({
       void context.queryClient.prefetchQuery(omdbQueryOptions(movie.imdb_id));
     }
   },
+  headers: routeCacheHeaders('entityDetails'),
   component: Movie,
 });
 

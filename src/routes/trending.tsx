@@ -10,6 +10,7 @@ import { Field, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW, EAGER_LIST_ITEMS } from '@/lib/constants';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
@@ -63,9 +64,10 @@ export const Route = createFileRoute('/trending')({
       stripSearchParams(DEFAULT_TRENDING_SEARCH),
     ],
   },
-
   loaderDeps: ({ search }) => search,
+
   loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(trendingQueryOptions(deps)),
+  headers: routeCacheHeaders('discovery'),
   pendingComponent: FullPageGridPending,
   component: Trending,
 });

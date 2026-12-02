@@ -5,11 +5,13 @@ import { PersonCard } from '@/components/person-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
+import { routeCacheHeaders } from '@/lib/cache';
 import { EAGER_LIST_ITEMS } from '@/lib/constants';
 import { peopleQueryOptions } from '@/query-options';
 
 export const Route = createFileRoute('/(people)/people')({
   loader: ({ context }) => context.queryClient.ensureInfiniteQueryData(peopleQueryOptions),
+  headers: routeCacheHeaders('discovery'),
   pendingMs: 0,
   pendingComponent: FullPageGridPending,
   component: People,

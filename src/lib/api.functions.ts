@@ -2,6 +2,7 @@ import { type LanguageISO6391 } from '@lorenzopant/tmdb';
 import { createServerFn } from '@tanstack/react-start';
 import * as v from 'valibot';
 import { getOmdbApi, getTmdbApi } from '@/lib/api.server';
+import { createCacheMiddleware } from '@/lib/cache-middleware';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
 import { SearchQuerySchema } from '@/lib/search-query';
 import { fetchTmdbPageBatch, getTmdbIdKey, getTmdbMediaKey, TMDB_MAX_PAGE } from '@/lib/tmdb-pagination';
@@ -12,7 +13,12 @@ const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 // Search is driven by an explicit "Load More" button, so fetch one page at a time.
 const SEARCH_PAGE_BATCH_SIZE = 1;
 
+const discoveryCache = createCacheMiddleware('discovery');
+const entityDetailsCache = createCacheMiddleware('entityDetails');
+const watchProvidersCache = createCacheMiddleware('watchProviders');
+
 export const getMovies = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(v.object({ page: PageSchema, params: MovieSearchSchema }))
   .handler(async ({ data: { page, params } }) => {
     const tmdbApi = getTmdbApi();
@@ -52,6 +58,7 @@ export const getMovies = createServerFn({ method: 'GET' })
   });
 
 export const getSeries = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(v.object({ page: PageSchema, params: SeriesSearchSchema }))
   .handler(async ({ data: { page, params } }) => {
     const tmdbApi = getTmdbApi();
@@ -69,8 +76,12 @@ export const getSeries = createServerFn({ method: 'GET' })
           }),
           ...(params.ratingMin !== DEFAULT_SERIES_SEARCH.ratingMin && { 'vote_average.gte': params.ratingMin }),
           ...(params.ratingMax !== DEFAULT_SERIES_SEARCH.ratingMax && { 'vote_average.lte': params.ratingMax }),
-          ...(params.voteCountMin !== DEFAULT_SERIES_SEARCH.voteCountMin && { 'vote_count.gte': params.voteCountMin }),
-          ...(params.voteCountMax !== DEFAULT_SERIES_SEARCH.voteCountMax && { 'vote_count.lte': params.voteCountMax }),
+          ...(params.voteCountMin !== DEFAULT_SERIES_SEARCH.voteCountMin && {
+            'vote_count.gte': params.voteCountMin,
+          }),
+          ...(params.voteCountMax !== DEFAULT_SERIES_SEARCH.voteCountMax && {
+            'vote_count.lte': params.voteCountMax,
+          }),
           ...((params.sort !== DEFAULT_SERIES_SEARCH.sort || params.sortDir !== DEFAULT_SERIES_SEARCH.sortDir) && {
             sort_by: `${params.sort}.${params.sortDir}`,
           }),
@@ -91,6 +102,7 @@ export const getSeries = createServerFn({ method: 'GET' })
   });
 
 export const getSeriesDetails = createServerFn({ method: 'GET' })
+  .middleware([entityDetailsCache])
   .validator(v.object({ seriesId: IdSchema }))
   .handler(async ({ data: { seriesId } }) =>
     getTmdbApi().tv_series.details({
@@ -101,6 +113,7 @@ export const getSeriesDetails = createServerFn({ method: 'GET' })
 
 // TMDB types release-date descriptors as unknown[], though the payload is JSON-serializable.
 export const getMovieDetails = createServerFn({ method: 'GET', strict: { output: false } })
+  .middleware([entityDetailsCache])
   .validator(v.object({ movieId: IdSchema }))
   .handler(async ({ data: { movieId } }) =>
     getTmdbApi().movies.details({
@@ -110,10 +123,12 @@ export const getMovieDetails = createServerFn({ method: 'GET', strict: { output:
   );
 
 export const getCollectionDetails = createServerFn({ method: 'GET' })
+  .middleware([entityDetailsCache])
   .validator(v.object({ collectionId: IdSchema }))
   .handler(async ({ data: { collectionId } }) => getTmdbApi().collections.details({ collection_id: collectionId }));
 
 export const getOmdbRatings = createServerFn({ method: 'GET' })
+  .middleware([entityDetailsCache])
   .validator(v.object({ imdbId: v.pipe(v.string(), v.regex(/^tt\d+$/)) }))
   .handler(async ({ data: { imdbId } }) => {
     const omdbApi = getOmdbApi();
@@ -125,15 +140,16 @@ export const getOmdbRatings = createServerFn({ method: 'GET' })
     return omdbResponse.Response === 'True' ? omdbResponse : null;
   });
 
-export const getMovieWatchProviders = createServerFn({ method: 'GET' }).handler(async () =>
-  getTmdbApi().watch_providers.movie_providers(),
-);
+export const getMovieWatchProviders = createServerFn({ method: 'GET' })
+  .middleware([watchProvidersCache])
+  .handler(async () => getTmdbApi().watch_providers.movie_providers());
 
-export const getSeriesWatchProviders = createServerFn({ method: 'GET' }).handler(async () =>
-  getTmdbApi().watch_providers.tv_providers(),
-);
+export const getSeriesWatchProviders = createServerFn({ method: 'GET' })
+  .middleware([watchProvidersCache])
+  .handler(async () => getTmdbApi().watch_providers.tv_providers());
 
 export const searchMedia = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(v.object({ page: PageSchema, query: SearchQuerySchema }))
   .handler(async ({ data: { page, query } }) => {
     const tmdbApi = getTmdbApi();
@@ -147,6 +163,7 @@ export const searchMedia = createServerFn({ method: 'GET' })
   });
 
 export const getPopularPeople = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(v.object({ page: PageSchema }))
   .handler(async ({ data: { page } }) => {
     const tmdbApi = getTmdbApi();
@@ -154,12 +171,14 @@ export const getPopularPeople = createServerFn({ method: 'GET' })
   });
 
 export const getPersonDetails = createServerFn({ method: 'GET' })
+  .middleware([entityDetailsCache])
   .validator(v.object({ personId: IdSchema }))
   .handler(async ({ data: { personId } }) =>
     getTmdbApi().people.details({ person_id: personId, append_to_response: ['combined_credits'] }),
   );
 
 export const getTrending = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(
     v.object({
       media: TrendingMediaTypeSchema,
@@ -180,6 +199,7 @@ const mapSearchResultsToOptions = (results: Array<{ id: number; name: string }>)
   results.map(({ id, name }) => ({ value: id.toString(), label: name }));
 
 export const searchKeywords = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(v.object({ query: SearchQuerySchema }))
   .handler(async ({ data: { query } }) => {
     const { results } = await getTmdbApi().search.keyword({ query });
@@ -187,6 +207,7 @@ export const searchKeywords = createServerFn({ method: 'GET' })
   });
 
 export const searchCompanies = createServerFn({ method: 'GET' })
+  .middleware([discoveryCache])
   .validator(v.object({ query: SearchQuerySchema }))
   .handler(async ({ data: { query } }) => {
     const { results } = await getTmdbApi().search.company({ query });
@@ -194,6 +215,7 @@ export const searchCompanies = createServerFn({ method: 'GET' })
   });
 
 export const getSeasonDetails = createServerFn({ method: 'GET' })
+  .middleware([entityDetailsCache])
   .validator(v.object({ seasonNumber: v.pipe(v.number(), v.integer(), v.minValue(0)), seriesId: IdSchema }))
   .handler(async ({ data: { seasonNumber, seriesId } }) =>
     getTmdbApi().tv_seasons.details({ season_number: seasonNumber, series_id: seriesId }),

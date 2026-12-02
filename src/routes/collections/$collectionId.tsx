@@ -5,6 +5,7 @@ import * as v from 'valibot';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { Badge } from '@/components/ui/badge';
+import { routeCacheHeaders } from '@/lib/cache';
 import { MOVIE_GENRES_MAP } from '@/lib/constants';
 import { compareIsoDates } from '@/lib/date';
 import { collectionIdQueryOptions } from '@/query-options';
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/collections/$collectionId')({
   },
 
   loader: ({ context, params }) => context.queryClient.prefetchQuery(collectionIdQueryOptions(params.collectionId)),
+  headers: routeCacheHeaders('entityDetails'),
   component: Collection,
 });
 

@@ -3,8 +3,10 @@ import { TMDB, type TMDBOptions } from '@lorenzopant/tmdb';
 import { env } from 'cloudflare:workers';
 import * as v from 'valibot';
 
-export const getTmdbApi = (): TMDB =>
-  new TMDB(env.TMDB_API_KEY, {
+const createTmdbApi = (apiKey: string): TMDB =>
+  new TMDB(apiKey, {
+    // The SDK's in-flight fetches belong to the request that started them.
+    deduplication: false,
     region: 'US',
     timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone as TMDBOptions['timezone']) ?? 'America/Chicago',
     images: {
@@ -28,42 +30,63 @@ export const getTmdbApi = (): TMDB =>
     },
   });
 
+let tmdb: { apiKey: string; client: TMDB } | undefined;
+
+export const getTmdbApi = (): TMDB => {
+  const apiKey = env.TMDB_API_KEY;
+  if (!tmdb || tmdb.apiKey !== apiKey) {
+    tmdb = { apiKey, client: createTmdbApi(apiKey) };
+  }
+  return tmdb.client;
+};
+
+const omdbSchema = createSchema(
+  {
+    '/': {
+      output: v.union([
+        v.object({
+          Ratings: v.array(
+            v.object({
+              Source: v.string(),
+              Value: v.string(),
+            }),
+          ),
+          Response: v.literal('True'),
+          imdbRating: v.string(),
+          imdbVotes: v.string(),
+        }),
+        v.object({
+          Error: v.string(),
+          Response: v.literal('False'),
+        }),
+      ]),
+      query: v.object({
+        apikey: v.optional(v.string()),
+        i: v.string(),
+      }),
+    },
+  },
+  { strict: true },
+);
+
+const createOmdbApi = (apiKey: string) =>
+  createFetch({
+    baseURL: 'https://www.omdbapi.com',
+    query: { apikey: apiKey },
+    throw: true,
+    schema: omdbSchema,
+  });
+
+let omdb: { apiKey: string; client: ReturnType<typeof createOmdbApi> } | undefined;
+
 export const getOmdbApi = () => {
-  if (!env.OMDB_API_KEY) {
+  const apiKey = env.OMDB_API_KEY;
+  if (!apiKey) {
     return null;
   }
 
-  return createFetch({
-    baseURL: 'https://www.omdbapi.com',
-    query: { apikey: env.OMDB_API_KEY },
-    throw: true,
-    schema: createSchema(
-      {
-        '/': {
-          output: v.union([
-            v.object({
-              Ratings: v.array(
-                v.object({
-                  Source: v.string(),
-                  Value: v.string(),
-                }),
-              ),
-              Response: v.literal('True'),
-              imdbRating: v.string(),
-              imdbVotes: v.string(),
-            }),
-            v.object({
-              Error: v.string(),
-              Response: v.literal('False'),
-            }),
-          ]),
-          query: v.object({
-            apikey: v.optional(v.string()),
-            i: v.string(),
-          }),
-        },
-      },
-      { strict: true },
-    ),
-  });
+  if (omdb?.apiKey !== apiKey) {
+    omdb = { apiKey, client: createOmdbApi(apiKey) };
+  }
+  return omdb.client;
 };
