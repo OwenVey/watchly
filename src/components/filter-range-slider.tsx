@@ -57,12 +57,14 @@ export function FilterRangeSlider({
   const [position, setPosition] = useState(initialPosition);
 
   // Re-sync when the URL changes underneath us (e.g. reset or back navigation).
-  if (committedValue[0] !== minValue || committedValue[1] !== maxValue) {
+  const boundsChanged = committedValue[0] !== minValue || committedValue[1] !== maxValue;
+  if (boundsChanged) {
     setCommittedValue([minValue, maxValue]);
     setPosition(initialPosition);
   }
 
-  const selected: [number, number] = [toValue(position[0]), toValue(position[1])];
+  const currentPosition = boundsChanged ? initialPosition : position;
+  const selected: [number, number] = [toValue(currentPosition[0]), toValue(currentPosition[1])];
   const scaleMin = toValue(sliderMin);
   const scaleMax = toValue(sliderMax);
   const isUnset = selected[0] === scaleMin && selected[1] === scaleMax;
@@ -79,7 +81,7 @@ export function FilterRangeSlider({
       <Slider
         getAriaLabel={(index) => `${index === 0 ? 'Minimum' : 'Maximum'} ${label.toLowerCase()}`}
         getAriaValueText={(_formatted, thumbPosition) => formatValue(toValue(thumbPosition))}
-        value={position}
+        value={currentPosition}
         onValueChange={(next) => setPosition(next as [number, number])}
         onValueCommitted={(next) => {
           const [low, high] = next as [number, number];
