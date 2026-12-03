@@ -75,7 +75,7 @@ function ActiveFilterBadge({ count }: { count: number }) {
   }
 
   return (
-    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary tabular-nums">
+    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary/15 px-1.5 font-mono text-xs font-bold text-primary tabular-nums">
       <span className="sr-only">Active filters: </span>
       {count}
     </span>
@@ -131,7 +131,7 @@ export function DiscoveryLayout({
             <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
               <SheetClose
                 render={
-                  <Button className="w-full">
+                  <Button className="w-full tabular-nums">
                     {resultCount === undefined ? 'Show results' : `Show ${formatResultCount(resultCount, resultNoun)}`}
                   </Button>
                 }
@@ -209,7 +209,11 @@ function DatePresetsMenu({
       <DropdownMenuContent align="end" positionMethod="fixed" className="w-40">
         <DropdownMenuGroup>
           {datePresets.map((preset) => (
-            <DropdownMenuItem key={preset.label} onClick={() => onSelect(preset.after, preset.before)}>
+            <DropdownMenuItem
+              key={preset.label}
+              className="tabular-nums"
+              onClick={() => onSelect(preset.after, preset.before)}
+            >
               {preset.label}
             </DropdownMenuItem>
           ))}
@@ -456,7 +460,7 @@ export function DiscoverySidebar<Sort extends string>({
             {resultCount === undefined ? (
               <Skeleton className="h-3 w-20" />
             ) : (
-              <p className="truncate text-xs leading-none text-muted-foreground tabular-nums">
+              <p className="truncate font-mono text-[11px] leading-none text-muted-foreground tabular-nums">
                 {formatResultCount(resultCount, resultNoun)}
               </p>
             )}

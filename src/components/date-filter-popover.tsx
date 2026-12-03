@@ -31,7 +31,10 @@ export function DateFilterPopover({ label, accessibleLabel, value, onChange }: D
           <Button
             aria-label={formattedDate ? `${accessibleLabel} ${formattedDate}` : accessibleLabel}
             variant="outline"
-            className={cn('flex-1 justify-start px-3 text-left font-normal', !value && 'text-muted-foreground')}
+            className={cn(
+              'flex-1 justify-start px-3 text-left font-normal tabular-nums',
+              !value && 'text-muted-foreground',
+            )}
           >
             <CalendarIcon />
             {formattedDate ?? label}

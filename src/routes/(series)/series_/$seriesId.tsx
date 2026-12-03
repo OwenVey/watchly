@@ -117,7 +117,7 @@ function Series() {
             <DetailTitle title={series.name} date={series.first_air_date} />
             <DetailMeta>
               {series.content_rating && <CertificationBadge>{series.content_rating}</CertificationBadge>}
-              <div className="text-sm font-medium whitespace-nowrap text-foreground tabular-nums">
+              <div className="font-mono text-xs whitespace-nowrap text-foreground tabular-nums">
                 {series.seasons?.length ?? 0} {(series.seasons?.length ?? 0) === 1 ? 'Season' : 'Seasons'}
               </div>
               <GenreBadges to="/series" genres={series.genres} />
@@ -158,7 +158,7 @@ function Series() {
                           <div className="min-w-0 flex-1 text-left">
                             <div className="flex items-start justify-between gap-2">
                               <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
-                              <Badge variant="secondary" className="tabular-nums">
+                              <Badge variant="secondary" className="font-mono tabular-nums">
                                 <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
                                 {voteAverageToPercentage(season.vote_average)}
                               </Badge>
@@ -196,7 +196,14 @@ function Series() {
 
         <div className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
           <DetailFacts
-            ratings={<RatingsBar imdbId={series.imdb_id} voteAverage={series.vote_average} className="gap-6" />}
+            ratings={
+              <RatingsBar
+                imdbId={series.imdb_id}
+                voteAverage={series.vote_average}
+                voteCount={series.vote_count}
+                className="gap-6"
+              />
+            }
             facts={facts}
           />
         </div>
@@ -282,13 +289,15 @@ function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodes
               <ImageIcon className="size-6 text-muted-foreground" />
             </div>
           )}
-          <Badge variant="secondary" className="justify-self-end tabular-nums sm:col-start-3 sm:row-start-1">
+          <Badge variant="secondary" className="justify-self-end font-mono tabular-nums sm:col-start-3 sm:row-start-1">
             <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
             {voteAverageToPercentage(episode.vote_average)}
           </Badge>
           <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <div className="flex items-baseline gap-2">
-              <div className="shrink-0 font-medium text-muted-foreground tabular-nums">{episode.episode_number}.</div>
+              <div className="shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
+                {episode.episode_number}.
+              </div>
               <div className="flex min-w-0 flex-col">
                 <div className="leading-snug font-medium wrap-anywhere text-foreground">{episode.name}</div>
                 {(episode.air_date || (episode.runtime != null && episode.runtime > 0)) && (

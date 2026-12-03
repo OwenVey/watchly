@@ -15,7 +15,7 @@ export function DetailGrid({ title, subtitle, children }: { title?: string; subt
       ) : (
         <>
           <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
-          <h2 className="text-muted-foreground">{subtitle}</h2>
+          <h2 className="font-sans tracking-normal text-muted-foreground">{subtitle}</h2>
         </>
       )}
       <div className={cn('mt-2 grid gap-4', CARD_GRID_SIZE_CLASSES.medium)}>{children}</div>

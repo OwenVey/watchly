@@ -30,20 +30,20 @@ type FilterLinkListProps =
 
 const toOption = ({ id, name }: NamedItem) => ({ value: id.toString(), label: name });
 
-/** Blurred, faded backdrop behind the top of a detail page. */
+/** Faded atmospheric backdrop behind the top of a detail page. */
 export function DetailBackdrop({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
-    <div className="absolute top-0 right-0 left-0 -z-10">
+    <div className="pointer-events-none absolute top-0 right-0 left-0 -z-10 overflow-hidden">
       <img
         fetchPriority="low"
         decoding="async"
         width={1280}
         height={720}
-        className={cn('h-180 w-full object-cover opacity-15 blur-sm', className)}
+        className={cn('h-180 w-full object-cover opacity-20 dark:opacity-35', className)}
         src={src}
         alt={alt}
       />
-      <div className="absolute right-0 -bottom-4 left-0 h-1/2 bg-linear-to-t from-background" />
+      <div className="absolute inset-0 bg-linear-to-b from-background/40 via-background/65 to-background" />
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function DetailHeader({
         <img
           fetchPriority="high"
           decoding="async"
-          className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg"
+          className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg ring-1 ring-black/10 dark:ring-white/15"
           width={192}
           height={288}
           src={poster}
@@ -101,8 +101,7 @@ export function DetailTitle({ title, date }: { title: string; date: string | nul
     <h1 className="max-w-full text-center wrap-anywhere md:text-left">
       <span className="text-3xl leading-tight font-bold text-foreground">{title}</span>
       {date && (
-        <span className="ml-1 text-base font-medium whitespace-nowrap text-muted-foreground tabular-nums">
-          {' '}
+        <span className="ml-1.5 font-mono text-sm font-normal tracking-normal whitespace-nowrap text-muted-foreground tabular-nums">
           ({formatCalendarYear(date)})
         </span>
       )}
@@ -119,7 +118,9 @@ export function DetailMeta({ children }: { children: ReactNode }) {
 
 export function CertificationBadge({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded border p-0.5 text-xs leading-none font-medium text-foreground uppercase">{children}</div>
+    <div className="rounded border px-1.5 py-0.5 font-mono text-xs leading-none font-bold tracking-wider text-foreground uppercase">
+      {children}
+    </div>
   );
 }
 
@@ -219,7 +220,7 @@ export function DetailFacts({ ratings, facts }: { ratings: ReactNode; facts: { l
           .map(({ label, value }) => (
             <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">
               <dt className="shrink-0 font-medium whitespace-nowrap text-foreground">{label}</dt>
-              <dd className="min-w-0 text-end wrap-anywhere text-muted-foreground">{value}</dd>
+              <dd className="min-w-0 text-end wrap-anywhere text-muted-foreground tabular-nums">{value}</dd>
             </div>
           ))}
       </dl>
