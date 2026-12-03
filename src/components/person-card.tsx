@@ -39,6 +39,7 @@ export function PersonCard({ person, title, eager = false }: Props) {
           <img
             ref={portraitRef}
             loading={eager ? undefined : 'lazy'}
+            fetchPriority={eager ? 'high' : undefined}
             decoding="async"
             width={421}
             height={632}

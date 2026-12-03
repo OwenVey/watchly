@@ -82,9 +82,14 @@ export function Navbar() {
             <Accordion.Header className="md:hidden">
               <Accordion.Trigger
                 render={
-                  <Button variant="ghost" size="icon" className="group text-muted-foreground hover:text-foreground">
-                    <XIcon className="hidden size-6 group-data-panel-open:block" />
-                    <MenuIcon className="block size-6 group-data-panel-open:hidden" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Toggle navigation menu"
+                    className="group text-muted-foreground hover:text-foreground"
+                  >
+                    <XIcon aria-hidden="true" className="hidden size-6 group-data-panel-open:block" />
+                    <MenuIcon aria-hidden="true" className="block size-6 group-data-panel-open:hidden" />
                   </Button>
                 }
               ></Accordion.Trigger>

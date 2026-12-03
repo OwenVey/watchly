@@ -82,6 +82,7 @@ export function PosterCard({
         <img
           ref={posterRef}
           loading={eager ? undefined : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           decoding="async"
           width={342}
           height={513}
