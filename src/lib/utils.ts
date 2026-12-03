@@ -26,17 +26,17 @@ export function voteAverageToPercentage(voteAverage: number) {
   return `${Math.round(voteAverage * 10)}%`;
 }
 
-export function formatPosterRating(voteAverage: number, voteCount?: number) {
+export function formatPosterRating(voteAverage: number, voteCount?: number): { score: string; votes?: string } {
   if (voteCount === 0) {
-    return 'Not yet rated';
+    return { score: 'Not yet rated' };
   }
 
   const score = voteAverageToPercentage(voteAverage);
   if (voteCount == null || !Number.isFinite(voteCount) || voteCount < 0) {
-    return score;
+    return { score };
   }
 
-  return `${score} · ${VOTE_COUNT_FORMATTER.format(voteCount)} ${voteCount === 1 ? 'vote' : 'votes'}`;
+  return { score, votes: `${VOTE_COUNT_FORMATTER.format(voteCount)} ${voteCount === 1 ? 'vote' : 'votes'}` };
 }
 
 /**

@@ -26,10 +26,12 @@ export const Route = createFileRoute('/collections/$collectionId')({
 function Collection() {
   const { collectionId } = Route.useParams();
   const { data: collection } = useSuspenseQuery(collectionIdQueryOptions(collectionId));
-  const genres = (collection.parts.at(0)?.genre_ids ?? []).map((id) => ({
-    id,
-    name: MOVIE_GENRES_MAP[id as keyof typeof MOVIE_GENRES_MAP],
-  }));
+  const genres = (collection.parts.at(0)?.genre_ids ?? [])
+    .map((id) => ({
+      id,
+      name: MOVIE_GENRES_MAP[id as keyof typeof MOVIE_GENRES_MAP],
+    }))
+    .filter((genre): genre is { id: number; name: string } => Boolean(genre.name));
 
   return (
     <PaddedLayout>
@@ -43,12 +45,18 @@ function Collection() {
         fallbackIcon={FilmIcon}
         className="max-w-md"
       >
-        <h1 className="text-center text-3xl font-bold text-foreground md:text-left">{collection.name}</h1>
+        <h1 className="max-w-full text-center text-3xl leading-tight font-bold wrap-anywhere text-foreground md:text-left">
+          {collection.name}
+        </h1>
         <DetailMeta>
-          <div>{collection.parts.length} Movies</div>
+          <div className="tabular-nums">
+            {collection.parts.length} {collection.parts.length === 1 ? 'Movie' : 'Movies'}
+          </div>
           <GenreBadges to="/movies" genres={genres} />
         </DetailMeta>
-        <p className="mt-4 text-balance text-muted-foreground md:text-left">{collection.overview}</p>
+        {collection.overview && (
+          <p className="mt-4 text-balance text-muted-foreground md:text-left">{collection.overview}</p>
+        )}
       </DetailHeader>
 
       <div className="mt-12">

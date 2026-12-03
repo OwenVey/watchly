@@ -1,11 +1,11 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
-import { createFileRoute, retainSearchParams, stripSearchParams, useNavigate } from '@tanstack/react-router';
+import { Await, createFileRoute, retainSearchParams, stripSearchParams, useNavigate } from '@tanstack/react-router';
 import * as v from 'valibot';
 import { DiscoveryResults } from '@/components/discovery-results';
 import { LabeledSelect } from '@/components/labeled-select';
 import { LabeledSwitch } from '@/components/labeled-switch';
 import { MixedMediaCard } from '@/components/mixed-media-card';
-import { FullPageGridPending } from '@/components/route-pending';
+import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
@@ -51,28 +51,28 @@ export const Route = createFileRoute('/trending')({
     ],
   },
   loaderDeps: ({ search: { media, timeWindow } }) => ({ media, timeWindow }),
-  loader: ({ context, deps }) => context.queryClient.infiniteQuery(trendingQueryOptions(deps)),
+  loader: async ({ context, deps }) => {
+    const resultsReady = context.queryClient.infiniteQuery(trendingQueryOptions(deps)).then(() => undefined);
+    // Resolve server errors before sending an HTML response that can be cached.
+    if (typeof window === 'undefined') await resultsReady;
+    return { resultsReady };
+  },
   headers: routeCacheHeaders('discovery'),
   head: () => pageHead('Trending', 'See trending movies, TV series, and people on Watchly.'),
-  pendingMs: 0,
-  pendingComponent: () => <FullPageGridPending title="Trending" />,
   component: Trending,
 });
 
 function Trending() {
-  const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
-  const deps = Route.useLoaderDeps();
-  const { media, timeWindow } = deps;
+  const { cardSize, media, timeWindow, showNames } = Route.useSearch();
+  const { resultsReady } = Route.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
-
-  const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions(deps));
 
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold text-foreground">Trending</h1>
-      <div className="flex gap-4 sm:max-w-md">
+      <div className="flex flex-wrap gap-4 sm:max-w-md">
         <LabeledSelect
-          className="flex-1"
+          className="min-w-32 flex-1"
           label="Media"
           items={MEDIA_ITEMS}
           value={media}
@@ -80,7 +80,7 @@ function Trending() {
           onChange={(value) => void navigate({ search: { media: value ?? undefined } })}
         />
         <LabeledSelect
-          className="flex-1"
+          className="min-w-32 flex-1"
           label="Time Window"
           items={TIME_WINDOW_ITEMS}
           value={timeWindow}
@@ -96,21 +96,32 @@ function Trending() {
       </div>
 
       <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
-        <DiscoveryResults
-          query={resultsQuery}
-          getKey={getTmdbMediaKey}
-          renderCard={(result, eager) => (
-            <MixedMediaCard
-              media={result}
-              eager={eager}
-              showBadge={media === 'all'}
-              showName={showNames}
-              showRating={showRatings}
-              showYear={showYears}
-            />
-          )}
-        />
+        <Await key={`${media}:${timeWindow}`} promise={resultsReady} fallback={<DiscoveryGridPending />}>
+          {() => <TrendingResults />}
+        </Await>
       </ul>
     </div>
+  );
+}
+
+function TrendingResults() {
+  const { media, showNames, showRatings, showYears } = Route.useSearch();
+  const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions(Route.useLoaderDeps()));
+
+  return (
+    <DiscoveryResults
+      query={resultsQuery}
+      getKey={getTmdbMediaKey}
+      renderCard={(result, eager) => (
+        <MixedMediaCard
+          media={result}
+          eager={eager}
+          showBadge={media === 'all'}
+          showName={showNames}
+          showRating={showRatings}
+          showYear={showYears}
+        />
+      )}
+    />
   );
 }

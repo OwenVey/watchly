@@ -36,11 +36,12 @@ function PersonBackdrop({ backdrops }: { backdrops: string[] }) {
   const [fade, setFade] = useState(true);
 
   useEffect(() => {
-    if (backdrops.length <= 1) return;
+    if (backdrops.length <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let fadeTimeout: ReturnType<typeof setTimeout> | undefined;
 
     const interval = setInterval(() => {
+      if (document.hidden) return;
       setFade(false);
       fadeTimeout = setTimeout(() => {
         setCurrentIndex((prevIndex) => (prevIndex + 1) % backdrops.length);
@@ -80,6 +81,9 @@ function Person() {
 
   const backdrops = cast.map(([, { credit }]) => credit.backdrop_path).filter((path): path is string => Boolean(path));
 
+  const age = person.birthday ? differenceInCalendarYears(person.birthday, today) : undefined;
+  const isLongBio = Boolean(person.biography && (person.biography.length > 360 || person.biography.includes('\n\n')));
+
   return (
     <PaddedLayout>
       <PersonBackdrop key={person.id} backdrops={backdrops} />
@@ -91,21 +95,27 @@ function Person() {
         transitionName={`person-profile-${person.id}`}
         className="max-w-xl"
       >
-        <h1 className="text-3xl font-bold text-foreground">{person.name}</h1>
+        <h1 className="max-w-full text-center text-3xl leading-tight font-bold wrap-anywhere text-foreground md:text-left">
+          {person.name}
+        </h1>
         {person.birthday && (
-          <div className="text-muted-foreground">
-            Born {formatNumericCalendarDate(person.birthday)} ({differenceInCalendarYears(person.birthday, today)} years
-            old)
+          <div className="text-center text-muted-foreground tabular-nums md:text-left">
+            Born {formatNumericCalendarDate(person.birthday)}
+            {age !== undefined && age >= 0 && ` (${age} ${age === 1 ? 'year' : 'years'} old)`}
           </div>
         )}
-        <div className="text-muted-foreground">{person.place_of_birth}</div>
+        {person.place_of_birth && (
+          <div className="text-center text-muted-foreground md:text-left">{person.place_of_birth}</div>
+        )}
 
         {person.biography && (
-          <div>
-            <p className={cn('mt-4 text-sm text-muted-foreground', !showEntireBio && 'line-clamp-8')}>
+          <div className="w-full">
+            <p className={cn('mt-4 text-sm text-muted-foreground', isLongBio && !showEntireBio && 'line-clamp-8')}>
               {person.biography}
             </p>
-            <ShowMoreButton onClick={() => toggleShowEntireBio()} className="mt-1" showAll={showEntireBio} />
+            {isLongBio && (
+              <ShowMoreButton onClick={() => toggleShowEntireBio()} className="mt-1" showAll={showEntireBio} />
+            )}
           </div>
         )}
       </DetailHeader>
@@ -115,11 +125,14 @@ function Person() {
           <h2 className="text-2xl font-semibold text-foreground">Appearances</h2>
           <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
             {cast.map(([mediaKey, { credit, roles: characters }]) => (
-              <li key={mediaKey}>
+              <li key={mediaKey} className="min-w-0">
                 {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
                 {credit.media_type === 'tv' && <SeriesCard series={credit} showBadge />}
                 {characters.length > 0 && (
-                  <div className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground">
+                  <div
+                    title={`as ${characters.join(' / ')}`}
+                    className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground"
+                  >
                     as {characters.join(' / ')}
                   </div>
                 )}
@@ -134,11 +147,14 @@ function Person() {
           <h2 className="mt-12 text-2xl font-semibold text-foreground">Crew</h2>
           <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
             {crew.map(([mediaKey, { credit, roles: jobs }]) => (
-              <li key={mediaKey}>
+              <li key={mediaKey} className="min-w-0">
                 {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
                 {credit.media_type === 'tv' && <SeriesCard series={credit} showBadge />}
                 {jobs.length > 0 && (
-                  <div className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground">
+                  <div
+                    title={jobs.join(' / ')}
+                    className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground"
+                  >
                     {jobs.join(' / ')}
                   </div>
                 )}

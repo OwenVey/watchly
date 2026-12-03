@@ -76,12 +76,18 @@ function Series() {
         </div>
       ),
     },
-    { label: 'Episode Runtime', value: series.episode_run_time && `${series.episode_run_time} Minutes` },
+    {
+      label: 'Episode Runtime',
+      value:
+        series.episode_run_time && series.episode_run_time > 0
+          ? `${series.episode_run_time} ${series.episode_run_time === 1 ? 'Minute' : 'Minutes'}`
+          : false,
+    },
     {
       label: 'Original Language',
-      value: (
+      value: language && (
         <FilterLink to="/series" search={{ originalLanguage: language }}>
-          {LANGUAGES_MAP[language]}
+          {LANGUAGES_MAP[language] ?? language}
         </FilterLink>
       ),
     },
@@ -101,7 +107,7 @@ function Series() {
       {series.backdrop_path && <DetailBackdrop src={series.backdrop_path} alt={`backdrop for ${series.name}`} />}
 
       <div className="flex flex-col justify-between gap-16 md:flex-row">
-        <div className="flex w-full flex-col gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
           <DetailHeader
             poster={series.poster_path}
             posterAlt={`series poster for ${series.name}`}
@@ -111,32 +117,29 @@ function Series() {
             <DetailTitle title={series.name} date={series.first_air_date} />
             <DetailMeta>
               {series.content_rating && <CertificationBadge>{series.content_rating}</CertificationBadge>}
-              <div className="text-sm font-medium whitespace-nowrap text-foreground">
-                {series.seasons?.length ?? 0} Seasons
+              <div className="text-sm font-medium whitespace-nowrap text-foreground tabular-nums">
+                {series.seasons?.length ?? 0} {(series.seasons?.length ?? 0) === 1 ? 'Season' : 'Seasons'}
               </div>
               <GenreBadges to="/series" genres={series.genres} />
             </DetailMeta>
-            <p className="mt-4 text-balance text-muted-foreground md:text-left">{series.overview}</p>
+            {series.overview && (
+              <p className="mt-4 text-balance text-muted-foreground md:text-left">{series.overview}</p>
+            )}
             <KeywordBadges to="/series" keywords={series.keywords.results} />
           </DetailHeader>
-          {series.seasons && (
+          {series.seasons && series.seasons.length > 0 && (
             <div>
-              <h2 className="text-2xl leading-5 font-semibold text-foreground">Seasons</h2>
+              <h2 className="text-2xl leading-tight font-semibold text-foreground">Seasons</h2>
               <Accordion.Root key={series.id} multiple className="mt-3 flex flex-col gap-2">
-                {series.seasons?.map((season) => (
+                {series.seasons.map((season) => (
                   <Accordion.Item
                     key={season.id}
                     value={season.season_number.toString()}
                     disabled={season.episode_count === 0}
                   >
                     <Accordion.Header>
-                      <Accordion.Trigger className="group relative flex w-full items-center justify-between overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-all hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
-                        <Badge variant="secondary" className="absolute top-2 right-2">
-                          <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-                          {voteAverageToPercentage(season.vote_average)}
-                        </Badge>
-
-                        <div className="flex gap-4">
+                      <Accordion.Trigger className="group flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
+                        <div className="flex min-w-0 flex-1 gap-4">
                           {season.poster_path ? (
                             <img
                               loading="lazy"
@@ -152,11 +155,17 @@ function Series() {
                               <ImageIcon className="size-6 text-muted-foreground" />
                             </div>
                           )}
-                          <div className="text-left">
-                            <div className="text-lg font-semibold text-foreground">{season.name}</div>
-                            <div className="text-sm font-medium text-muted-foreground">
+                          <div className="min-w-0 flex-1 text-left">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
+                              <Badge variant="secondary" className="tabular-nums">
+                                <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+                                {voteAverageToPercentage(season.vote_average)}
+                              </Badge>
+                            </div>
+                            <div className="text-sm font-medium text-muted-foreground tabular-nums">
                               {season.air_date && `${formatCalendarYear(season.air_date)} ⋅ `}
-                              {season.episode_count} Episodes
+                              {season.episode_count} {season.episode_count === 1 ? 'Episode' : 'Episodes'}
                             </div>
                             {season.overview && (
                               <p className="mt-2 line-clamp-1 text-sm text-muted-foreground italic">
@@ -166,7 +175,7 @@ function Series() {
                           </div>
                         </div>
                         <ChevronDownIcon
-                          className="mr-2 shrink-0 text-muted-foreground transition group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden"
+                          className="mr-2 shrink-0 text-muted-foreground transition-[rotate,color] duration-200 ease-[var(--ease-out)] group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
                           aria-hidden
                         />
                       </Accordion.Trigger>
@@ -185,7 +194,7 @@ function Series() {
           )}
         </div>
 
-        <div className="flex min-w-72 flex-col gap-2 md:w-80">
+        <div className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
           <DetailFacts
             ratings={<RatingsBar imdbId={series.imdb_id} voteAverage={series.vote_average} className="gap-6" />}
             facts={facts}
@@ -240,7 +249,12 @@ function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodes
         <p className="text-sm text-muted-foreground">Couldn&apos;t load episodes for this season.</p>
         <Button variant="outline" size="sm" disabled={isFetching} onClick={() => void refetch()}>
           <RotateCwIcon className={isFetching ? 'animate-spin' : undefined} aria-hidden />
-          {isFetching ? 'Retrying…' : 'Retry'}
+          <span className="inline-grid place-items-center">
+            <span className={isFetching ? 'invisible col-start-1 row-start-1' : 'col-start-1 row-start-1'}>Retry</span>
+            <span className={isFetching ? 'col-start-1 row-start-1' : 'invisible col-start-1 row-start-1'}>
+              Retrying…
+            </span>
+          </span>
         </Button>
       </div>
     );
@@ -249,39 +263,44 @@ function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodes
   return (
     <ul className="divide-y">
       {data.episodes.map((episode) => (
-        <li key={episode.id} className="relative flex gap-4 p-4">
-          <Badge variant="secondary" className="absolute top-4 right-4">
-            <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-            {voteAverageToPercentage(episode.vote_average)}
-          </Badge>
-
+        <li
+          key={episode.id}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4"
+        >
           {episode.still_path ? (
             <img
               loading="lazy"
               decoding="async"
               width={142}
               height={80}
-              className="h-20 w-35.5 shrink-0 rounded-md object-cover shadow-lg"
+              className="h-20 w-35.5 max-w-full rounded-md object-cover shadow-lg"
               src={episode.still_path}
               alt={`episode still of ${episode.name}`}
             />
           ) : (
-            <div className="grid h-20 w-35.5 shrink-0 place-items-center rounded-md bg-card shadow-lg">
+            <div className="grid h-20 w-35.5 max-w-full place-items-center rounded-md bg-card shadow-lg">
               <ImageIcon className="size-6 text-muted-foreground" />
             </div>
           )}
-          <div className="flex flex-col">
+          <Badge variant="secondary" className="justify-self-end tabular-nums sm:col-start-3 sm:row-start-1">
+            <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+            {voteAverageToPercentage(episode.vote_average)}
+          </Badge>
+          <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <div className="flex items-baseline gap-2">
-              <div className="font-medium text-muted-foreground">{episode.episode_number}.</div>
-              <div className="flex flex-col">
-                <div className="leading-none font-medium text-foreground">{episode.name}</div>
-                <div className="mt-0.5 text-sm font-medium text-muted-foreground">
-                  {episode.air_date && formatCalendarDate(episode.air_date)}
-                  {episode.runtime && ` ⋅ ${formatMinutesToHHMM(episode.runtime)}`}
-                </div>
+              <div className="shrink-0 font-medium text-muted-foreground tabular-nums">{episode.episode_number}.</div>
+              <div className="flex min-w-0 flex-col">
+                <div className="leading-snug font-medium wrap-anywhere text-foreground">{episode.name}</div>
+                {(episode.air_date || (episode.runtime != null && episode.runtime > 0)) && (
+                  <div className="mt-0.5 text-sm font-medium text-muted-foreground tabular-nums">
+                    {episode.air_date && formatCalendarDate(episode.air_date)}
+                    {episode.air_date && episode.runtime != null && episode.runtime > 0 && ' ⋅ '}
+                    {episode.runtime != null && episode.runtime > 0 && formatMinutesToHHMM(episode.runtime)}
+                  </div>
+                )}
               </div>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground italic">{episode.overview}</p>
+            {episode.overview && <p className="mt-3 text-sm text-muted-foreground italic">{episode.overview}</p>}
           </div>
         </li>
       ))}

@@ -1,7 +1,7 @@
 import type { SVGProps } from 'react';
 
 export const MetacriticLogo = (props: SVGProps<SVGSVGElement>) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" {...props}>
+  <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 40 40" {...props}>
     <title>Metacritic logo</title>
     <path d="M36.978 19.49a17.49 17.49 0 1 1 0-.021" />
     <path

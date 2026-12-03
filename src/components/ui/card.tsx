@@ -4,20 +4,23 @@ import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-export const cardVariants = cva('border bg-card backdrop-blur-xl transition-all', {
-  defaultVariants: {
-    hover: false,
-    rounded: true,
-  },
-  variants: {
-    hover: {
-      true: 'hover:border-accent hover:bg-muted',
+export const cardVariants = cva(
+  'border bg-card backdrop-blur-xl transition-[border-color,background-color] duration-150',
+  {
+    defaultVariants: {
+      hover: false,
+      rounded: true,
     },
-    rounded: {
-      true: 'rounded-xl',
+    variants: {
+      hover: {
+        true: 'hover:border-accent hover:bg-muted',
+      },
+      rounded: {
+        true: 'rounded-xl',
+      },
     },
   },
-});
+);
 
 interface CardProps extends useRender.ComponentProps<'div'>, VariantProps<typeof cardVariants> {}
 

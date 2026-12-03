@@ -34,7 +34,8 @@ const BADGES = {
   series: { label: 'SERIES', className: 'border-purple-400 bg-purple-600 text-white', alt: 'Series poster for' },
 };
 
-const revealOnInteraction = 'opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100';
+const revealOnInteraction =
+  'opacity-0 transition-opacity duration-200 ease-[var(--ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100';
 
 export function PosterCard({
   link,
@@ -54,16 +55,19 @@ export function PosterCard({
   showYear = false,
 }: PosterCardProps) {
   const [isTransitionTarget, setIsTransitionTarget] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
+  const hasPoster = Boolean(poster) && failedImageSrc !== poster;
   const badge = BADGES[media];
   const year = date ? formatCalendarYear(date) : undefined;
-  const ratingLabel = formatPosterRating(rating, voteCount);
+  const { score, votes } = formatPosterRating(rating, voteCount);
+  const ratingLabel = votes ? `${score} · ${votes}` : score;
 
   const card = (
     <Link
       {...link}
       className={cn(
-        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-lg border bg-card transition-all hover:scale-105 hover:border-accent',
+        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-lg border bg-card transition-[scale,border-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] hover:border-accent active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
         className,
       )}
       preloadDelay={500}
@@ -72,12 +76,15 @@ export function PosterCard({
         setIsTransitionTarget(true);
       }}
     >
-      {poster && (
+      {hasPoster && poster && (
         <img
           loading={eager ? undefined : 'lazy'}
           decoding="async"
+          width={342}
+          height={513}
           src={poster}
           alt={`${badge.alt} ${title}`}
+          onError={() => setFailedImageSrc(poster)}
           className="h-full w-full object-cover"
           style={{
             viewTransitionName: isTransitionTarget ? transitionName : 'none',
@@ -85,29 +92,40 @@ export function PosterCard({
         />
       )}
       <div className="absolute inset-0 isolate flex flex-col gap-2 p-2">
-        {poster && <div className={cn('absolute inset-0 -z-10 bg-black/50 backdrop-blur', revealOnInteraction)} />}
-        {showBadge && (
-          <span
+        {hasPoster && <div className={cn('absolute inset-0 -z-10 bg-black/50 backdrop-blur', revealOnInteraction)} />}
+        <div className="flex shrink-0 items-start justify-between gap-1.5">
+          <div
+            title={ratingLabel}
+            aria-label={ratingLabel}
             className={cn(
-              'self-end rounded-full border px-2 py-0.5 text-xs font-semibold tracking-wide',
-              badge.className,
+              'flex min-w-0 flex-col rounded-md bg-black/75 px-1.5 py-1',
+              hasPoster && !showRating && revealOnInteraction,
             )}
           >
-            {badge.label}
-          </span>
-        )}
-        <div
-          className={cn(
-            'flex max-w-full shrink-0 items-center gap-1 self-start rounded-md bg-black/70 px-1 py-0.5',
-            poster && !showRating && revealOnInteraction,
+            <div className="flex items-center gap-1">
+              <TmdbLogo aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate text-xs leading-tight font-medium text-white tabular-nums">{score}</span>
+            </div>
+            {votes && (
+              <span className="mt-0.5 truncate text-[10px] leading-tight font-medium text-white/75 tabular-nums">
+                {votes}
+              </span>
+            )}
+          </div>
+          {showBadge && (
+            <span
+              className={cn(
+                'shrink-0 rounded-full border px-2 py-0.5 text-[11px] leading-tight font-semibold tracking-wide whitespace-nowrap',
+                badge.className,
+              )}
+            >
+              {badge.label}
+            </span>
           )}
-        >
-          <TmdbLogo aria-hidden="true" className="size-5 shrink-0" />
-          <span className="min-w-0 text-xs leading-tight font-medium wrap-anywhere text-white">{ratingLabel}</span>
         </div>
-        <div className={cn('mt-auto min-h-0 overflow-hidden', poster && revealOnInteraction)}>
-          {!showYear && year && <div className="text-sm font-medium text-white">{year}</div>}
-          <div className="text-lg leading-6 font-bold text-balance text-white">{title}</div>
+        <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && revealOnInteraction)}>
+          {!showYear && year && <div className="text-sm font-medium text-white tabular-nums">{year}</div>}
+          <div className="line-clamp-3 text-lg leading-6 font-bold text-balance wrap-anywhere text-white">{title}</div>
           <div className="line-clamp-3 text-sm text-balance text-white/70">{overview}</div>
         </div>
       </div>
@@ -119,11 +137,15 @@ export function PosterCard({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       {card}
-      <div className="flex flex-col gap-0.5">
-        {showYear && year && <div className="text-xs text-muted-foreground">{year}</div>}
-        {showName && <div className="line-clamp-2 text-sm leading-snug font-medium text-foreground">{title}</div>}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        {showYear && year && <div className="text-xs text-muted-foreground tabular-nums">{year}</div>}
+        {showName && (
+          <div title={title} className="line-clamp-2 text-sm leading-snug font-medium wrap-anywhere text-foreground">
+            {title}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -121,12 +121,14 @@ function RatingsRow({
   }
 
   return (
-    <div className={cn('flex justify-center border-b py-3', className)}>
+    <div className={cn('flex flex-wrap justify-center border-b py-3', className)}>
       {visibleRatings.map((rating) => (
         <Tooltip key={rating.id}>
-          <TooltipTrigger className="-m-1 flex items-center gap-1.5 rounded-md p-1">
-            <rating.logo className={rating.logoClass} />
-            <span className="text-sm font-medium text-muted-foreground">{rating.score}</span>
+          <TooltipTrigger className="-m-1 flex shrink-0 items-center gap-1.5 rounded-md p-1">
+            <rating.logo className={cn('shrink-0', rating.logoClass)} />
+            <span className="text-sm font-medium whitespace-nowrap text-muted-foreground tabular-nums">
+              {rating.score}
+            </span>
           </TooltipTrigger>
           <TooltipContent>{rating.tooltip}</TooltipContent>
         </Tooltip>

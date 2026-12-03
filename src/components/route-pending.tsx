@@ -25,9 +25,9 @@ export function DiscoveryGridPending() {
 
 export function FullPageGridPending({ title }: { title?: string } = {}) {
   return (
-    <div className="w-full">
-      {title && <h1 className="mt-4 px-4 text-2xl font-semibold text-foreground">{title}</h1>}
-      <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES.medium)}>
+    <div className="flex w-full flex-1 flex-col gap-4 p-4">
+      {title && <h1 className="text-2xl font-semibold text-foreground">{title}</h1>}
+      <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
         <DiscoveryGridPending />
       </ul>
     </div>

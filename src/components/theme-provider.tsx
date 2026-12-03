@@ -27,6 +27,11 @@ const ThemeProviderContext = createContext<ThemeProviderState>({
   theme: 'system',
 });
 
+export const THEME_COLORS = {
+  light: '#fafafa',
+  dark: '#0a0a0a',
+} as const;
+
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.remove('light', 'dark');
@@ -37,6 +42,11 @@ function applyTheme(theme: Theme) {
 
   root.classList.add(resolved);
   root.style.colorScheme = resolved;
+
+  const color = THEME_COLORS[resolved];
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute('content', color);
+  }
 }
 
 export function ThemeProvider({ children, defaultTheme = 'system', storageKey = 'theme' }: ThemeProviderProps) {
