@@ -214,49 +214,48 @@ void test('trimMovieDetails returns no release dates when TMDB has no US entry',
 });
 
 void test('trimSeriesDetails derives US content rating and flattens single-use nested fields', () => {
-  const trimmed = trimSeriesDetails(
-    fixture<SeriesDetails>({
-      ...UNUSED,
-      id: 1396,
-      name: 'Breaking Bad',
-      overview: 'Chemistry',
-      status: 'Ended',
-      first_air_date: '2008-01-20',
-      original_language: 'en',
-      vote_average: 8.9,
-      poster_path: '/bb.jpg',
-      backdrop_path: '/bbb.jpg',
-      external_ids: { imdb_id: 'tt0903747', tvdb_id: 81189 },
-      episode_run_time: [45, 47],
-      next_episode_to_air: null,
-      content_ratings: {
-        results: [
-          { iso_3166_1: 'DE', rating: '16', descriptors: [] },
-          { iso_3166_1: 'US', rating: 'TV-MA', descriptors: [] },
-        ],
-      },
-      genres: [{ id: 18, name: 'Drama' }],
-      production_countries: [{ iso_3166_1: 'US', name: 'United States of America' }],
-      production_companies: [{ id: 11073, name: 'Sony', logo_path: null, origin_country: 'US' }],
-      networks: [{ id: 174, name: 'AMC', logo_path: '/amc.png', origin_country: 'US' }],
-      seasons: [
-        {
-          id: 3572,
-          name: 'Season 1',
-          overview: '',
-          season_number: 1,
-          episode_count: 7,
-          vote_average: 8.3,
-          air_date: '2008-01-20',
-          poster_path: '/s1.jpg',
-        },
+  const series = fixture<SeriesDetails>({
+    ...UNUSED,
+    id: 1396,
+    name: 'Breaking Bad',
+    overview: 'Chemistry',
+    status: 'Ended',
+    first_air_date: '2008-01-20',
+    original_language: 'en',
+    vote_average: 8.9,
+    poster_path: '/bb.jpg',
+    backdrop_path: '/bbb.jpg',
+    external_ids: { imdb_id: 'tt0903747', tvdb_id: 81189 },
+    episode_run_time: [45, 47],
+    next_episode_to_air: null,
+    content_ratings: {
+      results: [
+        { iso_3166_1: 'DE', rating: '16', descriptors: [] },
+        { iso_3166_1: 'US', rating: 'TV-MA', descriptors: [] },
       ],
-      keywords: { results: [{ id: 2, name: 'drug' }] },
-      credits,
-      recommendations: { results: [{ ...UNUSED, ...seriesCard }] },
-      similar: { results: [] },
-    }),
-  );
+    },
+    genres: [{ id: 18, name: 'Drama' }],
+    production_countries: [{ iso_3166_1: 'US', name: 'United States of America' }],
+    production_companies: [{ id: 11073, name: 'Sony', logo_path: null, origin_country: 'US' }],
+    networks: [{ id: 174, name: 'AMC', logo_path: '/amc.png', origin_country: 'US' }],
+    seasons: [
+      {
+        id: 3572,
+        name: 'Season 1',
+        overview: '',
+        season_number: 1,
+        episode_count: 7,
+        vote_average: 8.3,
+        air_date: '2008-01-20',
+        poster_path: '/s1.jpg',
+      },
+    ],
+    keywords: { results: [{ id: 2, name: 'drug' }] },
+    credits,
+    recommendations: { results: [{ ...UNUSED, ...seriesCard }] },
+    similar: { results: [] },
+  });
+  const trimmed = trimSeriesDetails(series);
 
   deepStrictEqual(trimmed, {
     id: 1396,
@@ -270,7 +269,7 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
     backdrop_path: '/bbb.jpg',
     imdb_id: 'tt0903747',
     episode_run_time: 45,
-    next_episode_air_date: undefined,
+    next_episode_to_air: undefined,
     content_rating: 'TV-MA',
     genres: [{ id: 18, name: 'Drama' }],
     production_countries: [{ name: 'United States of America' }],
@@ -293,6 +292,21 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
     recommendations: { results: [seriesCard] },
     similar: { results: [] },
   });
+
+  const nextEpisode = {
+    name: 'The Quiet Crossing',
+    season_number: 2,
+    episode_number: 4,
+    air_date: '2026-12-09',
+  };
+  const upcoming = trimSeriesDetails(
+    fixture<SeriesDetails>({
+      ...series,
+      next_episode_to_air: { ...nextEpisode, id: 123, overview: 'Unused episode overview' },
+    }),
+  );
+
+  deepStrictEqual(upcoming.next_episode_to_air, nextEpisode);
 });
 
 void test('trimPersonDetails projects combined credits to card fields plus role', () => {
