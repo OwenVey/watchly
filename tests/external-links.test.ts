@@ -34,3 +34,10 @@ void test('links movies and series to IMDb title pages', () => {
     { id: 'imdb', label: 'IMDb', href: 'https://www.imdb.com/title/tt0137523/' },
   ]);
 });
+
+void test('encodes reserved path characters in social handles', () => {
+  deepStrictEqual(buildExternalLinks({ twitter_id: 'user/name?foo=1#bar', tiktok_id: '@handle?x=1' }, 'name'), [
+    { id: 'x', label: 'X', href: 'https://x.com/user%2Fname%3Ffoo%3D1%23bar' },
+    { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@handle%3Fx%3D1' },
+  ]);
+});

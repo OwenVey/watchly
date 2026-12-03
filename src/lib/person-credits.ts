@@ -1,3 +1,4 @@
+import { parseCalendarYear } from './date';
 import { getTmdbMediaKey } from './tmdb-pagination';
 
 export function groupPersonCredits<Credit extends { id: number; media_type: string }>(
@@ -62,10 +63,8 @@ export function getActiveYears(credits: readonly RankableCredit[]): { first: num
   let last = Number.NEGATIVE_INFINITY;
 
   for (const credit of credits) {
-    const date = credit.release_date || credit.first_credit_air_date || credit.first_air_date;
-    if (!date) continue;
-    const year = Number.parseInt(date.slice(0, 4), 10);
-    if (!Number.isFinite(year)) continue;
+    const year = parseCalendarYear(credit.release_date || credit.first_credit_air_date || credit.first_air_date);
+    if (year === undefined) continue;
     first = Math.min(first, year);
     last = Math.max(last, year);
   }

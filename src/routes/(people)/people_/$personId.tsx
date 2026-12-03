@@ -24,6 +24,7 @@ import {
   formatCalendarYear,
   formatYearRange,
   getTodayCalendarDate,
+  parseCalendarYear,
 } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
@@ -53,25 +54,25 @@ const ACTING_DEPARTMENT = 'Acting';
 function PortraitGallery({
   images,
   name,
-  selectedIndex,
+  selectedImage,
   onSelect,
 }: {
   images: string[];
   name: string;
-  selectedIndex: number;
-  onSelect: (index: number) => void;
+  selectedImage: string | undefined;
+  onSelect: (image: string) => void;
 }) {
   return (
     <ul className="grid grid-cols-5 gap-1.5" aria-label={`Photos of ${name}`}>
       {images.map((image, index) => {
-        const isSelected = index === selectedIndex;
+        const isSelected = image === selectedImage;
         return (
           <li key={image}>
             <button
               type="button"
               aria-label={`Show photo ${index + 1} of ${images.length}`}
               aria-pressed={isSelected}
-              onClick={() => onSelect(index)}
+              onClick={() => onSelect(image)}
               className={cn(
                 'block w-full overflow-hidden rounded-md ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-ring',
                 isSelected ? 'ring-2 ring-foreground/70' : 'opacity-55 hover:opacity-100',
@@ -106,7 +107,7 @@ function Person() {
   const { personId } = Route.useParams();
   const { today } = Route.useLoaderData();
   const { data: person } = useSuspenseQuery(personIdQueryOptions(personId));
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedImage, setSelectedImage] = useState<string>();
 
   const cast = groupPersonCredits(person.combined_credits.cast, (credit) => credit.character);
   const crew = groupPersonCredits(person.combined_credits.crew, (credit) => credit.job);
@@ -120,11 +121,13 @@ function Person() {
     (credit) => credit.backdrop_path,
   )?.backdrop_path;
 
-  const images = [...new Set([person.profile_path, ...person.profile_images].filter(Boolean))] as string[];
-  const portrait = images[selectedImageIndex] ?? person.profile_path;
+  const images = [
+    ...new Set([person.profile_path, ...person.profile_images].filter((src): src is string => Boolean(src))),
+  ];
+  const portrait = selectedImage && images.includes(selectedImage) ? selectedImage : images[0];
 
   const creditCount = new Set([...cast, ...crew].map(([mediaKey]) => mediaKey)).size;
-  const currentYear = Number.parseInt(today.slice(0, 4), 10);
+  const currentYear = parseCalendarYear(today);
   const activeYears = getActiveYears([...rankedCast, ...rankedCrew]);
 
   const ageAtDeath =
@@ -174,8 +177,8 @@ function Person() {
               <PortraitGallery
                 images={images}
                 name={person.name}
-                selectedIndex={selectedImageIndex}
-                onSelect={setSelectedImageIndex}
+                selectedImage={portrait}
+                onSelect={setSelectedImage}
               />
             )
           }
@@ -196,7 +199,10 @@ function Person() {
             )}
             {activeYears && (
               <DetailMetaItem icon={CalendarRangeIcon} tooltip="Years active, first to most recent credit">
-                {formatYearRange(activeYears.first, activeYears.last >= currentYear ? undefined : activeYears.last)}
+                {formatYearRange(
+                  activeYears.first,
+                  currentYear !== undefined && activeYears.last >= currentYear ? undefined : activeYears.last,
+                )}
               </DetailMetaItem>
             )}
           </DetailMeta>
@@ -217,9 +223,9 @@ function Person() {
           )}
         </DetailHeader>
 
-        <div className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
+        <aside aria-label="Person details" className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
           <DetailFacts facts={facts} links={buildExternalLinks(person.external_ids, 'name', person.homepage)} />
-        </div>
+        </aside>
       </div>
 
       {(cast.length > 0 || crew.length > 0) && <Filmography key={person.id} cast={cast} crew={crew} />}

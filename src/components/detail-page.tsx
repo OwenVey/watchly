@@ -15,7 +15,6 @@ import { formatCalendarYear } from '@/lib/date';
 import type { ExternalLink, ExternalLinkId } from '@/lib/external-links';
 import type { TrimmedCredits } from '@/lib/tmdb-payloads';
 import { cn } from '@/lib/utils';
-import { Route as PersonIdRoute } from '@/routes/(people)/people_/$personId';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { DiscoveryPath } from '@/types';
 
@@ -133,8 +132,8 @@ const OVERVIEW_COLLAPSED_LINES = 5;
 const OVERVIEW_LONG_TEXT_LENGTH = 420;
 
 /**
- * Overview or biography text. Long text is clamped to a few lines that fade out, and expands to its full height on
- * request; paragraph breaks in the source text are kept.
+ * Overview or biography text. Long text is clamped to a few lines and expands to its full height on request; paragraph
+ * breaks in the source text are kept.
  */
 export function DetailOverview({ children, className }: { children: string; className?: string }) {
   const contentId = useId();
@@ -265,17 +264,22 @@ export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: 
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
+    let cancelled = false;
     const items = Array.from(list.children).filter((item): item is HTMLElement => item instanceof HTMLElement);
     const measure = () => {
+      if (cancelled) return;
       const rows = new Set<number>();
       const firstHiddenIndex = items.findIndex((item) => rows.add(item.offsetTop).size > KEYWORD_VISIBLE_ROWS);
       setFittingCount(firstHiddenIndex === -1 ? items.length : firstHiddenIndex);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(list);
-    // Tag widths can change as fonts load without changing the list's dimensions.
-    for (const item of items) observer.observe(item);
-    return () => observer.disconnect();
+    // Tag widths can change once web fonts finish loading without resizing the list itself.
+    void document.fonts?.ready.then(measure);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
   }, [keywords]);
 
   if (keywords.length === 0) return null;
@@ -333,7 +337,7 @@ export function DetailKeyPeople({ rows }: { rows: { label: string; people: Named
               <Fragment key={person.id}>
                 {index > 0 && ', '}
                 <Link
-                  to={PersonIdRoute.to}
+                  to="/people/$personId"
                   params={{ personId: person.id }}
                   className="font-medium underline-offset-2 hover:underline"
                 >

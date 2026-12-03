@@ -18,8 +18,8 @@ const LEADING_AT_PATTERN = /^@/;
 
 const toYoutubeUrl = (id: string) =>
   YOUTUBE_CHANNEL_ID_PATTERN.test(id)
-    ? `https://www.youtube.com/channel/${id}`
-    : `https://www.youtube.com/${id.startsWith('@') ? id : `@${id}`}`;
+    ? `https://www.youtube.com/channel/${encodeURIComponent(id)}`
+    : `https://www.youtube.com/@${encodeURIComponent(id.replace(LEADING_AT_PATTERN, ''))}`;
 
 /** TMDB homepages are user-submitted; only plain web links are shown. */
 function toSafeHomepage(homepage: string | undefined): string | undefined {
@@ -37,18 +37,23 @@ export function buildExternalLinks(ids: ExternalIds, imdbKind: ImdbKind, homepag
   const candidates: Array<
     [id: ExternalLinkId, label: string, value: string | undefined, toHref: (value: string) => string]
   > = [
-    ['imdb', 'IMDb', ids.imdb_id, (value) => `https://www.imdb.com/${imdbKind}/${value}/`],
-    ['instagram', 'Instagram', ids.instagram_id, (value) => `https://www.instagram.com/${value}/`],
-    ['x', 'X', ids.twitter_id, (value) => `https://x.com/${value}`],
-    ['tiktok', 'TikTok', ids.tiktok_id, (value) => `https://www.tiktok.com/@${value.replace(LEADING_AT_PATTERN, '')}`],
+    ['imdb', 'IMDb', ids.imdb_id, (value) => `https://www.imdb.com/${imdbKind}/${encodeURIComponent(value)}/`],
+    ['instagram', 'Instagram', ids.instagram_id, (value) => `https://www.instagram.com/${encodeURIComponent(value)}/`],
+    ['x', 'X', ids.twitter_id, (value) => `https://x.com/${encodeURIComponent(value)}`],
+    [
+      'tiktok',
+      'TikTok',
+      ids.tiktok_id,
+      (value) => `https://www.tiktok.com/@${encodeURIComponent(value.replace(LEADING_AT_PATTERN, ''))}`,
+    ],
     ['youtube', 'YouTube', ids.youtube_id, toYoutubeUrl],
-    ['facebook', 'Facebook', ids.facebook_id, (value) => `https://www.facebook.com/${value}`],
+    ['facebook', 'Facebook', ids.facebook_id, (value) => `https://www.facebook.com/${encodeURIComponent(value)}`],
   ];
 
   const links: ExternalLink[] = [];
   for (const [id, label, value, toHref] of candidates) {
     const trimmed = value?.trim();
-    if (trimmed) links.push({ id, label, href: toHref(encodeURI(trimmed)) });
+    if (trimmed) links.push({ id, label, href: toHref(trimmed) });
   }
 
   const safeHomepage = toSafeHomepage(homepage);

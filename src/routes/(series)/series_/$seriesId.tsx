@@ -42,7 +42,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { getSeriesDetails } from '@/lib/api.functions';
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
-import { formatCalendarDate, formatCalendarYear, formatYearRange } from '@/lib/date';
+import { formatCalendarDate, formatCalendarYear, formatYearRange, parseCalendarYear } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
@@ -73,9 +73,8 @@ function Series() {
   const networks = series.networks ?? [];
 
   const seasonCount = series.seasons?.length ?? 0;
-  const firstYear = series.first_air_date ? Number.parseInt(series.first_air_date.slice(0, 4), 10) : undefined;
-  const lastYear =
-    !series.in_production && series.last_air_date ? Number.parseInt(series.last_air_date.slice(0, 4), 10) : undefined;
+  const firstYear = parseCalendarYear(series.first_air_date);
+  const lastYear = series.in_production ? undefined : parseCalendarYear(series.last_air_date);
   const yearsOnAir = firstYear === undefined ? undefined : formatYearRange(firstYear, lastYear);
 
   const nextEpisode = series.next_episode_to_air;
@@ -212,6 +211,7 @@ type SeriesSeason = NonNullable<Awaited<ReturnType<typeof getSeriesDetails>>['se
 
 function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: SeriesSeason[] }) {
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
+  const [openSeasons, setOpenSeasons] = useState<string[]>([]);
   const showPicker = seasons.length >= SEASON_PICKER_MIN_COUNT;
   const visibleSeason = showPicker
     ? (seasons.find((season) => season.season_number.toString() === selectedSeason) ??
@@ -220,12 +220,18 @@ function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: Serie
     : undefined;
   const visibleSeasons = visibleSeason ? [visibleSeason] : seasons;
 
+  const handleSeasonSelect = (value: string | null) => {
+    setSelectedSeason(value);
+    const picked = seasons.find((season) => season.season_number.toString() === value);
+    setOpenSeasons(value && picked && picked.episode_count > 0 ? [value] : []);
+  };
+
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-2xl leading-tight font-semibold text-foreground">Seasons</h2>
         {visibleSeason && (
-          <Select value={visibleSeason.season_number.toString()} onValueChange={setSelectedSeason}>
+          <Select value={visibleSeason.season_number.toString()} onValueChange={handleSeasonSelect}>
             <SelectTrigger aria-label="Choose a season" className="max-w-full">
               <SelectValue>{visibleSeason.name}</SelectValue>
             </SelectTrigger>
@@ -241,12 +247,7 @@ function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: Serie
           </Select>
         )}
       </div>
-      <Accordion.Root
-        key={visibleSeason?.id}
-        defaultValue={selectedSeason && visibleSeason?.episode_count ? [selectedSeason] : []}
-        multiple
-        className="mt-3 flex flex-col gap-2"
-      >
+      <Accordion.Root value={openSeasons} onValueChange={setOpenSeasons} multiple className="mt-3 flex flex-col gap-2">
         {visibleSeasons.map((season) => (
           <Accordion.Item key={season.id} value={season.season_number.toString()} disabled={season.episode_count === 0}>
             <Accordion.Header>

@@ -9,6 +9,7 @@ import {
   formatCalendarYear,
   formatNumericCalendarDate,
   formatYearRange,
+  parseCalendarYear,
 } from '../src/lib/date.ts';
 
 void test('formats the calendar portion of an ISO timestamp', () => {
@@ -57,4 +58,12 @@ void test('formats year ranges, collapsing single years and open-ended ranges', 
   strictEqual(formatYearRange(2008, 2013), '2008–2013');
   strictEqual(formatYearRange(2019, 2019), '2019');
   strictEqual(formatYearRange(2022), '2022–present');
+});
+
+void test('parses numeric calendar years and ignores missing or invalid values', () => {
+  strictEqual(parseCalendarYear('2024-02-29'), 2024);
+  strictEqual(parseCalendarYear('1999-12-31T23:59:59.000Z'), 1999);
+  strictEqual(parseCalendarYear(''), undefined);
+  strictEqual(parseCalendarYear(undefined), undefined);
+  strictEqual(parseCalendarYear('not-a-year'), undefined);
 });

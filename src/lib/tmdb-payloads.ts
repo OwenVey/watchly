@@ -219,9 +219,14 @@ export const trimSeriesDetails = (
   similar: { results: series.similar.results.map(toSeriesCard) },
 });
 
-const toPersonCastCredit = (credit: PersonCombinedCastCredit) => {
-  const role = pick(credit, ['character', 'backdrop_path']);
-  return credit.media_type === 'movie'
+const toPersonCredit = <
+  Credit extends PersonCombinedCastCredit | PersonCombinedCrewCredit,
+  Role extends Record<string, unknown>,
+>(
+  credit: Credit,
+  role: Role,
+) =>
+  credit.media_type === 'movie'
     ? { ...toMovieCard(credit), ...role, media_type: credit.media_type }
     : {
         ...toSeriesCard(credit),
@@ -229,19 +234,12 @@ const toPersonCastCredit = (credit: PersonCombinedCastCredit) => {
         first_credit_air_date: credit.first_credit_air_date,
         media_type: credit.media_type,
       };
-};
 
-const toPersonCrewCredit = (credit: PersonCombinedCrewCredit) => {
-  const role = pick(credit, ['job', 'backdrop_path']);
-  return credit.media_type === 'movie'
-    ? { ...toMovieCard(credit), ...role, media_type: credit.media_type }
-    : {
-        ...toSeriesCard(credit),
-        ...role,
-        first_credit_air_date: credit.first_credit_air_date,
-        media_type: credit.media_type,
-      };
-};
+const toPersonCastCredit = (credit: PersonCombinedCastCredit) =>
+  toPersonCredit(credit, pick(credit, ['character', 'backdrop_path']));
+
+const toPersonCrewCredit = (credit: PersonCombinedCrewCredit) =>
+  toPersonCredit(credit, pick(credit, ['job', 'backdrop_path']));
 
 /** Upper bound on alternate portraits sent to the client; the page shows them as a small gallery. */
 const MAX_PROFILE_IMAGES = 5;
