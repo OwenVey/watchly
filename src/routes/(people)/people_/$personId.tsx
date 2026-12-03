@@ -95,7 +95,8 @@ function PortraitGallery({
   );
 }
 
-const KNOWN_FOR_POSTER_SIZES = '(min-width: 480px) 103px, calc((100vw - 4.25rem) / 4)';
+const KNOWN_FOR_POSTER_SIZES =
+  '(min-width: 64rem) min(6.4375rem, calc((100vw - 42.25rem) / 4)), min(6.4375rem, calc((100vw - 4.25rem) / 4))';
 
 function CreditCard({
   credit,

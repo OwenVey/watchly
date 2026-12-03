@@ -1,5 +1,4 @@
 import { ImageAPI, type PosterSize } from '@lorenzopant/tmdb/image';
-import type { CardSize } from '@/lib/constants';
 
 export type PosterWidthSize = Exclude<PosterSize, 'original'>;
 
@@ -22,26 +21,6 @@ const tmdbImages = new ImageAPI({ secure_images_url: true });
 export const POSTER_CARD_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w185', 'w342', 'w500'];
 export const DETAIL_POSTER_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w342', 'w500', 'w780'];
 export const SEASON_POSTER_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w92', 'w154', 'w185'];
-
-/**
- * Responsive `sizes` hints matching `CARD_GRID_SIZE_CLASSES` (`minmax(8rem/10rem/13rem, 1fr)`). Keeps 1× desktop
- * medium/small cards on `w185` while stepping up to `w342`/`w500` on HiDPI or large cards.
- */
-export const POSTER_CARD_SIZES: Record<CardSize, string> = {
-  small: '(max-width: 639px) calc((100vw - 3rem) / 2), 160px',
-  medium: '(max-width: 639px) calc((100vw - 3rem) / 2), 185px',
-  large: '(max-width: 639px) calc(100vw - 2rem), 260px',
-};
-
-/** Responsive `sizes` hint matching `CardCarousel`'s container-query column counts inside `PaddedLayout`. */
-export const POSTER_CAROUSEL_SIZES =
-  '(min-width: 1056px) 174px, (min-width: 928px) 192px, (min-width: 800px) 212px, (min-width: 608px) 245px, (min-width: 416px) calc((100vw - 3rem) / 2), calc(100vw - 2rem)';
-
-/** Fixed poster slot width in `DetailHeader` (`w-48` mobile, `md:w-56` desktop). */
-export const DETAIL_POSTER_SIZES = '(min-width: 768px) 224px, 192px';
-
-/** Fixed season thumbnail width in `SeriesSeasons` (`w-12`). */
-export const SEASON_POSTER_SIZES = '48px';
 
 /**
  * Extracts a raw TMDB poster file path (e.g. `"/abc123.jpg"`) from a full TMDB poster URL or a leading-slash file path.

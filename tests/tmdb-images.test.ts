@@ -4,7 +4,6 @@ import {
   buildTmdbPosterSrcSet,
   DETAIL_POSTER_SRCSET_WIDTHS,
   extractTmdbPosterPath,
-  POSTER_CARD_SIZES,
   SEASON_POSTER_SRCSET_WIDTHS,
 } from '../src/lib/tmdb-images.ts';
 
@@ -79,10 +78,4 @@ void test('buildTmdbPosterSrcSet falls back cleanly to undefined when input or w
     undefined,
   );
   strictEqual(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg', []), undefined);
-});
-
-void test('POSTER_CARD_SIZES defines responsive hints for all three card sizes', () => {
-  strictEqual(typeof POSTER_CARD_SIZES.small, 'string');
-  strictEqual(typeof POSTER_CARD_SIZES.medium, 'string');
-  strictEqual(typeof POSTER_CARD_SIZES.large, 'string');
 });

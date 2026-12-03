@@ -2,13 +2,12 @@ import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { cardInteractionClass, cardRevealClass } from '@/components/card-interaction';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
-import type { CardSize } from '@/lib/constants';
 import { formatCalendarYear } from '@/lib/date';
-import { buildTmdbPosterSrcSet, POSTER_CARD_SIZES } from '@/lib/tmdb-images';
+import { getGridPosterSizes } from '@/lib/poster-sizes';
+import { buildTmdbPosterSrcSet } from '@/lib/tmdb-images';
 import { cn, formatPosterRating } from '@/lib/utils';
 
 export type PosterCardOptions = {
-  cardSize?: CardSize;
   className?: string;
   eager?: boolean;
   sizes?: string;
@@ -34,6 +33,8 @@ type PosterCardProps = PosterCardOptions & {
   media: 'movie' | 'series';
 };
 
+const MEDIUM_GRID_POSTER_SIZES = getGridPosterSizes('medium', 'padded');
+
 const BADGES = {
   movie: { label: 'MOVIE', dotClassName: 'bg-sky-400', alt: 'Movie poster for' },
   series: { label: 'SERIES', dotClassName: 'bg-purple-400', alt: 'Series poster for' },
@@ -49,10 +50,9 @@ export function PosterCard({
   overview,
   transitionName,
   media,
-  cardSize = 'medium',
   className,
   eager = false,
-  sizes,
+  sizes = MEDIUM_GRID_POSTER_SIZES,
   showBadge = false,
   showName = false,
   showRating = false,
@@ -63,7 +63,7 @@ export function PosterCard({
 
   const hasPoster = Boolean(poster) && failedImageSrc !== poster;
   const posterSrcSet = hasPoster ? buildTmdbPosterSrcSet(poster) : undefined;
-  const posterSizes = posterSrcSet ? (sizes ?? POSTER_CARD_SIZES[cardSize]) : undefined;
+  const posterSizes = posterSrcSet && (eager ? sizes : `auto, ${sizes}`);
   const badge = BADGES[media];
   const year = date ? formatCalendarYear(date) : undefined;
   const { score, votes } = formatPosterRating(rating, voteCount);

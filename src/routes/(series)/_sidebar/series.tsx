@@ -7,6 +7,7 @@ import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, SERIES_FILTER_DEFAULTS } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
+import { getGridPosterSizes } from '@/lib/poster-sizes';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema, omitCardView } from '@/schemas';
 
@@ -34,6 +35,7 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
 function SeriesCards() {
   const deps = Route.useLoaderDeps();
   const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
+  const sizes = getGridPosterSizes(cardSize, 'sidebar');
 
   const resultsQuery = useSuspenseInfiniteQuery(seriesQueryOptions(deps));
 
@@ -44,7 +46,7 @@ function SeriesCards() {
       renderCard={(series, eager) => (
         <SeriesCard
           series={series}
-          cardSize={cardSize}
+          sizes={sizes}
           eager={eager}
           showName={showNames}
           showRating={showRatings}

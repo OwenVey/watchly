@@ -6,10 +6,13 @@ import { FullPageGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
+import { getGridPosterSizes } from '@/lib/poster-sizes';
 import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { searchQueryOptions } from '@/query-options';
+
+const SEARCH_POSTER_SIZES = getGridPosterSizes('medium');
 
 export const Route = createFileRoute('/search')({
   validateSearch: SearchParamsSchema,
@@ -46,7 +49,9 @@ function Search() {
           }
           // Search loads one page per request, so it waits for an explicit "Load More".
           autoLoad={false}
-          renderCard={(result, eager) => <MixedMediaCard media={result} eager={eager} showBadge />}
+          renderCard={(result, eager) => (
+            <MixedMediaCard media={result} eager={eager} sizes={SEARCH_POSTER_SIZES} showBadge />
+          )}
         />
       </ul>
     </div>

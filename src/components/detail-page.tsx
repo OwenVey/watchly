@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowDownIcon, GlobeIcon, PlayIcon, TagIcon, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { CardCarousel } from '@/components/card-carousel';
+import { CardCarousel, DETAIL_CAROUSEL_POSTER_SIZES } from '@/components/card-carousel';
 import { ImdbLogo } from '@/components/logos/imdb-logo';
 import { FacebookLogo, InstagramLogo, TikTokLogo, XLogo, YouTubeLogo } from '@/components/logos/social-logos';
 import { PersonCard } from '@/components/person-card';
@@ -13,7 +13,7 @@ import { CarouselItem } from '@/components/ui/carousel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatCalendarYear } from '@/lib/date';
 import type { ExternalLink, ExternalLinkId } from '@/lib/external-links';
-import { buildTmdbPosterSrcSet, DETAIL_POSTER_SIZES, DETAIL_POSTER_SRCSET_WIDTHS } from '@/lib/tmdb-images';
+import { buildTmdbPosterSrcSet, DETAIL_POSTER_SRCSET_WIDTHS } from '@/lib/tmdb-images';
 import type { TrimmedCredits } from '@/lib/tmdb-payloads';
 import { cn } from '@/lib/utils';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
@@ -92,7 +92,7 @@ export function DetailHeader({
             height={336}
             src={poster}
             srcSet={posterSrcSet}
-            sizes={posterSrcSet ? DETAIL_POSTER_SIZES : undefined}
+            sizes={posterSrcSet ? '(min-width: 48rem) 14rem, 12rem' : undefined}
             alt={posterAlt}
             onError={() => setFailedImageSrc(poster)}
             style={transitionName ? { viewTransitionName: transitionName } : undefined}
@@ -491,7 +491,7 @@ export function DetailRelatedTitles<Item extends { id: number }>({
 }: {
   recommendations: Item[];
   similar: Item[];
-  renderCard: (item: Item) => ReactNode;
+  renderCard: (item: Item, sizes: string) => ReactNode;
 }) {
   if (recommendations.length === 0 && similar.length === 0) return null;
 
@@ -500,7 +500,7 @@ export function DetailRelatedTitles<Item extends { id: number }>({
       {recommendations.length > 0 && (
         <CardCarousel title="Recommendations" link="recommendations">
           {recommendations.map((item) => (
-            <CarouselItem key={item.id}>{renderCard(item)}</CarouselItem>
+            <CarouselItem key={item.id}>{renderCard(item, DETAIL_CAROUSEL_POSTER_SIZES)}</CarouselItem>
           ))}
         </CardCarousel>
       )}
@@ -508,7 +508,7 @@ export function DetailRelatedTitles<Item extends { id: number }>({
       {similar.length > 0 && (
         <CardCarousel title="Similar Titles" link="similar">
           {similar.map((item) => (
-            <CarouselItem key={item.id}>{renderCard(item)}</CarouselItem>
+            <CarouselItem key={item.id}>{renderCard(item, DETAIL_CAROUSEL_POSTER_SIZES)}</CarouselItem>
           ))}
         </CardCarousel>
       )}

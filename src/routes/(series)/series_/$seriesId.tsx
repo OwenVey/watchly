@@ -45,12 +45,7 @@ import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear, formatYearRange, parseCalendarYear } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
-import {
-  buildTmdbPosterSrcSet,
-  POSTER_CAROUSEL_SIZES,
-  SEASON_POSTER_SIZES,
-  SEASON_POSTER_SRCSET_WIDTHS,
-} from '@/lib/tmdb-images';
+import { buildTmdbPosterSrcSet, SEASON_POSTER_SRCSET_WIDTHS } from '@/lib/tmdb-images';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
@@ -205,7 +200,7 @@ function Series() {
       <DetailRelatedTitles
         recommendations={series.recommendations.results}
         similar={series.similar.results}
-        renderCard={(item) => <SeriesCard series={item} sizes={POSTER_CAROUSEL_SIZES} />}
+        renderCard={(item, sizes) => <SeriesCard series={item} sizes={sizes} />}
       />
     </PaddedLayout>
   );
@@ -274,7 +269,7 @@ function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: Serie
                         height={72}
                         src={season.poster_path}
                         srcSet={seasonPosterSrcSet}
-                        sizes={seasonPosterSrcSet ? SEASON_POSTER_SIZES : undefined}
+                        sizes={seasonPosterSrcSet ? '3rem' : undefined}
                         alt={`season poster of ${season.name}`}
                       />
                     ) : (
