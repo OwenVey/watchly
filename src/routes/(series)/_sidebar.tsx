@@ -44,26 +44,33 @@ export const Route = createFileRoute('/(series)/_sidebar')({
 
 function SeriesLayout() {
   const search = SeriesRoute.useSearch();
+  const activeFilterCount = countActiveFilters(search, SERIES_FILTER_DEFAULTS);
   const resultCount = useSeriesResultCount(search);
 
   return (
     <DiscoveryLayout
       cardSize={search.cardSize}
-      activeFilterCount={countActiveFilters(search, SERIES_FILTER_DEFAULTS)}
+      activeFilterCount={activeFilterCount}
       resultCount={resultCount}
       resultNoun={RESULT_NOUN}
-      sidebar={<SeriesFilters />}
+      sidebar={<SeriesFilters search={search} activeFilterCount={activeFilterCount} resultCount={resultCount} />}
     >
       <Outlet />
     </DiscoveryLayout>
   );
 }
 
-function SeriesFilters() {
-  const search = SeriesRoute.useSearch();
+function SeriesFilters({
+  search,
+  activeFilterCount,
+  resultCount,
+}: {
+  search: SeriesSearchParams;
+  activeFilterCount: number;
+  resultCount: number | undefined;
+}) {
   const navigate = useNavigate({ from: '/series' });
   const updateSearch = (patch: Partial<SeriesSearchParams>) => void navigate({ to: '/series', search: patch });
-  const resultCount = useSeriesResultCount(search);
 
   return (
     <DiscoverySidebar
@@ -73,7 +80,7 @@ function SeriesFilters() {
       sortItems={SORT_ITEMS}
       genreLabels={SERIES_GENRES_MAP}
       providerOptions={seriesWatchProvidersQueryOptions}
-      activeFilterCount={countActiveFilters(search, SERIES_FILTER_DEFAULTS)}
+      activeFilterCount={activeFilterCount}
       resetSearch={SERIES_FILTER_DEFAULTS}
       resultCount={resultCount}
       resultNoun={RESULT_NOUN}

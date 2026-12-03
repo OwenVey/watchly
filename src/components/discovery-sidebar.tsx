@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
 import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
+import { LabeledSwitch } from '@/components/labeled-switch';
 import { LanguageCombobox } from '@/components/language-combobox';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
@@ -17,17 +18,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_DISCOVERY_SEARCH, type CardSize } from '@/lib/constants';
 import { cn, countActiveFilters, toggleItemInArray } from '@/lib/utils';
 import type { movieWatchProvidersQueryOptions } from '@/query-options';
-import { RATING_STEP, type MovieSearchParams, type SeriesSearchParams } from '@/schemas';
+import { GENRE_MATCH_THRESHOLD, RATING_STEP, type MovieSearchParams, type SeriesSearchParams } from '@/schemas';
 import type { DiscoveryPath } from '@/types';
 
 type SharedSearch = Omit<Pick<MovieSearchParams, keyof MovieSearchParams & keyof SeriesSearchParams>, 'sort'>;
@@ -38,9 +37,6 @@ type SharedSearch = Omit<Pick<MovieSearchParams, keyof MovieSearchParams & keyof
  */
 const VOTE_COUNT_STOPS = [0, 10, 50, 100, 250, 500, 1000, 2500, 5000, DEFAULT_DISCOVERY_SEARCH.voteCountMax] as const;
 const COMPACT_NUMBER = new Intl.NumberFormat('en-US', { notation: 'compact' });
-
-/** Genre matching only matters once two or more genres are selected. */
-const GENRE_MATCH_THRESHOLD = 2;
 
 const CONTENT_FILTER_DEFAULTS = {
   genres: DEFAULT_DISCOVERY_SEARCH.genres,
@@ -118,7 +114,7 @@ export function DiscoveryLayout({
               </Button>
             }
           />
-          <SheetContent className="gap-0" showCloseButton={false}>
+          <SheetContent className="gap-0" showCloseButton={false} aria-label="Filters">
             {sidebar}
             <div className="border-t p-4">
               <SheetClose
@@ -149,7 +145,6 @@ type DateRangeProps = {
   onRangeChange: (after: string | undefined, before: string | undefined) => void;
 };
 
-const CURRENT_YEAR = new Date().getFullYear();
 const YEARS_IN_RECENT_PRESET = 5;
 const OLDEST_DECADE_PRESET = 1990;
 const DECADE = 10;
@@ -162,20 +157,23 @@ const decadePreset = (startYear: number): DatePreset => ({
   before: `${startYear + DECADE - 1}-12-31`,
 });
 
-const currentDecade = CURRENT_YEAR - (CURRENT_YEAR % DECADE);
+function getDatePresets(currentYear: number): DatePreset[] {
+  const currentDecade = currentYear - (currentYear % DECADE);
+  const yearEnd = `${currentYear}-12-31`;
 
-const DATE_PRESETS: DatePreset[] = [
-  { label: 'This year', after: `${CURRENT_YEAR}-01-01`, before: undefined },
-  {
-    label: `Last ${YEARS_IN_RECENT_PRESET} years`,
-    after: `${CURRENT_YEAR - YEARS_IN_RECENT_PRESET}-01-01`,
-    before: undefined,
-  },
-  ...Array.from({ length: (currentDecade - OLDEST_DECADE_PRESET) / DECADE + 1 }, (_, index) =>
-    decadePreset(currentDecade - index * DECADE),
-  ),
-  { label: `Before ${OLDEST_DECADE_PRESET}`, after: undefined, before: `${OLDEST_DECADE_PRESET - 1}-12-31` },
-];
+  return [
+    { label: 'This year', after: `${currentYear}-01-01`, before: yearEnd },
+    {
+      label: `Last ${YEARS_IN_RECENT_PRESET} years`,
+      after: `${currentYear - YEARS_IN_RECENT_PRESET + 1}-01-01`,
+      before: yearEnd,
+    },
+    ...Array.from({ length: (currentDecade - OLDEST_DECADE_PRESET) / DECADE + 1 }, (_, index) =>
+      decadePreset(currentDecade - index * DECADE),
+    ),
+    { label: `Before ${OLDEST_DECADE_PRESET}`, after: undefined, before: `${OLDEST_DECADE_PRESET - 1}-12-31` },
+  ];
+}
 
 function DatePresetsMenu({
   label,
@@ -184,6 +182,9 @@ function DatePresetsMenu({
   label: string;
   onSelect: (after: string | undefined, before: string | undefined) => void;
 }) {
+  const [currentYear] = useState(() => new Date().getFullYear());
+  const datePresets = getDatePresets(currentYear);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -194,7 +195,7 @@ function DatePresetsMenu({
         <ChevronDownIcon className="size-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" positionMethod="fixed" className="w-40">
-        {DATE_PRESETS.map((preset) => (
+        {datePresets.map((preset) => (
           <DropdownMenuItem key={preset.label} onClick={() => onSelect(preset.after, preset.before)}>
             {preset.label}
           </DropdownMenuItem>
@@ -371,23 +372,6 @@ function GenreMatchToggle({
   );
 }
 
-function AdultContentSwitch({
-  checked,
-  onCheckedChange,
-}: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}) {
-  const id = useId();
-
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <Label htmlFor={id}>Include adult titles</Label>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-    </div>
-  );
-}
-
 type DiscoverySidebarProps<Sort extends string> = {
   to: DiscoveryPath;
   search: SharedSearch & { sort: Sort };
@@ -452,13 +436,15 @@ export function DiscoverySidebar<Sort extends string>({
             <h2 className="text-base leading-none font-semibold">Filters</h2>
             <ActiveFilterBadge count={activeFilterCount} />
           </div>
-          {resultCount === undefined ? (
-            <Skeleton className="h-3 w-20" />
-          ) : (
-            <p aria-live="polite" className="text-xs leading-none text-muted-foreground tabular-nums">
-              {formatResultCount(resultCount, resultNoun)}
-            </p>
-          )}
+          <div aria-live="polite" className="min-h-3">
+            {resultCount === undefined ? (
+              <Skeleton className="h-3 w-20" />
+            ) : (
+              <p className="text-xs leading-none text-muted-foreground tabular-nums">
+                {formatResultCount(resultCount, resultNoun)}
+              </p>
+            )}
+          </div>
         </div>
         <div className="ml-auto flex items-center gap-1">
           {activeFilterCount > 0 ? (
@@ -601,7 +587,12 @@ export function DiscoverySidebar<Sort extends string>({
             lookup="company"
           />
           {productionFilters}
-          <AdultContentSwitch checked={adult} onCheckedChange={(adult) => updateSearch({ adult })} />
+          <LabeledSwitch
+            label="Include adult titles"
+            checked={adult}
+            className="flex-row-reverse justify-between gap-4"
+            onCheckedChange={(adult) => updateSearch({ adult })}
+          />
         </FilterSection>
       </div>
     </>

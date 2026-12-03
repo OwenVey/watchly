@@ -1,7 +1,6 @@
 import { CheckIcon, Columns2Icon, Columns3Icon, Columns4Icon, Settings2Icon } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { CardSize } from '@/lib/constants';
@@ -68,7 +67,9 @@ export function CardViewOptions({
         </PopoverTitle>
 
         <div className="flex flex-col gap-2">
-          <Label id={`${id}-size`}>Card size</Label>
+          <span id={`${id}-size`} className="text-sm leading-none font-medium select-none">
+            Card size
+          </span>
           <ToggleGroup
             aria-labelledby={`${id}-size`}
             className="w-full"
@@ -93,7 +94,9 @@ export function CardViewOptions({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label id={`${id}-details`}>Show on cards</Label>
+          <span id={`${id}-details`} className="text-sm leading-none font-medium select-none">
+            Show on cards
+          </span>
           <ToggleGroup
             aria-labelledby={`${id}-details`}
             multiple

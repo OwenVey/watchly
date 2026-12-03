@@ -2,11 +2,8 @@ import { Slider as SliderPrimitive } from '@base-ui/react/slider';
 import { cn } from '@/lib/utils';
 
 interface SliderProps extends SliderPrimitive.Root.Props {
-  groupLabel?: string;
   getAriaLabel?: SliderPrimitive.Thumb.Props['getAriaLabel'];
   getAriaValueText?: SliderPrimitive.Thumb.Props['getAriaValueText'];
-  labelPosition?: 'top' | 'bottom';
-  label?: (value: number | undefined) => React.ReactNode;
 }
 
 function Slider({
@@ -15,11 +12,8 @@ function Slider({
   value,
   min = 0,
   max = 100,
-  groupLabel,
   getAriaLabel,
   getAriaValueText,
-  label,
-  labelPosition = 'bottom',
   ...props
 }: SliderProps) {
   const _values = Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max];
@@ -35,11 +29,6 @@ function Slider({
       thumbCollisionBehavior="none"
       {...props}
     >
-      {groupLabel && (
-        <SliderPrimitive.Label className="mb-2.5 text-sm leading-none font-medium select-none">
-          {groupLabel}
-        </SliderPrimitive.Label>
-      )}
       <SliderPrimitive.Control
         className={cn(
           'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col',
@@ -65,21 +54,7 @@ function Slider({
             getAriaLabel={getAriaLabel}
             getAriaValueText={getAriaValueText}
             className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
-          >
-            {label && (
-              <span
-                className={cn(
-                  'absolute flex w-full text-xs whitespace-nowrap text-foreground',
-                  labelPosition === 'top' && '-top-7',
-                  labelPosition === 'bottom' && 'top-4',
-                  index === 0 && 'justify-start',
-                  index === 1 && 'justify-end',
-                )}
-              >
-                {label(_values[index])}
-              </span>
-            )}
-          </SliderPrimitive.Thumb>
+          />
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>

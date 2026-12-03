@@ -41,26 +41,33 @@ export const Route = createFileRoute('/(movies)/_sidebar')({
 
 function MoviesLayout() {
   const search = MoviesRoute.useSearch();
+  const activeFilterCount = countActiveFilters(search, MOVIE_FILTER_DEFAULTS);
   const resultCount = useMovieResultCount(search);
 
   return (
     <DiscoveryLayout
       cardSize={search.cardSize}
-      activeFilterCount={countActiveFilters(search, MOVIE_FILTER_DEFAULTS)}
+      activeFilterCount={activeFilterCount}
       resultCount={resultCount}
       resultNoun={RESULT_NOUN}
-      sidebar={<MovieFilters />}
+      sidebar={<MovieFilters search={search} activeFilterCount={activeFilterCount} resultCount={resultCount} />}
     >
       <Outlet />
     </DiscoveryLayout>
   );
 }
 
-function MovieFilters() {
-  const search = MoviesRoute.useSearch();
+function MovieFilters({
+  search,
+  activeFilterCount,
+  resultCount,
+}: {
+  search: MovieSearchParams;
+  activeFilterCount: number;
+  resultCount: number | undefined;
+}) {
   const navigate = useNavigate({ from: '/movies' });
   const updateSearch = (patch: Partial<MovieSearchParams>) => void navigate({ to: '/movies', search: patch });
-  const resultCount = useMovieResultCount(search);
 
   return (
     <DiscoverySidebar
@@ -70,7 +77,7 @@ function MovieFilters() {
       sortItems={SORT_ITEMS}
       genreLabels={MOVIE_GENRES_MAP}
       providerOptions={movieWatchProvidersQueryOptions}
-      activeFilterCount={countActiveFilters(search, MOVIE_FILTER_DEFAULTS)}
+      activeFilterCount={activeFilterCount}
       resetSearch={MOVIE_FILTER_DEFAULTS}
       resultCount={resultCount}
       resultNoun={RESULT_NOUN}

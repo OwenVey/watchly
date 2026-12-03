@@ -57,15 +57,23 @@ export function FilterRangeSlider({
   const toValue = (position: number) => (steps ? steps[position] : position);
   const sliderMin = steps ? 0 : min;
   const sliderMax = steps ? steps.length - 1 : max;
+  const sliderStep = steps ? 1 : step;
+  const minGap = minStepsBetweenValues * sliderStep;
+  // Keep the two thumbs separated even if a hand-edited URL maps both bounds onto the same stop.
+  const toPositionPair = (lowValue: number, highValue: number): [number, number] => {
+    const high = Math.max(sliderMin + minGap, Math.min(sliderMax, toPosition(highValue)));
+    const low = Math.max(sliderMin, Math.min(high - minGap, toPosition(lowValue)));
+    return [low, high];
+  };
 
   const [minValue, maxValue] = value;
   const [committedValue, setCommittedValue] = useState<[number, number]>([minValue, maxValue]);
-  const [position, setPosition] = useState<[number, number]>([toPosition(minValue), toPosition(maxValue)]);
+  const [position, setPosition] = useState<[number, number]>(() => toPositionPair(minValue, maxValue));
 
   // Re-sync when the URL changes underneath us (e.g. reset or back navigation).
   if (committedValue[0] !== minValue || committedValue[1] !== maxValue) {
     setCommittedValue([minValue, maxValue]);
-    setPosition([toPosition(minValue), toPosition(maxValue)]);
+    setPosition(toPositionPair(minValue, maxValue));
   }
 
   const selected: [number, number] = [toValue(position[0]), toValue(position[1])];
@@ -93,7 +101,7 @@ export function FilterRangeSlider({
         }}
         min={sliderMin}
         max={sliderMax}
-        step={steps ? 1 : step}
+        step={sliderStep}
         minStepsBetweenValues={minStepsBetweenValues}
       />
     </div>
