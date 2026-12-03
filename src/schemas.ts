@@ -48,7 +48,13 @@ export const searchField = <Schema extends v.GenericSchema, Default extends v.In
 ) => v.optional(v.fallback(schema, defaultValue), defaultValue);
 
 const rangeBound = (max: number, defaultValue: number) =>
-  searchField(v.pipe(v.number(), v.minValue(1), v.maxValue(max)), defaultValue);
+  searchField(v.pipe(v.number(), v.minValue(0), v.maxValue(max)), defaultValue);
+
+/** Smallest rating increment the slider allows; the lower bound must stay one step below the max. */
+export const RATING_STEP = 0.5;
+
+/** Genre matching only matters once two or more genres are selected. */
+export const GENRE_MATCH_THRESHOLD = 2;
 
 export const cardViewEntries = {
   cardSize: searchField(v.picklist(['small', 'medium', 'large']), DEFAULT_CARD_VIEW.cardSize),
@@ -72,12 +78,13 @@ export function omitCardView<Search extends CardView>(search: Search): Omit<Sear
 }
 
 const discoveryEntries = {
-  ratingMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax - 1, DEFAULT_DISCOVERY_SEARCH.ratingMin),
+  ratingMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax - RATING_STEP, DEFAULT_DISCOVERY_SEARCH.ratingMin),
   ratingMax: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax, DEFAULT_DISCOVERY_SEARCH.ratingMax),
   voteCountMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.voteCountMax - 1, DEFAULT_DISCOVERY_SEARCH.voteCountMin),
   voteCountMax: rangeBound(DEFAULT_DISCOVERY_SEARCH.voteCountMax, DEFAULT_DISCOVERY_SEARCH.voteCountMax),
   sortDir: searchField(v.picklist(['asc', 'desc']), DEFAULT_DISCOVERY_SEARCH.sortDir),
   genres: searchField(v.array(v.number()), DEFAULT_DISCOVERY_SEARCH.genres),
+  genresMatch: searchField(v.picklist(['any', 'all']), DEFAULT_DISCOVERY_SEARCH.genresMatch),
   keywords: searchField(OptionsSchema, DEFAULT_DISCOVERY_SEARCH.keywords),
   studios: searchField(OptionsSchema, DEFAULT_DISCOVERY_SEARCH.studios),
   originalLanguage: v.optional(v.picklist(Object.keys(LANGUAGES_MAP) as (keyof typeof LANGUAGES_MAP)[])),
@@ -86,32 +93,44 @@ const discoveryEntries = {
   ...cardViewEntries,
 };
 
-export const MovieSearchSchema = v.object({
-  ...discoveryEntries,
-  releasedAfter: v.optional(CalendarDateParamSchema),
-  releasedBefore: v.optional(CalendarDateParamSchema),
-  runtimeMin: rangeBound(DEFAULT_MOVIE_SEARCH.runtimeMax - 1, DEFAULT_MOVIE_SEARCH.runtimeMin),
-  runtimeMax: rangeBound(DEFAULT_MOVIE_SEARCH.runtimeMax, DEFAULT_MOVIE_SEARCH.runtimeMax),
-  sort: searchField(
-    v.picklist(['vote_average', 'primary_release_date', 'revenue', 'popularity', 'title', 'vote_count']),
-    DEFAULT_MOVIE_SEARCH.sort,
-  ),
-  releaseTypes: searchField(v.array(v.picklist(Object.values(MovieReleaseType))), DEFAULT_MOVIE_SEARCH.releaseTypes),
-});
+/** Resets the match mode when fewer than two genres are selected. */
+const normalizeGenreMatch = <Search extends { genres: number[]; genresMatch: 'any' | 'all' }>(search: Search): Search =>
+  search.genres.length < GENRE_MATCH_THRESHOLD && search.genresMatch !== DEFAULT_DISCOVERY_SEARCH.genresMatch
+    ? { ...search, genresMatch: DEFAULT_DISCOVERY_SEARCH.genresMatch }
+    : search;
+
+export const MovieSearchSchema = v.pipe(
+  v.object({
+    ...discoveryEntries,
+    releasedAfter: v.optional(CalendarDateParamSchema),
+    releasedBefore: v.optional(CalendarDateParamSchema),
+    runtimeMin: rangeBound(DEFAULT_MOVIE_SEARCH.runtimeMax - 1, DEFAULT_MOVIE_SEARCH.runtimeMin),
+    runtimeMax: rangeBound(DEFAULT_MOVIE_SEARCH.runtimeMax, DEFAULT_MOVIE_SEARCH.runtimeMax),
+    sort: searchField(
+      v.picklist(['vote_average', 'primary_release_date', 'revenue', 'popularity', 'title', 'vote_count']),
+      DEFAULT_MOVIE_SEARCH.sort,
+    ),
+    releaseTypes: searchField(v.array(v.picklist(Object.values(MovieReleaseType))), DEFAULT_MOVIE_SEARCH.releaseTypes),
+  }),
+  v.transform(normalizeGenreMatch),
+);
 
 export type MovieSearchParams = v.InferOutput<typeof MovieSearchSchema>;
 
-export const SeriesSearchSchema = v.object({
-  ...discoveryEntries,
-  firstAirDateAfter: v.optional(CalendarDateParamSchema),
-  firstAirDateBefore: v.optional(CalendarDateParamSchema),
-  sort: searchField(
-    v.picklist(['first_air_date', 'name', 'popularity', 'vote_average', 'vote_count']),
-    DEFAULT_SERIES_SEARCH.sort,
-  ),
-  status: searchField(v.string(), DEFAULT_SERIES_SEARCH.status),
-  types: searchField(v.array(v.picklist(Object.values(DiscoverTVType))), DEFAULT_SERIES_SEARCH.types),
-  networks: searchField(OptionsSchema, DEFAULT_SERIES_SEARCH.networks),
-});
+export const SeriesSearchSchema = v.pipe(
+  v.object({
+    ...discoveryEntries,
+    firstAirDateAfter: v.optional(CalendarDateParamSchema),
+    firstAirDateBefore: v.optional(CalendarDateParamSchema),
+    sort: searchField(
+      v.picklist(['first_air_date', 'name', 'popularity', 'vote_average', 'vote_count']),
+      DEFAULT_SERIES_SEARCH.sort,
+    ),
+    status: searchField(v.string(), DEFAULT_SERIES_SEARCH.status),
+    types: searchField(v.array(v.picklist(Object.values(DiscoverTVType))), DEFAULT_SERIES_SEARCH.types),
+    networks: searchField(OptionsSchema, DEFAULT_SERIES_SEARCH.networks),
+  }),
+  v.transform(normalizeGenreMatch),
+);
 
 export type SeriesSearchParams = v.InferOutput<typeof SeriesSearchSchema>;

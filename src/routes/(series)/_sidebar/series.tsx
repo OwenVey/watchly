@@ -1,10 +1,11 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
+import { DiscoveryEmptyState } from '@/components/discovery-empty-state';
 import { DiscoveryResults } from '@/components/discovery-results';
 import { DiscoveryGridPending } from '@/components/route-pending';
 import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, SERIES_FILTER_DEFAULTS } from '@/lib/constants';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema, omitCardView } from '@/schemas';
 
@@ -36,6 +37,7 @@ function SeriesCards() {
   return (
     <DiscoveryResults
       query={resultsQuery}
+      emptyMessage={<DiscoveryEmptyState to="/series" noun="shows" resetSearch={SERIES_FILTER_DEFAULTS} />}
       renderCard={(series, eager) => (
         <SeriesCard series={series} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
       )}

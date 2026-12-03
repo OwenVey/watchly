@@ -1,10 +1,11 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, retainSearchParams, stripSearchParams } from '@tanstack/react-router';
+import { DiscoveryEmptyState } from '@/components/discovery-empty-state';
 import { DiscoveryResults } from '@/components/discovery-results';
 import { MovieCard } from '@/components/movie-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH } from '@/lib/constants';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, MOVIE_FILTER_DEFAULTS } from '@/lib/constants';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema, omitCardView } from '@/schemas';
 
@@ -36,6 +37,7 @@ function MovieCards() {
   return (
     <DiscoveryResults
       query={resultsQuery}
+      emptyMessage={<DiscoveryEmptyState to="/movies" noun="movies" resetSearch={MOVIE_FILTER_DEFAULTS} />}
       renderCard={(movie, eager) => (
         <MovieCard movie={movie} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
       )}

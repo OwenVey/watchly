@@ -36,9 +36,12 @@ export default function MultiCombobox({
   emptyMessage = 'No items found.',
   loadingMessage = 'Loading...',
   lookup,
+  labelAction,
   ...props
 }: Omit<ComboboxRootProps<Option, true>, 'items'> & {
   label: string;
+  /** Control shown at the end of the label row, e.g. a match-any/all switch. */
+  labelAction?: React.ReactNode;
   items?: Option[];
   placeholder?: string;
   emptyMessage?: string;
@@ -79,7 +82,10 @@ export default function MultiCombobox({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={id}>{label}</Label>
+        {labelAction}
+      </div>
       <Combobox
         multiple
         autoHighlight
@@ -110,7 +116,7 @@ export default function MultiCombobox({
           </ComboboxValue>
         </ComboboxChips>
 
-        <ComboboxContent anchor={anchor}>
+        <ComboboxContent anchor={anchor} positionMethod="fixed">
           {isFetching ? <div className="px-2 py-1.5 text-sm text-muted-foreground">{loadingMessage}</div> : null}
           <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
           <ComboboxList>

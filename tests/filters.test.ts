@@ -1,7 +1,12 @@
 import { strictEqual } from 'node:assert';
 import { test } from 'node:test';
 import * as v from 'valibot';
-import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '../src/lib/constants.ts';
+import {
+  DEFAULT_MOVIE_SEARCH,
+  DEFAULT_SERIES_SEARCH,
+  MOVIE_FILTER_DEFAULTS,
+  SERIES_FILTER_DEFAULTS,
+} from '../src/lib/constants.ts';
 import { countActiveFilters } from '../src/lib/utils.ts';
 import { MovieSearchSchema, SeriesSearchSchema } from '../src/schemas.ts';
 
@@ -41,4 +46,30 @@ void test('countActiveFilters counts modified primitive and array filter fields'
   };
 
   strictEqual(countActiveFilters(activeSeriesSearch, DEFAULT_SERIES_SEARCH), 3);
+});
+
+void test('countActiveFilters counts both bounds of a range as one filter', () => {
+  const movieSearch = {
+    ...DEFAULT_MOVIE_SEARCH,
+    ratingMin: 7,
+    ratingMax: 9,
+    releasedAfter: '2010-01-01',
+    releasedBefore: '2019-12-31',
+    runtimeMax: 120,
+  };
+  strictEqual(countActiveFilters(movieSearch, MOVIE_FILTER_DEFAULTS), 3);
+
+  const seriesSearch = { ...DEFAULT_SERIES_SEARCH, firstAirDateAfter: '2020-01-01', firstAirDateBefore: '2020-12-31' };
+  strictEqual(countActiveFilters(seriesSearch, SERIES_FILTER_DEFAULTS), 1);
+});
+
+void test('filter defaults leave sort order out of the active filter count', () => {
+  const sortedSearch = { ...DEFAULT_MOVIE_SEARCH, sort: 'revenue', sortDir: 'asc' };
+  strictEqual(countActiveFilters(sortedSearch, MOVIE_FILTER_DEFAULTS), 0);
+  strictEqual('sort' in MOVIE_FILTER_DEFAULTS || 'sortDir' in SERIES_FILTER_DEFAULTS, false);
+});
+
+void test('countActiveFilters counts genre matching as part of the genre filter', () => {
+  const search = { ...DEFAULT_MOVIE_SEARCH, genres: [28, 35], genresMatch: 'any' };
+  strictEqual(countActiveFilters(search, MOVIE_FILTER_DEFAULTS), 1);
 });

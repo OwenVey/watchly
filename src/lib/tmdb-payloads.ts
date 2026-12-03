@@ -69,7 +69,18 @@ export type TrimmedCredits = ReturnType<typeof trimCredits>;
 const trimCreditPreviews = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) =>
   trimCredits({ cast: cast.slice(0, MAX_CAROUSEL_ITEMS), crew: crew.slice(0, MAX_CAROUSEL_ITEMS) });
 
-/** Discover filters with `watch_region=US`, so only offer providers TMDB ranks for the US, ordered by their US priority. */
+/**
+ * Rent/buy storefronts whose logos duplicate a subscription service in the filter grid (Apple TV Store, Google Play
+ * Movies, Amazon Video).
+ */
+const STOREFRONT_PROVIDER_IDS = new Set([2, 3, 10]);
+/** Add-on channels resold through another platform, plus JustWatch's own promotional listings. */
+const RESOLD_CHANNEL_PATTERN = /(Amazon Channel|Apple TV Channel|Roku Premium Channel|^JustWatch\b)/i;
+
+const isSelectionOnlyProvider = ({ provider_id, provider_name }: WatchProviderListResponse['results'][number]) =>
+  STOREFRONT_PROVIDER_IDS.has(provider_id) || RESOLD_CHANNEL_PATTERN.test(provider_name);
+
+/** Discover uses `watch_region=US`; only list providers ranked for the US, in priority order. */
 export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
   results: results
     .flatMap((provider) => {
@@ -77,7 +88,10 @@ export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
       return priority === undefined ? [] : [{ provider, priority }];
     })
     .sort((a, b) => a.priority - b.priority)
-    .map(({ provider }) => pick(provider, ['provider_id', 'provider_name', 'logo_path'])),
+    .map(({ provider }) => ({
+      ...pick(provider, ['provider_id', 'provider_name', 'logo_path']),
+      selectionOnly: isSelectionOnlyProvider(provider),
+    })),
 });
 
 export const trimMovieDetails = (

@@ -39,22 +39,33 @@ export function formatPosterRating(voteAverage: number, voteCount?: number) {
   return `${score} · ${VOTE_COUNT_FORMATTER.format(voteCount)} ${voteCount === 1 ? 'vote' : 'votes'}`;
 }
 
+/**
+ * Range bounds (`ratingMin`/`ratingMax`, `releasedAfter`/`releasedBefore`) and modifiers (`genresMatch`) belong to the
+ * filter they qualify, so they share its key when counting.
+ */
+const FILTER_PART_SUFFIX = /(Min|Max|After|Before|Match)$/;
+
+function matchesDefault(value: unknown, defaultValue: unknown) {
+  if (value === defaultValue) {
+    return true;
+  }
+  return (
+    Array.isArray(value) &&
+    Array.isArray(defaultValue) &&
+    value.length === defaultValue.length &&
+    defaultValue.every((item, index) => item === value[index])
+  );
+}
+
+/** Counts filters that differ from their defaults, treating both bounds of a range as a single filter. */
 export function countActiveFilters(search: Record<string, unknown>, defaults: Record<string, unknown>): number {
-  let count = 0;
+  const activeFilters = new Set<string>();
 
   for (const [key, defaultValue] of Object.entries(defaults)) {
-    const value = search[key];
-    const matchesDefault =
-      value === defaultValue ||
-      (Array.isArray(value) &&
-        Array.isArray(defaultValue) &&
-        value.length === defaultValue.length &&
-        defaultValue.every((item, index) => item === value[index]));
-
-    if (!matchesDefault) {
-      count += 1;
+    if (!matchesDefault(search[key], defaultValue)) {
+      activeFilters.add(key.replace(FILTER_PART_SUFFIX, ''));
     }
   }
 
-  return count;
+  return activeFilters.size;
 }

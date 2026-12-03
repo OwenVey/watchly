@@ -30,7 +30,8 @@ const commonDiscoverParams = (
   'vote_average.lte': params.ratingMax !== DEFAULT_DISCOVERY_SEARCH.ratingMax ? params.ratingMax : undefined,
   'vote_count.gte': params.voteCountMin !== DEFAULT_DISCOVERY_SEARCH.voteCountMin ? params.voteCountMin : undefined,
   'vote_count.lte': params.voteCountMax !== DEFAULT_DISCOVERY_SEARCH.voteCountMax ? params.voteCountMax : undefined,
-  with_genres: params.genres.join(',') || undefined,
+  // TMDB treats `,` as AND and `|` as OR.
+  with_genres: params.genres.join(params.genresMatch === 'all' ? ',' : '|') || undefined,
   with_keywords: joinOptionValues(params.keywords),
   with_companies: joinOptionValues(params.studios),
   with_original_language: params.originalLanguage,

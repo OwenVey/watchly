@@ -109,8 +109,8 @@ void test('trimWatchProviders keeps US providers in US priority order without mu
 
   deepStrictEqual(trimWatchProviders(input), {
     results: [
-      { provider_id: 8, provider_name: 'Netflix', logo_path: '/f.jpg' },
-      { provider_id: 9, provider_name: 'Prime', logo_path: '/p.jpg' },
+      { provider_id: 8, provider_name: 'Netflix', logo_path: '/f.jpg', selectionOnly: false },
+      { provider_id: 9, provider_name: 'Prime', logo_path: '/p.jpg', selectionOnly: false },
     ],
   });
   deepStrictEqual(
@@ -356,4 +356,38 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
       crew: [{ ...movieCard, media_type: 'movie', job: 'Producer' }],
     },
   });
+});
+
+void test('trimWatchProviders marks storefronts and resold channels for existing selections only', () => {
+  const provider = (provider_id: number, provider_name: string) => ({
+    provider_id,
+    provider_name,
+    logo_path: `/${provider_id}.jpg`,
+    display_priority: 0,
+    display_priorities: { US: provider_id },
+  });
+  const input = fixture<WatchProviderListResponse>({
+    results: [
+      provider(8, 'Netflix'),
+      provider(9, 'Amazon Prime Video'),
+      provider(10, 'Amazon Video'),
+      provider(2, 'Apple TV Store'),
+      provider(3, 'Google Play Movies'),
+      provider(1899, 'HBO Max Amazon Channel'),
+      provider(1854, 'AMC Plus Apple TV Channel'),
+      provider(633, 'AMC+ Roku Premium Channel'),
+      provider(2242, 'JustWatch TV Free'),
+      provider(350, 'Apple TV'),
+    ],
+  });
+
+  const { results } = trimWatchProviders(input);
+  deepStrictEqual(
+    results.filter((provider) => !provider.selectionOnly).map((provider) => provider.provider_id),
+    [8, 9, 350],
+  );
+  deepStrictEqual(
+    results.filter((provider) => provider.selectionOnly).map((provider) => provider.provider_id),
+    [2, 3, 10, 633, 1854, 1899, 2242],
+  );
 });
