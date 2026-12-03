@@ -1,7 +1,14 @@
 import type { SVGProps } from 'react';
 
 export const ImdbLogo = (props: SVGProps<SVGSVGElement>) => (
-  <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 575 289.83" {...props}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    xmlnsXlink="http://www.w3.org/1999/xlink"
+    width={28}
+    height={14}
+    viewBox="0 0 575 289.83"
+    {...props}
+  >
     <title>IMDb logo</title>
     <path
       fill="#f6c700"

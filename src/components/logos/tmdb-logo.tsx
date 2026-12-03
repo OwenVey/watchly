@@ -1,7 +1,7 @@
 import type { SVGProps } from 'react';
 
 export const TmdbLogo = (props: SVGProps<SVGSVGElement>) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190.24 81.52" {...props}>
+  <svg xmlns="http://www.w3.org/2000/svg" width={28} height={12} viewBox="0 0 190.24 81.52" {...props}>
     <title>TMDb Logo</title>
     <defs>
       <linearGradient id="a" x2={190.24} y1={40.76} y2={40.76} gradientUnits="userSpaceOnUse">

@@ -17,12 +17,12 @@ export function CardCarousel({ title, children, link }: Props) {
         slidesToScroll: 'auto',
       }}
     >
-      <div className="flex items-end justify-between">
-        <Link className="group -m-1 flex items-center gap-1.5 rounded-md p-1" to={link}>
-          <h2 className="text-2xl leading-5 font-semibold text-foreground">{title}</h2>
-          <CircleArrowRightIcon className="size-6 text-muted-foreground transition-colors group-hover:text-foreground" />
+      <div className="flex items-end justify-between gap-2">
+        <Link className="group -m-1 flex min-w-0 items-center gap-1.5 rounded-md p-1" to={link}>
+          <h2 className="truncate text-2xl leading-tight font-semibold text-foreground">{title}</h2>
+          <CircleArrowRightIcon className="size-6 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
         </Link>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <CarouselPrevious />
           <CarouselNext />
         </div>

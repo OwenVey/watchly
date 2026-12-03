@@ -35,17 +35,17 @@ const LINKS = [
 
 export function Navbar() {
   return (
-    <Accordion.Root className="group sticky top-0 z-10 p-4 pb-0">
+    <Accordion.Root className="group sticky top-0 z-10 px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-0">
       <Accordion.Item>
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background from-[1rem]" />
         <Card className="px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex shrink-0 items-center">
               <Link
                 to="/"
-                className="-m-1 flex items-center gap-2 rounded-lg p-1 text-lg font-semibold text-foreground"
+                className="-m-1 flex shrink-0 items-center gap-2 rounded-lg p-1 text-lg font-semibold text-foreground"
               >
-                <WatchlyLogo className="size-8 text-primary" />
+                <WatchlyLogo className="size-8 shrink-0 text-primary" />
                 Watchly
               </Link>
 
@@ -55,7 +55,7 @@ export function Navbar() {
                     key={link.to}
                     to={link.to}
                     search={link.search}
-                    className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all"
+                    className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-colors motion-reduce:active:scale-100"
                     inactiveProps={{
                       className: 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     }}

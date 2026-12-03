@@ -41,7 +41,9 @@ function Search() {
         <DiscoveryResults
           query={resultsQuery}
           getKey={getTmdbMediaKey}
-          emptyMessage={`No results for "${query}"`}
+          emptyMessage={
+            <span className="max-w-full px-4 text-center wrap-anywhere">No results for &ldquo;{query}&rdquo;</span>
+          }
           // Search loads one page per request, so it waits for an explicit "Load More".
           autoLoad={false}
           renderCard={(result, eager) => <MixedMediaCard media={result} eager={eager} showBadge />}

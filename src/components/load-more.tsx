@@ -59,7 +59,13 @@ export function LoadMore({ as: Container = 'div', className, autoLoad = false, q
         </p>
       )}
       <Button variant="outline" disabled={!canLoad} focusableWhenDisabled onClick={loadNextPage}>
-        {isFetchingNextPage ? 'Loading…' : showError ? 'Retry' : 'Load More'}
+        <span className="inline-grid place-items-center">
+          <span className={cn('col-start-1 row-start-1', isFetchingNextPage || showError ? 'invisible' : undefined)}>
+            Load More
+          </span>
+          <span className={cn('col-start-1 row-start-1', !isFetchingNextPage && 'invisible')}>Loading…</span>
+          <span className={cn('col-start-1 row-start-1', !showError && 'invisible')}>Retry</span>
+        </span>
       </Button>
     </Container>
   );

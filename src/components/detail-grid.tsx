@@ -10,7 +10,7 @@ export function DetailGrid({ title, subtitle, children }: { title?: string; subt
       {title === undefined ? (
         <>
           <Skeleton className="h-8 w-48" />
-          <Skeleton className="mt-2 h-5 w-36" />
+          <Skeleton className="h-6 w-36" />
         </>
       ) : (
         <>

@@ -65,7 +65,7 @@ export function NavbarSearch() {
   };
 
   return (
-    <search className="mr-6 ml-8 w-full max-w-96 min-w-0 md:mr-0 md:ml-2 md:max-w-52">
+    <search className="mx-2 w-full max-w-96 min-w-0 sm:mx-6 md:mr-0 md:ml-2 md:max-w-52">
       <form
         onSubmit={(event) => {
           event.preventDefault();

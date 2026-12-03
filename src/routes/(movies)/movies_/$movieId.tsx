@@ -117,13 +117,13 @@ function Movie() {
       label: 'Release Dates',
       value: movie.us_release_dates.length > 0 && <ReleaseDates releaseDates={movie.us_release_dates} />,
     },
-    { label: 'Revenue', value: formatCurrency(movie.revenue) },
-    { label: 'Budget', value: formatCurrency(movie.budget) },
+    { label: 'Revenue', value: movie.revenue > 0 && formatCurrency(movie.revenue) },
+    { label: 'Budget', value: movie.budget > 0 && formatCurrency(movie.budget) },
     {
       label: 'Original Language',
-      value: (
+      value: language && (
         <FilterLink to="/movies" search={{ originalLanguage: language }}>
-          {LANGUAGES_MAP[language]}
+          {LANGUAGES_MAP[language] ?? language}
         </FilterLink>
       ),
     },
@@ -150,10 +150,10 @@ function Movie() {
           <DetailTitle title={movie.title} date={movie.release_date} />
           <DetailMeta>
             {certification && <CertificationBadge>{certification}</CertificationBadge>}
-            {movie.runtime && (
+            {movie.runtime != null && movie.runtime > 0 && (
               <div className="flex items-center gap-1">
                 <ClockIcon className="size-4 text-muted-foreground" />
-                <span className="text-sm font-medium whitespace-nowrap text-foreground">
+                <span className="text-sm font-medium whitespace-nowrap text-foreground tabular-nums">
                   {formatMinutesToHHMM(movie.runtime)}
                 </span>
               </div>
@@ -163,27 +163,29 @@ function Movie() {
           {movie.tagline && (
             <p className="mt-4 text-center text-muted-foreground italic md:text-left">&quot;{movie.tagline}&quot;</p>
           )}
-          <p className="mt-4 text-balance text-muted-foreground md:text-left">{movie.overview}</p>
+          {movie.overview && <p className="mt-4 text-balance text-muted-foreground md:text-left">{movie.overview}</p>}
           <KeywordBadges to="/movies" keywords={movie.keywords.keywords} />
         </DetailHeader>
 
-        <div className="flex min-w-80 flex-col gap-2 md:w-80">
+        <div className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
           {movie.belongs_to_collection && (
-            <Card className="relative flex items-center justify-between overflow-hidden px-4 py-3">
+            <Card className="relative flex items-center justify-between gap-3 overflow-hidden px-4 py-3">
               {movie.belongs_to_collection.backdrop_path && (
                 <img
                   loading="lazy"
                   decoding="async"
-                  className="absolute right-0 left-0 -z-10 w-full object-cover opacity-20"
+                  className="absolute inset-0 -z-10 size-full object-cover opacity-20"
                   src={movie.belongs_to_collection.backdrop_path}
                   alt={`backdrop for ${movie.title}`}
                 />
               )}
-              <div className="font-medium text-pretty text-foreground">{movie.belongs_to_collection.name}</div>
+              <div className="min-w-0 flex-1 font-medium text-pretty wrap-anywhere text-foreground">
+                {movie.belongs_to_collection.name}
+              </div>
               <Link
                 to={CollectionIdRoute.fullPath}
                 params={{ collectionId: movie.belongs_to_collection.id }}
-                className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
+                className={cn('shrink-0', buttonVariants({ variant: 'secondary', size: 'sm' }))}
               >
                 View
               </Link>

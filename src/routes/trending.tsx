@@ -55,7 +55,7 @@ export const Route = createFileRoute('/trending')({
   headers: routeCacheHeaders('discovery'),
   head: () => pageHead('Trending', 'See trending movies, TV series, and people on Watchly.'),
   pendingMs: 0,
-  pendingComponent: () => <FullPageGridPending title="Trending" />,
+  pendingComponent: () => <FullPageGridPending title="Trending" hasControls />,
   component: Trending,
 });
 
@@ -70,9 +70,9 @@ function Trending() {
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold text-foreground">Trending</h1>
-      <div className="flex gap-4 sm:max-w-md">
+      <div className="flex flex-wrap gap-4 sm:max-w-md">
         <LabeledSelect
-          className="flex-1"
+          className="min-w-32 flex-1"
           label="Media"
           items={MEDIA_ITEMS}
           value={media}
@@ -80,7 +80,7 @@ function Trending() {
           onChange={(value) => void navigate({ search: { media: value ?? undefined } })}
         />
         <LabeledSelect
-          className="flex-1"
+          className="min-w-32 flex-1"
           label="Time Window"
           items={TIME_WINDOW_ITEMS}
           value={timeWindow}

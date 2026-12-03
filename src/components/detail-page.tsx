@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { TagIcon, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CardCarousel } from '@/components/card-carousel';
 import { PersonCard } from '@/components/person-card';
 import { ShowMoreButton } from '@/components/show-more-button';
@@ -37,6 +37,8 @@ export function DetailBackdrop({ src, alt, className }: { src: string; alt: stri
       <img
         fetchPriority="low"
         decoding="async"
+        width={1280}
+        height={720}
         className={cn('h-180 w-full object-cover opacity-15 blur-sm', className)}
         src={src}
         alt={alt}
@@ -66,9 +68,11 @@ export function DetailHeader({
   className,
   children,
 }: DetailHeaderProps) {
+  const [imageError, setImageError] = useState(false);
+
   return (
-    <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
-      {poster ? (
+    <div className="flex min-w-0 flex-col items-center gap-4 md:flex-row md:items-start">
+      {poster && !imageError ? (
         <img
           fetchPriority="high"
           decoding="async"
@@ -77,6 +81,7 @@ export function DetailHeader({
           height={288}
           src={poster}
           alt={posterAlt}
+          onError={() => setImageError(true)}
           style={transitionName ? { viewTransitionName: transitionName } : undefined}
         />
       ) : (
@@ -86,16 +91,21 @@ export function DetailHeader({
           </div>
         </div>
       )}
-      <div className={cn('flex flex-col items-center md:items-baseline', className)}>{children}</div>
+      <div className={cn('flex min-w-0 flex-1 flex-col items-center md:items-baseline', className)}>{children}</div>
     </div>
   );
 }
 
 export function DetailTitle({ title, date }: { title: string; date: string | null | undefined }) {
   return (
-    <h1 className="text-center md:text-left">
-      <span className="text-3xl font-bold text-foreground">{title}</span>
-      {date && <span className="ml-1 text-base font-medium text-muted-foreground"> ({formatCalendarYear(date)})</span>}
+    <h1 className="max-w-full text-center wrap-anywhere md:text-left">
+      <span className="text-3xl leading-tight font-bold text-foreground">{title}</span>
+      {date && (
+        <span className="ml-1 text-base font-medium whitespace-nowrap text-muted-foreground tabular-nums">
+          {' '}
+          ({formatCalendarYear(date)})
+        </span>
+      )}
     </h1>
   );
 }
@@ -174,16 +184,17 @@ export function KeywordBadges({ to, keywords }: { to: DiscoveryPath; keywords: N
   const visibleKeywords = showAll ? keywords : keywords.slice(0, KEYWORD_PREVIEW_COUNT);
 
   return (
-    <div>
+    <div className="max-w-full">
       <ul className="mt-4 flex flex-wrap gap-1">
         {visibleKeywords.map((keyword) => (
-          <li key={keyword.id}>
+          <li key={keyword.id} className="max-w-full">
             <Badge
               variant="secondary"
+              className="max-w-full"
               render={
-                <Link to={to} search={{ keywords: [toOption(keyword)] }}>
-                  <TagIcon className="mr-1 size-3 text-muted-foreground" />
-                  {keyword.name}
+                <Link to={to} search={{ keywords: [toOption(keyword)] }} title={keyword.name}>
+                  <TagIcon className="mr-1 size-3 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{keyword.name}</span>
                 </Link>
               }
             />
@@ -207,8 +218,8 @@ export function DetailFacts({ ratings, facts }: { ratings: ReactNode; facts: { l
           .filter(({ value }) => value)
           .map(({ label, value }) => (
             <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-3">
-              <dt className="font-medium whitespace-nowrap text-foreground">{label}</dt>
-              <dd className="text-end text-muted-foreground">{value}</dd>
+              <dt className="shrink-0 font-medium whitespace-nowrap text-foreground">{label}</dt>
+              <dd className="min-w-0 text-end wrap-anywhere text-muted-foreground">{value}</dd>
             </div>
           ))}
       </dl>

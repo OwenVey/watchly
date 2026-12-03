@@ -2,7 +2,7 @@ import type { SVGProps } from 'react';
 
 export function WatchlyLogo(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" {...props}>
+    <svg xmlns="http://www.w3.org/2000/svg" width={32} height={32} viewBox="0 0 512 512" fill="none" {...props}>
       <title>Watchly Logo</title>
       <rect width={512} height={512} fill="currentColor" paintOrder="stroke" rx={128} />
       <svg
@@ -14,7 +14,6 @@ export function WatchlyLogo(props: SVGProps<SVGSVGElement>) {
         alignmentBaseline="middle"
         style={{ color: '#fff' }}
         viewBox="0 0 24 24"
-        {...props}
       >
         <path
           fill="currentColor"

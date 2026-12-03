@@ -110,7 +110,7 @@ export function DiscoveryLayout({
   return (
     <>
       <Card
-        className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100vh-94px-16px)] w-80 shrink-0 flex-col gap-0 py-0 md:flex"
+        className="sticky top-23.5 left-4 m-4 mr-0 hidden max-h-[calc(100svh-94px-16px)] w-80 shrink-0 flex-col gap-0 py-0 md:flex"
         render={<aside />}
       >
         {sidebar}
@@ -128,7 +128,7 @@ export function DiscoveryLayout({
           />
           <SheetContent className="gap-0" showCloseButton={false} aria-label="Filters">
             {sidebar}
-            <div className="border-t p-4">
+            <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
               <SheetClose
                 render={
                   <Button className="w-full">
@@ -204,7 +204,7 @@ function DatePresetsMenu({
         className="-my-1 flex items-center gap-0.5 rounded-sm px-1 py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:text-foreground"
       >
         Presets
-        <ChevronDownIcon className="size-3" />
+        <ChevronDownIcon className="size-3 transition-transform duration-150 ease-[var(--ease-out)] in-data-popup-open:rotate-180 motion-reduce:transition-none" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" positionMethod="fixed" className="w-40">
         <DropdownMenuGroup>
@@ -446,7 +446,7 @@ export function DiscoverySidebar<Sort extends string>({
   return (
     <>
       <div className="flex h-15 shrink-0 items-center gap-2 border-b px-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           {/* Fixed to the badge's height so the row doesn't grow when the badge appears. */}
           <div className="flex h-5 items-center gap-2">
             <h2 className="text-base leading-none font-semibold">Filters</h2>
@@ -456,13 +456,13 @@ export function DiscoverySidebar<Sort extends string>({
             {resultCount === undefined ? (
               <Skeleton className="h-3 w-20" />
             ) : (
-              <p className="text-xs leading-none text-muted-foreground tabular-nums">
+              <p className="truncate text-xs leading-none text-muted-foreground tabular-nums">
                 {formatResultCount(resultCount, resultNoun)}
               </p>
             )}
           </div>
         </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {activeFilterCount > 0 ? (
             <Link
               from={to}
@@ -492,7 +492,7 @@ export function DiscoverySidebar<Sort extends string>({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-y-auto">
+      <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain">
         <FilterSection title="Sort">
           <SortControl
             to={to}
@@ -669,15 +669,23 @@ function WatchProviderFilter({
                         search={{ watchProviders: toggleItemInArray(selected, provider_id) }}
                         aria-label={isSelected ? `Remove ${provider_name}` : provider_name}
                         className={cn(
-                          'relative aspect-square rounded-lg p-0.5 ring-2 transition-shadow outline-none focus-visible:ring-ring',
+                          'relative aspect-square rounded-lg p-0.5 ring-2 transition-[transform,box-shadow] duration-150 ease-[var(--ease-out)] outline-none focus-visible:ring-ring active:scale-[0.95] motion-reduce:transition-shadow motion-reduce:active:scale-100',
                           isSelected ? 'ring-primary' : 'ring-transparent hover:ring-border',
                         )}
                       >
                         {logo_path ? (
-                          <img loading="lazy" decoding="async" src={logo_path} alt="" className="rounded-md" />
+                          <img
+                            loading="lazy"
+                            decoding="async"
+                            width={45}
+                            height={45}
+                            src={logo_path}
+                            alt=""
+                            className="size-full rounded-md object-cover"
+                          />
                         ) : (
-                          <span className="grid h-full place-items-center text-center text-[10px] leading-tight">
-                            {provider_name}
+                          <span className="grid h-full w-full place-items-center overflow-hidden p-0.5 text-center text-[10px] leading-tight wrap-anywhere">
+                            <span className="line-clamp-2">{provider_name}</span>
                           </span>
                         )}
                         {isSelected && (
@@ -693,14 +701,18 @@ function WatchProviderFilter({
               );
             })}
       </div>
-      {offeredProviders.length > PROVIDER_PREVIEW_COUNT && (
-        <ShowMoreButton
-          className="self-center"
-          showAll={showAll}
-          moreLabel={`Show all ${offeredProviders.length}`}
-          lessLabel="Show fewer"
-          onClick={() => toggleShowAll()}
-        />
+      {isPending && selected.length === 0 ? (
+        <Skeleton aria-hidden="true" className="h-6 w-24 self-center" />
+      ) : (
+        offeredProviders.length > PROVIDER_PREVIEW_COUNT && (
+          <ShowMoreButton
+            className="self-center"
+            showAll={showAll}
+            moreLabel={`Show all ${offeredProviders.length}`}
+            lessLabel="Show fewer"
+            onClick={() => toggleShowAll()}
+          />
+        )
       )}
     </div>
   );

@@ -13,6 +13,7 @@ interface Props {
 
 export function PersonCard({ person, title, eager = false }: Props) {
   const [isTransitionTarget, setIsTransitionTarget] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   return (
     <Card
@@ -26,26 +27,41 @@ export function PersonCard({ person, title, eager = false }: Props) {
           onClick={() => {
             setIsTransitionTarget(true);
           }}
-          className="flex aspect-2/3 flex-col items-center justify-center p-2 transition-all hover:scale-105"
+          className="flex aspect-2/3 flex-col items-center justify-center overflow-hidden p-2 transition-[transform,border-color,background-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
         >
-          {person.profile_path ? (
+          {person.profile_path && !imageError ? (
             <img
               loading={eager ? undefined : 'lazy'}
               decoding="async"
-              className="size-24 rounded-full border object-cover"
+              width={96}
+              height={96}
+              className="size-24 shrink-0 rounded-full border object-cover"
               src={person.profile_path}
               alt={`profile for ${person.name}`}
+              onError={() => setImageError(true)}
               style={{
                 viewTransitionName: isTransitionTarget ? `person-profile-${person.id}` : 'none',
               }}
             />
           ) : (
-            <div className="grid size-24 place-items-center rounded-full border bg-muted">
+            <div className="grid size-24 shrink-0 place-items-center rounded-full border bg-muted">
               <UserRoundIcon className="size-8 text-muted-foreground" />
             </div>
           )}
-          <div className="mt-2 text-center font-medium text-foreground">{person.name}</div>
-          {title && <div className="text-center text-sm text-muted-foreground">{title}</div>}
+          <div
+            title={person.name}
+            className="mt-2 line-clamp-2 w-full min-w-0 text-center leading-snug font-medium wrap-anywhere text-foreground"
+          >
+            {person.name}
+          </div>
+          {title && (
+            <div
+              title={title}
+              className="line-clamp-2 w-full min-w-0 text-center text-sm leading-snug wrap-anywhere text-muted-foreground"
+            >
+              {title}
+            </div>
+          )}
         </Link>
       }
     />

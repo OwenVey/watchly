@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
 import { HeadContent, Scripts, createRootRouteWithContext, useRouter } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
+import { preloads } from 'fontless/runtime';
 import { preconnect } from 'react-dom';
 import { Navbar } from '@/components/navbar';
 import { StatusPage } from '@/components/status-page';
@@ -18,6 +19,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootDocument,
   head: () => ({
     links: [
+      ...preloads.map(({ crossorigin, ...attrs }) => ({
+        ...attrs,
+        crossOrigin: crossorigin,
+      })),
       {
         href: appCss,
         rel: 'stylesheet',
@@ -33,8 +38,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         charSet: 'utf-8',
       },
       {
-        content: 'width=device-width, initial-scale=1',
+        content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
         name: 'viewport',
+      },
+      {
+        content: 'light dark',
+        name: 'color-scheme',
+      },
+      {
+        content: '#fafafa',
+        media: '(prefers-color-scheme: light)',
+        name: 'theme-color',
+      },
+      {
+        content: '#0a0a0a',
+        media: '(prefers-color-scheme: dark)',
+        name: 'theme-color',
       },
       {
         title: 'Watchly',
@@ -52,7 +71,7 @@ function RootErrorComponent({ error }: { error: unknown }) {
       title="Something went wrong"
       description="Sorry, an unexpected error has occurred."
       details={
-        <pre className="rounded bg-muted p-4 text-left text-sm text-destructive">
+        <pre className="max-w-full overflow-x-auto rounded bg-muted p-4 text-left text-sm wrap-anywhere whitespace-pre-wrap text-destructive">
           {error instanceof Error ? error.message : String(error)}
         </pre>
       }
