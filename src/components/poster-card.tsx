@@ -55,9 +55,9 @@ export function PosterCard({
   showYear = false,
 }: PosterCardProps) {
   const [isTransitionTarget, setIsTransitionTarget] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
-  const hasPoster = Boolean(poster) && !imageError;
+  const hasPoster = Boolean(poster) && failedImageSrc !== poster;
   const badge = BADGES[media];
   const year = date ? formatCalendarYear(date) : undefined;
   const ratingLabel = formatPosterRating(rating, voteCount);
@@ -69,7 +69,7 @@ export function PosterCard({
     <Link
       {...link}
       className={cn(
-        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-lg border bg-card transition-[transform,border-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] hover:border-accent active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
+        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-lg border bg-card transition-[scale,border-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] hover:border-accent active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
         className,
       )}
       preloadDelay={500}
@@ -86,7 +86,7 @@ export function PosterCard({
           height={513}
           src={poster}
           alt={`${badge.alt} ${title}`}
-          onError={() => setImageError(true)}
+          onError={() => setFailedImageSrc(poster)}
           className="h-full w-full object-cover"
           style={{
             viewTransitionName: isTransitionTarget ? transitionName : 'none',

@@ -38,7 +38,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            'z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 transition-[transform,opacity] duration-150 ease-[var(--ease-out)] outline-none motion-reduce:transition-opacity data-closed:overflow-hidden data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-95 data-starting-style:opacity-0',
+            'z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 transition-[scale,opacity] duration-150 ease-[var(--ease-out)] outline-none motion-reduce:transition-opacity data-closed:overflow-hidden motion-safe:data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 motion-safe:data-starting-style:scale-95 data-starting-style:opacity-0',
             className,
           )}
           {...props}

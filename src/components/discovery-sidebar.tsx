@@ -669,7 +669,7 @@ function WatchProviderFilter({
                         search={{ watchProviders: toggleItemInArray(selected, provider_id) }}
                         aria-label={isSelected ? `Remove ${provider_name}` : provider_name}
                         className={cn(
-                          'relative aspect-square rounded-lg p-0.5 ring-2 transition-[transform,box-shadow] duration-150 ease-[var(--ease-out)] outline-none focus-visible:ring-ring active:scale-[0.95] motion-reduce:transition-shadow motion-reduce:active:scale-100',
+                          'relative aspect-square rounded-lg p-0.5 ring-2 transition-[scale,box-shadow] duration-150 ease-[var(--ease-out)] outline-none focus-visible:ring-ring active:scale-[0.95] motion-reduce:transition-shadow motion-reduce:active:scale-100',
                           isSelected ? 'ring-primary' : 'ring-transparent hover:ring-border',
                         )}
                       >

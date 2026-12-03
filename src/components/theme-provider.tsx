@@ -27,7 +27,7 @@ const ThemeProviderContext = createContext<ThemeProviderState>({
   theme: 'system',
 });
 
-const THEME_COLORS = {
+export const THEME_COLORS = {
   light: '#fafafa',
   dark: '#0a0a0a',
 } as const;

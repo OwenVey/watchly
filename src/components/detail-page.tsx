@@ -68,11 +68,11 @@ export function DetailHeader({
   className,
   children,
 }: DetailHeaderProps) {
-  const [imageError, setImageError] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
   return (
     <div className="flex min-w-0 flex-col items-center gap-4 md:flex-row md:items-start">
-      {poster && !imageError ? (
+      {poster && failedImageSrc !== poster ? (
         <img
           fetchPriority="high"
           decoding="async"
@@ -81,7 +81,7 @@ export function DetailHeader({
           height={288}
           src={poster}
           alt={posterAlt}
-          onError={() => setImageError(true)}
+          onError={() => setFailedImageSrc(poster)}
           style={transitionName ? { viewTransitionName: transitionName } : undefined}
         />
       ) : (

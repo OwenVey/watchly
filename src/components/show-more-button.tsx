@@ -21,7 +21,7 @@ export function ShowMoreButton({
   const icon = (
     <ChevronsDownIcon
       className={cn(
-        'size-4 text-muted-foreground transition-[transform,color] duration-200 ease-[var(--ease-out)] group-hover:text-secondary-foreground motion-reduce:transition-colors',
+        'size-4 text-muted-foreground transition-[rotate,color] duration-200 ease-[var(--ease-out)] group-hover:text-secondary-foreground motion-reduce:transition-colors',
         showAll && 'rotate-180',
       )}
     />

@@ -176,7 +176,7 @@ function Series() {
                           </div>
                         </div>
                         <ChevronDownIcon
-                          className="mr-2 shrink-0 text-muted-foreground transition-[transform,color] duration-200 ease-[var(--ease-out)] group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
+                          className="mr-2 shrink-0 text-muted-foreground transition-[rotate,color] duration-200 ease-[var(--ease-out)] group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
                           aria-hidden
                         />
                       </Accordion.Trigger>

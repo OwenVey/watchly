@@ -13,7 +13,7 @@ interface Props {
 
 export function PersonCard({ person, title, eager = false }: Props) {
   const [isTransitionTarget, setIsTransitionTarget] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
   return (
     <Card
@@ -27,9 +27,9 @@ export function PersonCard({ person, title, eager = false }: Props) {
           onClick={() => {
             setIsTransitionTarget(true);
           }}
-          className="flex aspect-2/3 flex-col items-center justify-center overflow-hidden p-2 transition-[transform,border-color,background-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+          className="flex aspect-2/3 flex-col items-center justify-center overflow-hidden p-2 transition-[scale,border-color,background-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
         >
-          {person.profile_path && !imageError ? (
+          {person.profile_path && failedImageSrc !== person.profile_path ? (
             <img
               loading={eager ? undefined : 'lazy'}
               decoding="async"
@@ -38,7 +38,7 @@ export function PersonCard({ person, title, eager = false }: Props) {
               className="size-24 shrink-0 rounded-full border object-cover"
               src={person.profile_path}
               alt={`profile for ${person.name}`}
-              onError={() => setImageError(true)}
+              onError={() => setFailedImageSrc(person.profile_path)}
               style={{
                 viewTransitionName: isTransitionTarget ? `person-profile-${person.id}` : 'none',
               }}

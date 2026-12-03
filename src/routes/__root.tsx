@@ -7,7 +7,7 @@ import { preloads } from 'fontless/runtime';
 import { preconnect } from 'react-dom';
 import { Navbar } from '@/components/navbar';
 import { StatusPage } from '@/components/status-page';
-import { ThemeProvider } from '@/components/theme-provider';
+import { THEME_COLORS, ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import appCss from '../styles.css?url';
 
@@ -46,16 +46,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: 'color-scheme',
       },
       {
-        content: '#fafafa',
-        media: '(prefers-color-scheme: light)',
-        name: 'theme-color',
-      },
-      {
-        content: '#0a0a0a',
-        media: '(prefers-color-scheme: dark)',
-        name: 'theme-color',
-      },
-      {
         title: 'Watchly',
       },
     ],
@@ -87,6 +77,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en" suppressHydrationWarning className="overscroll-y-none">
       <head>
         <HeadContent />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={THEME_COLORS.light} />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={THEME_COLORS.dark} />
       </head>
       <body>
         <ThemeProvider defaultTheme="system" storageKey="theme">
