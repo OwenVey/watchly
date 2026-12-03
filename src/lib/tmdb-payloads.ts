@@ -113,7 +113,9 @@ export const trimSeriesDetails = (
   ]),
   imdb_id: series.external_ids.imdb_id,
   episode_run_time: series.episode_run_time.at(0),
-  next_episode_air_date: series.next_episode_to_air?.air_date,
+  next_episode_to_air: series.next_episode_to_air
+    ? pick(series.next_episode_to_air, ['name', 'season_number', 'episode_number', 'air_date'])
+    : undefined,
   content_rating: series.content_ratings.results.find(({ iso_3166_1 }) => iso_3166_1 === US_REGION)?.rating,
   genres: series.genres.map(idAndName),
   production_countries: series.production_countries?.map((country) => pick(country, ['name'])),

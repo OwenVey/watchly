@@ -50,12 +50,28 @@ function Series() {
   const studios = series.production_companies ?? [];
   const networks = series.networks ?? [];
 
+  const nextEpisode = series.next_episode_to_air;
+  const nextEpisodeTitle = nextEpisode?.name?.trim();
+  const nextEpisodeNumber = [
+    typeof nextEpisode?.season_number === 'number' && `Season ${nextEpisode.season_number}`,
+    typeof nextEpisode?.episode_number === 'number' && `Episode ${nextEpisode.episode_number}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const nextEpisodeDate = nextEpisode?.air_date?.trim();
+
   const facts = [
     { label: 'Status', value: series.status },
     { label: 'First Air Date', value: series.first_air_date && formatCalendarDate(series.first_air_date) },
     {
-      label: 'Next Air Date',
-      value: series.next_episode_air_date && formatCalendarDate(series.next_episode_air_date),
+      label: 'Next Episode',
+      value: (nextEpisodeTitle || nextEpisodeNumber || nextEpisodeDate) && (
+        <div className="flex flex-col gap-1 wrap-anywhere">
+          {nextEpisodeTitle && <span className="font-medium text-foreground">{nextEpisodeTitle}</span>}
+          {nextEpisodeNumber && <span className="text-xs">{nextEpisodeNumber}</span>}
+          {nextEpisodeDate && <span>{formatCalendarDate(nextEpisodeDate)}</span>}
+        </div>
+      ),
     },
     { label: 'Episode Runtime', value: series.episode_run_time && `${series.episode_run_time} Minutes` },
     {
