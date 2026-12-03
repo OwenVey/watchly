@@ -29,11 +29,29 @@ const pick = <T extends object, const K extends keyof T>(source: T, keys: readon
 
 const idAndName = <T extends { id: number; name: string }>(item: T) => pick(item, ['id', 'name']);
 
-const MOVIE_CARD_KEYS = ['id', 'title', 'overview', 'poster_path', 'release_date', 'vote_average'] as const;
-const SERIES_CARD_KEYS = ['id', 'name', 'overview', 'poster_path', 'first_air_date', 'vote_average'] as const;
+const MOVIE_CARD_KEYS = [
+  'id',
+  'title',
+  'overview',
+  'poster_path',
+  'release_date',
+  'vote_average',
+  'vote_count',
+] as const;
+const SERIES_CARD_KEYS = [
+  'id',
+  'name',
+  'overview',
+  'poster_path',
+  'first_air_date',
+  'vote_average',
+  'vote_count',
+] as const;
 
-export type MovieCardItem = Pick<MovieResultItem, (typeof MOVIE_CARD_KEYS)[number]>;
-export type SeriesCardItem = Pick<TVSeriesResultItem, (typeof SERIES_CARD_KEYS)[number]>;
+type CardFields<T, K extends keyof T> = Pick<T, Exclude<K, 'vote_count'>> & { vote_count?: number };
+
+export type MovieCardItem = CardFields<MovieResultItem, (typeof MOVIE_CARD_KEYS)[number]>;
+export type SeriesCardItem = CardFields<TVSeriesResultItem, (typeof SERIES_CARD_KEYS)[number]>;
 export type PersonCardItem = Pick<PersonResultItem, 'id' | 'name' | 'profile_path'>;
 
 const toMovieCard = (movie: MovieCardItem) => pick(movie, MOVIE_CARD_KEYS);

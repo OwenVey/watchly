@@ -33,6 +33,7 @@ const movieCard = {
   poster_path: '/i.jpg',
   release_date: '2014-11-05',
   vote_average: 8.6,
+  vote_count: 12483,
 };
 const seriesCard = {
   id: 3,
@@ -41,6 +42,7 @@ const seriesCard = {
   poster_path: '/b.jpg',
   first_air_date: '2015-02-08',
   vote_average: 8.7,
+  vote_count: 0,
 };
 const castMember = { id: 6193, credit_id: 'c1', name: 'Leonardo DiCaprio', profile_path: '/l.jpg', character: 'Cobb' };
 const crewMember = { id: 525, credit_id: 'c2', name: 'Christopher Nolan', profile_path: '/n.jpg', job: 'Director' };

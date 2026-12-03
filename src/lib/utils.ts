@@ -16,6 +16,7 @@ export function toggleItemInArray<T extends string | number>(array: T[], item: T
 }
 
 const USD_FORMATTER = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const VOTE_COUNT_FORMATTER = new Intl.NumberFormat('en-US');
 
 export function formatCurrency(amount: number) {
   return USD_FORMATTER.format(amount);
@@ -23,6 +24,19 @@ export function formatCurrency(amount: number) {
 
 export function voteAverageToPercentage(voteAverage: number) {
   return `${Math.round(voteAverage * 10)}%`;
+}
+
+export function formatPosterRating(voteAverage: number, voteCount?: number) {
+  if (voteCount === 0) {
+    return 'Not yet rated';
+  }
+
+  const score = voteAverageToPercentage(voteAverage);
+  if (voteCount == null || !Number.isFinite(voteCount) || voteCount < 0) {
+    return score;
+  }
+
+  return `${score} · ${VOTE_COUNT_FORMATTER.format(voteCount)} ${voteCount === 1 ? 'vote' : 'votes'}`;
 }
 
 export function countActiveFilters(search: Record<string, unknown>, defaults: Record<string, unknown>): number {
