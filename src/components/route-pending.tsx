@@ -23,23 +23,10 @@ export function DiscoveryGridPending() {
   return <GridSkeletons count={60} as="li" />;
 }
 
-export function FullPageGridPending({ title, hasControls = false }: { title?: string; hasControls?: boolean } = {}) {
+export function FullPageGridPending({ title }: { title?: string } = {}) {
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
       {title && <h1 className="text-2xl font-semibold text-foreground">{title}</h1>}
-      {hasControls && (
-        <div className="flex flex-wrap gap-4 sm:max-w-md" aria-hidden="true">
-          <div className="flex min-w-32 flex-1 flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-14" />
-            <Skeleton className="h-8 w-full" />
-          </div>
-          <div className="flex min-w-32 flex-1 flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-20" />
-            <Skeleton className="h-8 w-full" />
-          </div>
-          <Skeleton className="h-8 w-28 self-end" />
-        </div>
-      )}
       <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
         <DiscoveryGridPending />
       </ul>

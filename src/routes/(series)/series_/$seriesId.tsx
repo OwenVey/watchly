@@ -138,12 +138,7 @@ function Series() {
                     disabled={season.episode_count === 0}
                   >
                     <Accordion.Header>
-                      <Accordion.Trigger className="group relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
-                        <Badge variant="secondary" className="absolute top-2 right-2 tabular-nums">
-                          <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-                          {voteAverageToPercentage(season.vote_average)}
-                        </Badge>
-
+                      <Accordion.Trigger className="group flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
                         <div className="flex min-w-0 flex-1 gap-4">
                           {season.poster_path ? (
                             <img
@@ -160,9 +155,13 @@ function Series() {
                               <ImageIcon className="size-6 text-muted-foreground" />
                             </div>
                           )}
-                          <div className="min-w-0 flex-1 pr-14 text-left">
-                            <div className="truncate text-lg font-semibold text-foreground" title={season.name}>
-                              {season.name}
+                          <div className="min-w-0 flex-1 text-left">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
+                              <Badge variant="secondary" className="tabular-nums">
+                                <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+                                {voteAverageToPercentage(season.vote_average)}
+                              </Badge>
                             </div>
                             <div className="text-sm font-medium text-muted-foreground tabular-nums">
                               {season.air_date && `${formatCalendarYear(season.air_date)} ⋅ `}
@@ -264,29 +263,31 @@ function SeasonEpisodes({ seriesId, seasonNumber, episodeCount }: SeasonEpisodes
   return (
     <ul className="divide-y">
       {data.episodes.map((episode) => (
-        <li key={episode.id} className="relative flex flex-col gap-3 p-4 sm:flex-row sm:gap-4">
-          <Badge variant="secondary" className="absolute top-4 right-4 tabular-nums">
-            <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-            {voteAverageToPercentage(episode.vote_average)}
-          </Badge>
-
+        <li
+          key={episode.id}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4"
+        >
           {episode.still_path ? (
             <img
               loading="lazy"
               decoding="async"
               width={142}
               height={80}
-              className="h-20 w-35.5 shrink-0 rounded-md object-cover shadow-lg"
+              className="h-20 w-35.5 max-w-full rounded-md object-cover shadow-lg"
               src={episode.still_path}
               alt={`episode still of ${episode.name}`}
             />
           ) : (
-            <div className="grid h-20 w-35.5 shrink-0 place-items-center rounded-md bg-card shadow-lg">
+            <div className="grid h-20 w-35.5 max-w-full place-items-center rounded-md bg-card shadow-lg">
               <ImageIcon className="size-6 text-muted-foreground" />
             </div>
           )}
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-baseline gap-2 sm:pr-14">
+          <Badge variant="secondary" className="justify-self-end tabular-nums sm:col-start-3 sm:row-start-1">
+            <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+            {voteAverageToPercentage(episode.vote_average)}
+          </Badge>
+          <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+            <div className="flex items-baseline gap-2">
               <div className="shrink-0 font-medium text-muted-foreground tabular-nums">{episode.episode_number}.</div>
               <div className="flex min-w-0 flex-col">
                 <div className="leading-snug font-medium wrap-anywhere text-foreground">{episode.name}</div>

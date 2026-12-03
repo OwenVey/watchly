@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { formatCalendarYear } from '@/lib/date';
-import { cn, formatPosterRating, formatVoteCount, voteAverageToPercentage } from '@/lib/utils';
+import { cn, formatPosterRating } from '@/lib/utils';
 
 export type PosterCardOptions = {
   className?: string;
@@ -60,10 +60,8 @@ export function PosterCard({
   const hasPoster = Boolean(poster) && failedImageSrc !== poster;
   const badge = BADGES[media];
   const year = date ? formatCalendarYear(date) : undefined;
-  const ratingLabel = formatPosterRating(rating, voteCount);
-  const isUnrated = voteCount === 0;
-  const score = voteAverageToPercentage(rating);
-  const voteCountLabel = isUnrated ? undefined : formatVoteCount(voteCount);
+  const { score, votes } = formatPosterRating(rating, voteCount);
+  const ratingLabel = votes ? `${score} · ${votes}` : score;
 
   const card = (
     <Link
@@ -106,13 +104,11 @@ export function PosterCard({
           >
             <div className="flex items-center gap-1">
               <TmdbLogo aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate text-xs leading-tight font-medium text-white tabular-nums">
-                {isUnrated ? 'Not yet rated' : score}
-              </span>
+              <span className="truncate text-xs leading-tight font-medium text-white tabular-nums">{score}</span>
             </div>
-            {voteCountLabel && (
+            {votes && (
               <span className="mt-0.5 truncate text-[10px] leading-tight font-medium text-white/75 tabular-nums">
-                {voteCountLabel}
+                {votes}
               </span>
             )}
           </div>
