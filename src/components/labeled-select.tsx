@@ -1,6 +1,6 @@
 import { useId, type ComponentProps } from 'react';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 type Props<Value extends string> = {
@@ -33,11 +33,13 @@ export function LabeledSelect<Value extends string>({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent positionMethod={positionMethod}>
-          {items.map((item) => (
-            <SelectItem key={item.value ?? 'placeholder'} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            {items.map((item) => (
+              <SelectItem key={item.value ?? 'placeholder'} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
     </div>

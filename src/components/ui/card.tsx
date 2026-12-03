@@ -22,11 +22,11 @@ export const cardVariants = cva('border bg-card backdrop-blur-xl transition-all'
 interface CardProps extends useRender.ComponentProps<'div'>, VariantProps<typeof cardVariants> {}
 
 export function Card(props: CardProps) {
-  const { render, hover, ...otherProps } = props;
+  const { render, hover, rounded, ...otherProps } = props;
 
   const element = useRender({
     defaultTagName: 'div',
-    props: mergeProps<'div'>({ className: cn(cardVariants({ hover })) }, otherProps),
+    props: mergeProps<'div'>({ className: cn(cardVariants({ hover, rounded })) }, otherProps),
     render,
   });
 

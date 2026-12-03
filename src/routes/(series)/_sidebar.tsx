@@ -38,7 +38,9 @@ function useSeriesResultCount(search: SeriesSearchParams) {
 }
 
 export const Route = createFileRoute('/(series)/_sidebar')({
-  loader: ({ context }) => context.queryClient.prefetchQuery(seriesWatchProvidersQueryOptions),
+  loader: async ({ context }) => {
+    await context.queryClient.query(seriesWatchProvidersQueryOptions).catch(() => undefined);
+  },
   component: SeriesLayout,
 });
 

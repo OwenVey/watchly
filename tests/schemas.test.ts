@@ -1,8 +1,9 @@
-import { deepStrictEqual, strictEqual } from 'node:assert';
+import { deepStrictEqual, strictEqual, throws } from 'node:assert';
 import { test } from 'node:test';
+import { isNotFound } from '@tanstack/react-router';
 import * as v from 'valibot';
 import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '../src/lib/constants.ts';
-import { MovieSearchSchema, SeriesSearchSchema } from '../src/schemas.ts';
+import { movieIdParams, MovieSearchSchema, SeriesSearchSchema } from '../src/schemas.ts';
 
 void test('normalizes legacy timestamp search parameters to calendar dates', () => {
   const movieSearch = v.parse(MovieSearchSchema, { releasedAfter: '2026-08-09T05:00:00.000Z' });
@@ -68,4 +69,32 @@ void test('discovery search accepts half-point ratings, genre matching and open-
     v.parse(SeriesSearchSchema, { genres: [18], genresMatch: 'any' }).genresMatch,
     DEFAULT_SERIES_SEARCH.genresMatch,
   );
+});
+
+void test('discovery search falls back on invalid optional dates, language, and series status', () => {
+  const movieSearch = v.parse(MovieSearchSchema, {
+    originalLanguage: 'zz',
+    releasedAfter: 'not-a-date',
+    releasedBefore: 123,
+  });
+  strictEqual(movieSearch.originalLanguage, undefined);
+  strictEqual(movieSearch.releasedAfter, undefined);
+  strictEqual(movieSearch.releasedBefore, undefined);
+
+  const seriesSearch = v.parse(SeriesSearchSchema, {
+    originalLanguage: 'zz',
+    firstAirDateAfter: 'invalid',
+    firstAirDateBefore: null,
+    status: 'invalid-status',
+  });
+  strictEqual(seriesSearch.originalLanguage, undefined);
+  strictEqual(seriesSearch.firstAirDateAfter, undefined);
+  strictEqual(seriesSearch.firstAirDateBefore, undefined);
+  strictEqual(seriesSearch.status, DEFAULT_SERIES_SEARCH.status);
+});
+
+void test('invalid entity route params throw notFound', () => {
+  throws(() => movieIdParams.parse({ movieId: 'abc' }), isNotFound);
+  throws(() => movieIdParams.parse({ movieId: '0' }), isNotFound);
+  deepStrictEqual(movieIdParams.parse({ movieId: '550' }), { movieId: 550 });
 });

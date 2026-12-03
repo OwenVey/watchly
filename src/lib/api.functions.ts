@@ -1,3 +1,5 @@
+import { TMDBError } from '@lorenzopant/tmdb';
+import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import * as v from 'valibot';
 import { getOmdbApi, getTmdbApi } from '@/lib/api.server';
@@ -18,6 +20,18 @@ const IdSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 // Search is driven by an explicit "Load More" button, so fetch one page at a time.
 const SEARCH_PAGE_BATCH_SIZE = 1;
 const OMDB_TIMEOUT_MS = 2500;
+const HTTP_NOT_FOUND = 404;
+
+async function withNotFoundOn404<T>(request: Promise<T>): Promise<T> {
+  try {
+    return await request;
+  } catch (error) {
+    if (error instanceof TMDBError && error.http_status_code === HTTP_NOT_FOUND) {
+      throw notFound();
+    }
+    throw error;
+  }
+}
 
 const joinOptionValues = (options: MovieSearchParams['keywords']) =>
   options.length > 0 ? options.map(({ value }) => value).join(',') : undefined;
@@ -90,10 +104,12 @@ export const getSeriesDetails = createServerFn({ method: 'GET' })
   .validator(v.object({ seriesId: IdSchema }))
   .handler(async ({ data: { seriesId } }) =>
     trimSeriesDetails(
-      await getTmdbApi().tv_series.details({
-        series_id: seriesId,
-        append_to_response: ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings'],
-      }),
+      await withNotFoundOn404(
+        getTmdbApi().tv_series.details({
+          series_id: seriesId,
+          append_to_response: ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings'],
+        }),
+      ),
     ),
   );
 
@@ -101,36 +117,44 @@ export const getMovieDetails = createServerFn({ method: 'GET' })
   .validator(v.object({ movieId: IdSchema }))
   .handler(async ({ data: { movieId } }) =>
     trimMovieDetails(
-      await getTmdbApi().movies.details({
-        movie_id: movieId,
-        append_to_response: ['recommendations', 'similar', 'credits', 'release_dates', 'keywords'],
-      }),
+      await withNotFoundOn404(
+        getTmdbApi().movies.details({
+          movie_id: movieId,
+          append_to_response: ['recommendations', 'similar', 'credits', 'release_dates', 'keywords'],
+        }),
+      ),
     ),
   );
 
 export const getMovieCredits = createServerFn({ method: 'GET' })
   .validator(v.object({ movieId: IdSchema }))
   .handler(async ({ data: { movieId } }) => {
-    const { title, credits } = await getTmdbApi().movies.details({
-      movie_id: movieId,
-      append_to_response: ['credits'],
-    });
+    const { title, credits } = await withNotFoundOn404(
+      getTmdbApi().movies.details({
+        movie_id: movieId,
+        append_to_response: ['credits'],
+      }),
+    );
     return { title, credits: trimCredits(credits) };
   });
 
 export const getSeriesCredits = createServerFn({ method: 'GET' })
   .validator(v.object({ seriesId: IdSchema }))
   .handler(async ({ data: { seriesId } }) => {
-    const { name, credits } = await getTmdbApi().tv_series.details({
-      series_id: seriesId,
-      append_to_response: ['credits'],
-    });
+    const { name, credits } = await withNotFoundOn404(
+      getTmdbApi().tv_series.details({
+        series_id: seriesId,
+        append_to_response: ['credits'],
+      }),
+    );
     return { name, credits: trimCredits(credits) };
   });
 
 export const getCollectionDetails = createServerFn({ method: 'GET' })
   .validator(v.object({ collectionId: IdSchema }))
-  .handler(async ({ data: { collectionId } }) => getTmdbApi().collections.details({ collection_id: collectionId }));
+  .handler(async ({ data: { collectionId } }) =>
+    withNotFoundOn404(getTmdbApi().collections.details({ collection_id: collectionId })),
+  );
 
 export const getOmdbRatings = createServerFn({ method: 'GET' })
   .validator(v.object({ imdbId: v.pipe(v.string(), v.regex(/^tt\d+$/)) }))
@@ -179,7 +203,9 @@ export const getPersonDetails = createServerFn({ method: 'GET' })
   .validator(v.object({ personId: IdSchema }))
   .handler(async ({ data: { personId } }) =>
     trimPersonDetails(
-      await getTmdbApi().people.details({ person_id: personId, append_to_response: ['combined_credits'] }),
+      await withNotFoundOn404(
+        getTmdbApi().people.details({ person_id: personId, append_to_response: ['combined_credits'] }),
+      ),
     ),
   );
 
@@ -220,5 +246,5 @@ export const searchCompanies = createServerFn({ method: 'GET' })
 export const getSeasonDetails = createServerFn({ method: 'GET' })
   .validator(v.object({ seasonNumber: v.pipe(v.number(), v.integer(), v.minValue(0)), seriesId: IdSchema }))
   .handler(async ({ data: { seasonNumber, seriesId } }) =>
-    getTmdbApi().tv_seasons.details({ season_number: seasonNumber, series_id: seriesId }),
+    withNotFoundOn404(getTmdbApi().tv_seasons.details({ season_number: seasonNumber, series_id: seriesId })),
   );

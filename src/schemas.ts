@@ -1,4 +1,5 @@
-import { DiscoverTVType, MovieReleaseType } from '@lorenzopant/tmdb';
+import { DiscoverTVStatusLabel, DiscoverTVType, MovieReleaseType } from '@lorenzopant/tmdb';
+import { notFound } from '@tanstack/react-router';
 import * as v from 'valibot';
 import {
   DEFAULT_CARD_VIEW,
@@ -20,21 +21,29 @@ const MovieIdParamsSchema = v.object({ movieId: PositiveIntegerParamSchema });
 const PersonIdParamsSchema = v.object({ personId: PositiveIntegerParamSchema });
 const SeriesIdParamsSchema = v.object({ seriesId: PositiveIntegerParamSchema });
 
+const parseIdParams = <Schema extends v.GenericSchema>(schema: Schema, params: Record<string, string>) => {
+  const result = v.safeParse(schema, params);
+  if (!result.success) {
+    throw notFound();
+  }
+  return result.output;
+};
+
 // Route `params` configs: parse the id segment to a number, stringify it back for links.
 export const collectionIdParams = {
-  parse: (params: Record<string, string>) => v.parse(CollectionIdParamsSchema, params),
+  parse: (params: Record<string, string>) => parseIdParams(CollectionIdParamsSchema, params),
   stringify: ({ collectionId }: { collectionId: number }) => ({ collectionId: collectionId.toString() }),
 };
 export const movieIdParams = {
-  parse: (params: Record<string, string>) => v.parse(MovieIdParamsSchema, params),
+  parse: (params: Record<string, string>) => parseIdParams(MovieIdParamsSchema, params),
   stringify: ({ movieId }: { movieId: number }) => ({ movieId: movieId.toString() }),
 };
 export const personIdParams = {
-  parse: (params: Record<string, string>) => v.parse(PersonIdParamsSchema, params),
+  parse: (params: Record<string, string>) => parseIdParams(PersonIdParamsSchema, params),
   stringify: ({ personId }: { personId: number }) => ({ personId: personId.toString() }),
 };
 export const seriesIdParams = {
-  parse: (params: Record<string, string>) => v.parse(SeriesIdParamsSchema, params),
+  parse: (params: Record<string, string>) => parseIdParams(SeriesIdParamsSchema, params),
   stringify: ({ seriesId }: { seriesId: number }) => ({ seriesId: seriesId.toString() }),
 };
 
@@ -77,6 +86,11 @@ export function omitCardView<Search extends CardView>(search: Search): Omit<Sear
   return params;
 }
 
+const optionalSearchField = <Schema extends v.GenericSchema>(schema: Schema) =>
+  v.optional(v.fallback(v.optional(schema), undefined), undefined);
+
+const DISCOVER_TV_STATUS_VALUES = ['', ...Object.keys(DiscoverTVStatusLabel)] as const;
+
 const discoveryEntries = {
   ratingMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax - RATING_STEP, DEFAULT_DISCOVERY_SEARCH.ratingMin),
   ratingMax: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax, DEFAULT_DISCOVERY_SEARCH.ratingMax),
@@ -87,7 +101,7 @@ const discoveryEntries = {
   genresMatch: searchField(v.picklist(['any', 'all']), DEFAULT_DISCOVERY_SEARCH.genresMatch),
   keywords: searchField(OptionsSchema, DEFAULT_DISCOVERY_SEARCH.keywords),
   studios: searchField(OptionsSchema, DEFAULT_DISCOVERY_SEARCH.studios),
-  originalLanguage: v.optional(v.picklist(Object.keys(LANGUAGES_MAP) as (keyof typeof LANGUAGES_MAP)[])),
+  originalLanguage: optionalSearchField(v.picklist(Object.keys(LANGUAGES_MAP) as (keyof typeof LANGUAGES_MAP)[])),
   watchProviders: searchField(v.array(v.number()), DEFAULT_DISCOVERY_SEARCH.watchProviders),
   adult: searchField(v.boolean(), DEFAULT_DISCOVERY_SEARCH.adult),
   ...cardViewEntries,
@@ -102,8 +116,8 @@ const normalizeGenreMatch = <Search extends { genres: number[]; genresMatch: 'an
 export const MovieSearchSchema = v.pipe(
   v.object({
     ...discoveryEntries,
-    releasedAfter: v.optional(CalendarDateParamSchema),
-    releasedBefore: v.optional(CalendarDateParamSchema),
+    releasedAfter: optionalSearchField(CalendarDateParamSchema),
+    releasedBefore: optionalSearchField(CalendarDateParamSchema),
     runtimeMin: rangeBound(DEFAULT_MOVIE_SEARCH.runtimeMax - 1, DEFAULT_MOVIE_SEARCH.runtimeMin),
     runtimeMax: rangeBound(DEFAULT_MOVIE_SEARCH.runtimeMax, DEFAULT_MOVIE_SEARCH.runtimeMax),
     sort: searchField(
@@ -120,13 +134,13 @@ export type MovieSearchParams = v.InferOutput<typeof MovieSearchSchema>;
 export const SeriesSearchSchema = v.pipe(
   v.object({
     ...discoveryEntries,
-    firstAirDateAfter: v.optional(CalendarDateParamSchema),
-    firstAirDateBefore: v.optional(CalendarDateParamSchema),
+    firstAirDateAfter: optionalSearchField(CalendarDateParamSchema),
+    firstAirDateBefore: optionalSearchField(CalendarDateParamSchema),
     sort: searchField(
       v.picklist(['first_air_date', 'name', 'popularity', 'vote_average', 'vote_count']),
       DEFAULT_SERIES_SEARCH.sort,
     ),
-    status: searchField(v.string(), DEFAULT_SERIES_SEARCH.status),
+    status: searchField(v.picklist(DISCOVER_TV_STATUS_VALUES), DEFAULT_SERIES_SEARCH.status),
     types: searchField(v.array(v.picklist(Object.values(DiscoverTVType))), DEFAULT_SERIES_SEARCH.types),
     networks: searchField(OptionsSchema, DEFAULT_SERIES_SEARCH.networks),
   }),

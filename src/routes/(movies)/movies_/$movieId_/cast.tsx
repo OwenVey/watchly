@@ -4,13 +4,18 @@ import { DetailGrid } from '@/components/detail-grid';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
+import { pageHead } from '@/lib/head';
 import { movieCreditsQueryOptions } from '@/query-options';
 import { movieIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId_/cast')({
   params: movieIdParams,
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(movieCreditsQueryOptions(params.movieId)),
+  loader: async ({ context, params }) => {
+    const movie = await context.queryClient.query(movieCreditsQueryOptions(params.movieId));
+    return { title: movie.title };
+  },
   headers: routeCacheHeaders('entityDetails'),
+  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.title} Cast` : 'Cast'),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Cast,
