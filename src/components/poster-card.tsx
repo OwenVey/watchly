@@ -106,7 +106,7 @@ export function PosterCard({
               <span className="truncate text-xs leading-tight font-medium text-white tabular-nums">{score}</span>
             </div>
             {votes && (
-              <span className="mt-0.5 truncate text-[10px] leading-tight font-medium text-white/75 tabular-nums">
+              <span className="mt-0.5 truncate text-[11px] leading-tight font-medium text-white/75 tabular-nums">
                 {votes}
               </span>
             )}
@@ -123,9 +123,9 @@ export function PosterCard({
           )}
         </div>
         <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && cardRevealClass)}>
-          {!showYear && year && <div className="text-sm font-medium text-white tabular-nums">{year}</div>}
+          {!showYear && year && <div className="text-xs font-medium text-white/70 tabular-nums">{year}</div>}
           <div className="line-clamp-3 text-lg leading-6 font-bold text-balance wrap-anywhere text-white">{title}</div>
-          <div className="line-clamp-3 text-sm text-balance text-white/70">{overview}</div>
+          <div className="mt-1 line-clamp-5 text-xs leading-snug text-white/70">{overview}</div>
         </div>
       </div>
     </Link>
