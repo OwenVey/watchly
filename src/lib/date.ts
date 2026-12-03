@@ -41,3 +41,16 @@ export function differenceInCalendarYears(start: string, end: string): number {
 export function compareIsoDates(first: string, second: string): number {
   return compareAsc(parseISO(first), parseISO(second));
 }
+
+/** Leading 4-digit year from a calendar date string, or `undefined` when absent/invalid. */
+export function parseCalendarYear(value: string | null | undefined): number | undefined {
+  if (!value) return undefined;
+  const year = Number.parseInt(value.slice(0, 4), 10);
+  return Number.isFinite(year) ? year : undefined;
+}
+
+/** "2012–2019", "2019", or "2012–present" when `last` is omitted. */
+export function formatYearRange(first: number, last?: number): string {
+  if (last === undefined) return `${first}–present`;
+  return first === last ? `${first}` : `${first}–${last}`;
+}

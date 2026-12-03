@@ -107,7 +107,15 @@ export const getSeriesDetails = createServerFn({ method: 'GET' })
       await withNotFoundOn404(
         getTmdbApi().tv_series.details({
           series_id: seriesId,
-          append_to_response: ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings'],
+          append_to_response: [
+            'recommendations',
+            'similar',
+            'credits',
+            'external_ids',
+            'keywords',
+            'content_ratings',
+            'videos',
+          ],
         }),
       ),
     ),
@@ -120,7 +128,15 @@ export const getMovieDetails = createServerFn({ method: 'GET' })
       await withNotFoundOn404(
         getTmdbApi().movies.details({
           movie_id: movieId,
-          append_to_response: ['recommendations', 'similar', 'credits', 'release_dates', 'keywords'],
+          append_to_response: [
+            'recommendations',
+            'similar',
+            'credits',
+            'release_dates',
+            'keywords',
+            'external_ids',
+            'videos',
+          ],
         }),
       ),
     ),
@@ -204,7 +220,10 @@ export const getPersonDetails = createServerFn({ method: 'GET' })
   .handler(async ({ data: { personId } }) =>
     trimPersonDetails(
       await withNotFoundOn404(
-        getTmdbApi().people.details({ person_id: personId, append_to_response: ['combined_credits'] }),
+        getTmdbApi().people.details({
+          person_id: personId,
+          append_to_response: ['combined_credits', 'external_ids', 'images'],
+        }),
       ),
     ),
   );

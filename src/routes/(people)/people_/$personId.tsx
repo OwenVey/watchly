@@ -1,18 +1,34 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { useToggle } from '@uidotdev/usehooks';
-import { UserRoundIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { DetailBackdrop, DetailHeader } from '@/components/detail-page';
+import { CakeIcon, CalendarRangeIcon, ClapperboardIcon, SearchIcon, UserRoundIcon } from 'lucide-react';
+import { useState } from 'react';
+import {
+  DetailBackdrop,
+  DetailFacts,
+  DetailHeader,
+  DetailMeta,
+  DetailMetaItem,
+  DetailOverview,
+  DetailTitle,
+} from '@/components/detail-page';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { SeriesCard } from '@/components/series-card';
-import { ShowMoreButton } from '@/components/show-more-button';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import type { getPersonDetails } from '@/lib/api.functions';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
-import { differenceInCalendarYears, formatNumericCalendarDate, getTodayCalendarDate } from '@/lib/date';
+import {
+  differenceInCalendarYears,
+  formatCalendarDate,
+  formatCalendarYear,
+  formatYearRange,
+  getTodayCalendarDate,
+  parseCalendarYear,
+} from '@/lib/date';
+import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
-import { groupPersonCredits } from '@/lib/person-credits';
+import { getActiveYears, groupPersonCredits, rankPersonCredits } from '@/lib/person-credits';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';
 import { personIdParams } from '@/schemas';
@@ -28,44 +44,62 @@ export const Route = createFileRoute('/(people)/people_/$personId')({
   component: Person,
 });
 
-const BACKDROP_ROTATION_MS = 5000;
-const BACKDROP_FADE_MS = 1000;
+type PersonCombinedCredits = Awaited<ReturnType<typeof getPersonDetails>>['combined_credits'];
+type PersonCredit = PersonCombinedCredits['cast'][number] | PersonCombinedCredits['crew'][number];
+type CreditGroups = ReturnType<typeof groupPersonCredits<PersonCredit>>;
 
-function PersonBackdrop({ backdrops }: { backdrops: string[] }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [fade, setFade] = useState(true);
+const KNOWN_FOR_COUNT = 4;
+const ACTING_DEPARTMENT = 'Acting';
 
-  useEffect(() => {
-    if (backdrops.length <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let fadeTimeout: ReturnType<typeof setTimeout> | undefined;
-
-    const interval = setInterval(() => {
-      if (document.hidden) return;
-      setFade(false);
-      fadeTimeout = setTimeout(() => {
-        setCurrentIndex((prevIndex) => (prevIndex + 1) % backdrops.length);
-        setFade(true);
-      }, BACKDROP_FADE_MS);
-    }, BACKDROP_ROTATION_MS);
-
-    return () => {
-      clearInterval(interval);
-      if (fadeTimeout !== undefined) {
-        clearTimeout(fadeTimeout);
-      }
-    };
-  }, [backdrops.length]);
-
-  const currentBackdrop = backdrops[currentIndex];
-  if (!currentBackdrop) return null;
-
+function PortraitGallery({
+  images,
+  name,
+  selectedImage,
+  onSelect,
+}: {
+  images: string[];
+  name: string;
+  selectedImage: string | undefined;
+  onSelect: (image: string) => void;
+}) {
   return (
-    <DetailBackdrop
-      src={currentBackdrop}
-      alt="cast backdrop"
-      className={cn('transition-opacity duration-1000', !fade && 'opacity-0')}
-    />
+    <ul className="grid grid-cols-5 gap-1.5" aria-label={`Photos of ${name}`}>
+      {images.map((image, index) => {
+        const isSelected = image === selectedImage;
+        return (
+          <li key={image}>
+            <button
+              type="button"
+              aria-label={`Show photo ${index + 1} of ${images.length}`}
+              aria-pressed={isSelected}
+              onClick={() => onSelect(image)}
+              className={cn(
+                'block w-full overflow-hidden rounded-md ring-offset-2 ring-offset-background transition-[opacity,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-ring',
+                isSelected ? 'ring-2 ring-foreground/70' : 'opacity-55 hover:opacity-100',
+              )}
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                width={40}
+                height={60}
+                className="aspect-2/3 w-full object-cover"
+                src={image}
+                alt=""
+              />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function CreditCard({ credit, showBadge = false }: { credit: PersonCredit; showBadge?: boolean }) {
+  return credit.media_type === 'movie' ? (
+    <MovieCard movie={credit} showName={!showBadge} showBadge={showBadge} />
+  ) : (
+    <SeriesCard series={credit} showName={!showBadge} showBadge={showBadge} />
   );
 }
 
@@ -73,96 +107,201 @@ function Person() {
   const { personId } = Route.useParams();
   const { today } = Route.useLoaderData();
   const { data: person } = useSuspenseQuery(personIdQueryOptions(personId));
-
-  const [showEntireBio, toggleShowEntireBio] = useToggle(false);
+  const [selectedImage, setSelectedImage] = useState<string>();
 
   const cast = groupPersonCredits(person.combined_credits.cast, (credit) => credit.character);
   const crew = groupPersonCredits(person.combined_credits.crew, (credit) => credit.job);
 
-  const backdrops = cast.map(([, { credit }]) => credit.backdrop_path).filter((path): path is string => Boolean(path));
+  const isActor = (person.known_for_department ?? ACTING_DEPARTMENT) === ACTING_DEPARTMENT;
+  const rankedCast = rankPersonCredits(cast);
+  const rankedCrew = rankPersonCredits(crew);
+  const knownForPool = isActor || rankedCrew.length === 0 ? rankedCast : rankedCrew;
+  const knownFor = knownForPool.slice(0, KNOWN_FOR_COUNT);
+  const backdrop = [...knownForPool, ...rankedCast, ...rankedCrew].find(
+    (credit) => credit.backdrop_path,
+  )?.backdrop_path;
 
-  const age = person.birthday ? differenceInCalendarYears(person.birthday, today) : undefined;
-  const isLongBio = Boolean(person.biography && (person.biography.length > 360 || person.biography.includes('\n\n')));
+  const images = [
+    ...new Set([person.profile_path, ...person.profile_images].filter((src): src is string => Boolean(src))),
+  ];
+  const portrait = selectedImage && images.includes(selectedImage) ? selectedImage : images[0];
+
+  const creditCount = new Set([...cast, ...crew].map(([mediaKey]) => mediaKey)).size;
+  const currentYear = parseCalendarYear(today);
+  const activeYears = getActiveYears([...rankedCast, ...rankedCrew]);
+
+  const ageAtDeath =
+    person.birthday && person.deathday ? differenceInCalendarYears(person.birthday, person.deathday) : undefined;
+  const age = person.birthday && !person.deathday ? differenceInCalendarYears(person.birthday, today) : undefined;
+  const lifespan =
+    person.birthday && person.deathday
+      ? `${formatCalendarYear(person.birthday)}–${formatCalendarYear(person.deathday)}`
+      : undefined;
+
+  const facts = [
+    { label: 'Born', value: person.birthday && formatCalendarDate(person.birthday) },
+    { label: 'Died', value: person.deathday && formatCalendarDate(person.deathday) },
+    { label: 'Birthplace', value: person.place_of_birth },
+    {
+      label: 'Credits',
+      value:
+        (cast.length > 0 || crew.length > 0) &&
+        [cast.length > 0 && `${cast.length} acting`, crew.length > 0 && `${crew.length} crew`]
+          .filter(Boolean)
+          .join(' · '),
+    },
+    {
+      label: 'Also Known As',
+      value: person.also_known_as.length > 0 && (
+        <ul>
+          {person.also_known_as.map((alias) => (
+            <li key={alias}>{alias}</li>
+          ))}
+        </ul>
+      ),
+    },
+  ];
 
   return (
     <PaddedLayout>
-      <PersonBackdrop key={person.id} backdrops={backdrops} />
+      {backdrop && <DetailBackdrop key={person.id} src={backdrop} alt="" />}
 
-      <DetailHeader
-        poster={person.profile_path}
-        posterAlt={`profile for ${person.name}`}
-        fallbackIcon={UserRoundIcon}
-        transitionName={`person-profile-${person.id}`}
-        className="max-w-xl"
-      >
-        <h1 className="max-w-full text-center text-3xl leading-tight font-bold wrap-anywhere text-foreground md:text-left">
-          {person.name}
-        </h1>
-        {person.birthday && (
-          <div className="text-center text-muted-foreground tabular-nums md:text-left">
-            Born {formatNumericCalendarDate(person.birthday)}
-            {age !== undefined && age >= 0 && ` (${age} ${age === 1 ? 'year' : 'years'} old)`}
-          </div>
-        )}
-        {person.place_of_birth && (
-          <div className="text-center text-muted-foreground md:text-left">{person.place_of_birth}</div>
-        )}
-
-        {person.biography && (
-          <div className="w-full">
-            <p className={cn('mt-4 text-sm text-muted-foreground', isLongBio && !showEntireBio && 'line-clamp-8')}>
-              {person.biography}
-            </p>
-            {isLongBio && (
-              <ShowMoreButton onClick={() => toggleShowEntireBio()} className="mt-1" showAll={showEntireBio} />
+      <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
+        <DetailHeader
+          poster={portrait}
+          posterAlt={`profile for ${person.name}`}
+          fallbackIcon={UserRoundIcon}
+          transitionName={`person-profile-${person.id}`}
+          posterAccessory={
+            images.length > 1 && (
+              <PortraitGallery
+                images={images}
+                name={person.name}
+                selectedImage={portrait}
+                onSelect={setSelectedImage}
+              />
+            )
+          }
+        >
+          <DetailTitle title={person.name} />
+          <DetailMeta>
+            {lifespan && (
+              <DetailMetaItem icon={CakeIcon}>
+                {lifespan}
+                {ageAtDeath !== undefined && ageAtDeath >= 0 && ` · aged ${ageAtDeath}`}
+              </DetailMetaItem>
             )}
-          </div>
-        )}
-      </DetailHeader>
-
-      {cast.length > 0 && (
-        <div className="mt-12">
-          <h2 className="text-2xl font-semibold text-foreground">Appearances</h2>
-          <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
-            {cast.map(([mediaKey, { credit, roles: characters }]) => (
-              <li key={mediaKey} className="min-w-0">
-                {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
-                {credit.media_type === 'tv' && <SeriesCard series={credit} showBadge />}
-                {characters.length > 0 && (
-                  <div
-                    title={`as ${characters.join(' / ')}`}
-                    className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground"
-                  >
-                    as {characters.join(' / ')}
-                  </div>
+            {age !== undefined && age >= 0 && <DetailMetaItem icon={CakeIcon}>Age {age}</DetailMetaItem>}
+            {creditCount > 0 && (
+              <DetailMetaItem icon={ClapperboardIcon}>
+                {creditCount} {creditCount === 1 ? 'credit' : 'credits'}
+              </DetailMetaItem>
+            )}
+            {activeYears && (
+              <DetailMetaItem icon={CalendarRangeIcon} tooltip="Years active, first to most recent credit">
+                {formatYearRange(
+                  activeYears.first,
+                  currentYear !== undefined && activeYears.last >= currentYear ? undefined : activeYears.last,
                 )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+              </DetailMetaItem>
+            )}
+          </DetailMeta>
 
-      {crew.length > 0 && (
-        <div>
-          <h2 className="mt-12 text-2xl font-semibold text-foreground">Crew</h2>
-          <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
-            {crew.map(([mediaKey, { credit, roles: jobs }]) => (
-              <li key={mediaKey} className="min-w-0">
-                {credit.media_type === 'movie' && <MovieCard movie={credit} showBadge />}
-                {credit.media_type === 'tv' && <SeriesCard series={credit} showBadge />}
-                {jobs.length > 0 && (
-                  <div
-                    title={jobs.join(' / ')}
-                    className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground"
-                  >
-                    {jobs.join(' / ')}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+          {person.biography && <DetailOverview>{person.biography}</DetailOverview>}
+
+          {knownFor.length > 0 && (
+            <section className="mt-6 w-full max-w-md">
+              <h2 className="text-center text-sm font-semibold text-foreground md:text-left">Known For</h2>
+              <ul className="mt-2 grid grid-cols-4 gap-3">
+                {knownFor.map((credit) => (
+                  <li key={`${credit.media_type}-${credit.id}`} className="min-w-0">
+                    <CreditCard credit={credit} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </DetailHeader>
+
+        <aside aria-label="Person details" className="flex min-w-0 flex-col gap-2">
+          <DetailFacts facts={facts} links={buildExternalLinks(person.external_ids, 'name', person.homepage)} />
+        </aside>
+      </div>
+
+      {(cast.length > 0 || crew.length > 0) && <Filmography key={person.id} cast={cast} crew={crew} />}
     </PaddedLayout>
+  );
+}
+
+function Filmography({ cast, crew }: { cast: CreditGroups; crew: CreditGroups }) {
+  const [query, setQuery] = useState('');
+  const titleQuery = query.trim().toLowerCase();
+
+  const matchesTitle = ([, { credit }]: CreditGroups[number]) =>
+    (credit.media_type === 'movie' ? credit.title : credit.name).toLowerCase().includes(titleQuery);
+
+  const appearances = cast.filter(matchesTitle);
+  const crewCredits = crew.filter(matchesTitle);
+  const resultCount = appearances.length + crewCredits.length;
+
+  return (
+    <section className="mt-12 flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold text-foreground">Filmography</h2>
+        <InputGroup className="w-full sm:w-64">
+          <InputGroupAddon>
+            <SearchIcon aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            aria-label="Filter filmography by title"
+            placeholder="Filter by title"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </InputGroup>
+      </div>
+      <output className={resultCount === 0 ? 'text-sm text-muted-foreground' : 'sr-only'}>
+        {resultCount === 0
+          ? 'No credits match that title.'
+          : titleQuery && `${resultCount} matching ${resultCount === 1 ? 'credit' : 'credits'}`}
+      </output>
+      <FilmographyGroup title="Appearances" credits={appearances} rolePrefix="as " />
+      <FilmographyGroup title="Crew" credits={crewCredits} />
+    </section>
+  );
+}
+
+function FilmographyGroup({
+  title,
+  credits,
+  rolePrefix = '',
+}: {
+  title: string;
+  credits: CreditGroups;
+  rolePrefix?: string;
+}) {
+  if (credits.length === 0) return null;
+
+  return (
+    <div>
+      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+      <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
+        {credits.map(([mediaKey, { credit, roles }]) => {
+          const role = roles.length > 0 ? `${rolePrefix}${roles.join(' / ')}` : undefined;
+
+          return (
+            <li key={mediaKey} className="min-w-0">
+              <CreditCard credit={credit} showBadge />
+              {role && (
+                <div title={role} className="mt-1 line-clamp-1 text-center text-xs font-medium text-muted-foreground">
+                  {role}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

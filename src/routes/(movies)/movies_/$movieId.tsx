@@ -17,15 +17,21 @@ import { Fragment } from 'react';
 import {
   CertificationBadge,
   DetailBackdrop,
-  DetailCarousels,
+  DetailCredits,
   DetailFacts,
   DetailHeader,
+  DetailKeyPeople,
+  DetailKeywords,
   DetailMeta,
+  DetailMetaItem,
+  DetailOverview,
+  DetailRelatedTitles,
   DetailTitle,
   FilterLink,
   FilterLinkList,
   GenreBadges,
-  KeywordBadges,
+  TrailerButton,
+  ViewCastLink,
 } from '@/components/detail-page';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
@@ -37,6 +43,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate } from '@/lib/date';
+import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
 import { cn, formatCurrency, formatMinutesToHHMM } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
@@ -140,34 +147,38 @@ function Movie() {
     <PaddedLayout>
       {movie.backdrop_path && <DetailBackdrop src={movie.backdrop_path} alt={`backdrop for ${movie.title}`} />}
 
-      <div className="flex flex-col justify-between gap-16 md:flex-row">
+      <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
         <DetailHeader
           poster={movie.poster_path}
           posterAlt={`movie poster for ${movie.title}`}
           fallbackIcon={FilmIcon}
           transitionName={`movie-poster-${movie.id}`}
+          posterAccessory={<TrailerButton trailer={movie.trailer} />}
         >
           <DetailTitle title={movie.title} date={movie.release_date} />
           <DetailMeta>
             {certification && <CertificationBadge>{certification}</CertificationBadge>}
             {movie.runtime != null && movie.runtime > 0 && (
-              <div className="flex items-center gap-1">
-                <ClockIcon className="size-4 text-muted-foreground" />
-                <span className="font-mono text-xs whitespace-nowrap text-foreground tabular-nums">
-                  {formatMinutesToHHMM(movie.runtime)}
-                </span>
-              </div>
+              <DetailMetaItem icon={ClockIcon} tooltip="Runtime">
+                {formatMinutesToHHMM(movie.runtime)}
+              </DetailMetaItem>
             )}
             <GenreBadges to="/movies" genres={movie.genres} />
           </DetailMeta>
           {movie.tagline && (
             <p className="mt-4 text-center text-muted-foreground italic md:text-left">&quot;{movie.tagline}&quot;</p>
           )}
-          {movie.overview && <p className="mt-4 text-balance text-muted-foreground md:text-left">{movie.overview}</p>}
-          <KeywordBadges to="/movies" keywords={movie.keywords.keywords} />
+          {movie.overview && <DetailOverview>{movie.overview}</DetailOverview>}
+          <DetailKeyPeople
+            rows={[
+              { label: movie.directors.length > 1 ? 'Directors' : 'Director', people: movie.directors },
+              { label: movie.writers.length > 1 ? 'Writers' : 'Writer', people: movie.writers },
+            ]}
+          />
+          <ViewCastLink hasCast={movie.credits.cast.length > 0} />
         </DetailHeader>
 
-        <div className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
+        <aside aria-label="Movie details" className="flex min-w-0 flex-col gap-2">
           {movie.belongs_to_collection && (
             <Card className="relative flex items-center justify-between gap-3 overflow-hidden px-4 py-3">
               {movie.belongs_to_collection.backdrop_path && (
@@ -192,7 +203,7 @@ function Movie() {
             </Card>
           )}
           <DetailFacts
-            ratings={
+            header={
               <RatingsBar
                 imdbId={movie.imdb_id}
                 voteAverage={movie.vote_average}
@@ -202,12 +213,14 @@ function Movie() {
               />
             }
             facts={facts}
+            links={buildExternalLinks(movie.external_ids, 'title', movie.homepage)}
           />
-        </div>
+          <DetailKeywords to="/movies" keywords={movie.keywords.keywords} />
+        </aside>
       </div>
 
-      <DetailCarousels
-        credits={movie.credits}
+      <DetailCredits credits={movie.credits} />
+      <DetailRelatedTitles
         recommendations={movie.recommendations.results}
         similar={movie.similar.results}
         renderCard={(item) => <MovieCard movie={item} />}

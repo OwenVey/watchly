@@ -2,29 +2,48 @@ import { Accordion } from '@base-ui/react/accordion';
 import type { LanguageISO6391 } from '@lorenzopant/tmdb';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { ChevronDownIcon, ImageIcon, RotateCwIcon, StarIcon, TvIcon } from 'lucide-react';
+import {
+  CalendarRangeIcon,
+  ChevronDownIcon,
+  ImageIcon,
+  LayersIcon,
+  RotateCwIcon,
+  StarIcon,
+  TvIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import {
   CertificationBadge,
   DetailBackdrop,
-  DetailCarousels,
+  DetailCredits,
   DetailFacts,
   DetailHeader,
+  DetailKeyPeople,
+  DetailKeywords,
   DetailMeta,
+  DetailMetaItem,
+  DetailOverview,
+  DetailRelatedTitles,
   DetailTitle,
   FilterLink,
   FilterLinkList,
   GenreBadges,
-  KeywordBadges,
+  TrailerButton,
+  ViewCastLink,
 } from '@/components/detail-page';
 import { PaddedLayout } from '@/components/padded-layout';
 import { RatingsBar } from '@/components/ratings-bar';
 import { SeriesCard } from '@/components/series-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { getSeriesDetails } from '@/lib/api.functions';
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
-import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
+import { formatCalendarDate, formatCalendarYear, formatYearRange, parseCalendarYear } from '@/lib/date';
+import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
@@ -53,6 +72,11 @@ function Series() {
   const studios = series.production_companies ?? [];
   const networks = series.networks ?? [];
 
+  const seasonCount = series.seasons?.length ?? 0;
+  const firstYear = parseCalendarYear(series.first_air_date);
+  const lastYear = series.in_production ? undefined : parseCalendarYear(series.last_air_date);
+  const yearsOnAir = firstYear === undefined ? undefined : formatYearRange(firstYear, lastYear);
+
   const nextEpisode = series.next_episode_to_air;
   const nextEpisodeTitle = nextEpisode?.name?.trim();
   const nextEpisodeNumber = [
@@ -66,16 +90,6 @@ function Series() {
   const facts = [
     { label: 'Status', value: series.status },
     { label: 'First Air Date', value: series.first_air_date && formatCalendarDate(series.first_air_date) },
-    {
-      label: 'Next Episode',
-      value: (nextEpisodeTitle || nextEpisodeNumber || nextEpisodeDate) && (
-        <div className="flex flex-col gap-1 wrap-anywhere">
-          {nextEpisodeTitle && <span className="font-medium text-foreground">{nextEpisodeTitle}</span>}
-          {nextEpisodeNumber && <span className="text-xs">{nextEpisodeNumber}</span>}
-          {nextEpisodeDate && <span>{formatCalendarDate(nextEpisodeDate)}</span>}
-        </div>
-      ),
-    },
     {
       label: 'Episode Runtime',
       value:
@@ -106,97 +120,67 @@ function Series() {
     <PaddedLayout>
       {series.backdrop_path && <DetailBackdrop src={series.backdrop_path} alt={`backdrop for ${series.name}`} />}
 
-      <div className="flex flex-col justify-between gap-16 md:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
-          <DetailHeader
-            poster={series.poster_path}
-            posterAlt={`series poster for ${series.name}`}
-            fallbackIcon={TvIcon}
-            transitionName={`series-poster-${series.id}`}
-          >
-            <DetailTitle title={series.name} date={series.first_air_date} />
-            <DetailMeta>
-              {series.content_rating && <CertificationBadge>{series.content_rating}</CertificationBadge>}
-              <div className="font-mono text-xs whitespace-nowrap text-foreground tabular-nums">
-                {series.seasons?.length ?? 0} {(series.seasons?.length ?? 0) === 1 ? 'Season' : 'Seasons'}
-              </div>
-              <GenreBadges to="/series" genres={series.genres} />
-            </DetailMeta>
-            {series.overview && (
-              <p className="mt-4 text-balance text-muted-foreground md:text-left">{series.overview}</p>
+      <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+        <DetailHeader
+          poster={series.poster_path}
+          posterAlt={`series poster for ${series.name}`}
+          fallbackIcon={TvIcon}
+          transitionName={`series-poster-${series.id}`}
+          posterAccessory={<TrailerButton trailer={series.trailer} />}
+        >
+          <DetailTitle title={series.name} date={series.first_air_date} />
+          <DetailMeta>
+            {series.content_rating && <CertificationBadge>{series.content_rating}</CertificationBadge>}
+            {seasonCount > 0 && (
+              <DetailMetaItem
+                icon={LayersIcon}
+                tooltip={
+                  series.number_of_episodes > 0
+                    ? `${series.number_of_episodes} ${series.number_of_episodes === 1 ? 'episode' : 'episodes'}`
+                    : undefined
+                }
+              >
+                {seasonCount} {seasonCount === 1 ? 'Season' : 'Seasons'}
+              </DetailMetaItem>
             )}
-            <KeywordBadges to="/series" keywords={series.keywords.results} />
-          </DetailHeader>
+            {yearsOnAir && (
+              <DetailMetaItem icon={CalendarRangeIcon} tooltip="Years on air">
+                {yearsOnAir}
+              </DetailMetaItem>
+            )}
+            <GenreBadges to="/series" genres={series.genres} />
+          </DetailMeta>
+          {series.overview && <DetailOverview>{series.overview}</DetailOverview>}
+          <DetailKeyPeople rows={[{ label: 'Created by', people: series.created_by }]} />
+          <ViewCastLink hasCast={series.credits.cast.length > 0} />
+        </DetailHeader>
+        <div className="flex min-w-0 flex-col gap-8">
+          {(nextEpisodeTitle || nextEpisodeNumber || nextEpisodeDate) && (
+            <Card className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
+              <div className="min-w-0">
+                <h2 className="font-semibold text-foreground">Next episode</h2>
+                {nextEpisodeTitle && <p className="wrap-anywhere text-muted-foreground">{nextEpisodeTitle}</p>}
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-2 text-muted-foreground tabular-nums">
+                {nextEpisodeNumber && <span>{nextEpisodeNumber}</span>}
+                {nextEpisodeDate && (
+                  <time dateTime={nextEpisodeDate} className="font-medium text-foreground">
+                    {formatCalendarDate(nextEpisodeDate)}
+                  </time>
+                )}
+              </div>
+            </Card>
+          )}
           {series.seasons && series.seasons.length > 0 && (
-            <div>
-              <h2 className="text-2xl leading-tight font-semibold text-foreground">Seasons</h2>
-              <Accordion.Root key={series.id} multiple className="mt-3 flex flex-col gap-2">
-                {series.seasons.map((season) => (
-                  <Accordion.Item
-                    key={season.id}
-                    value={season.season_number.toString()}
-                    disabled={season.episode_count === 0}
-                  >
-                    <Accordion.Header>
-                      <Accordion.Trigger className="group flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
-                        <div className="flex min-w-0 flex-1 gap-4">
-                          {season.poster_path ? (
-                            <img
-                              loading="lazy"
-                              decoding="async"
-                              className="aspect-2/3 w-12 shrink-0 self-start rounded-md object-cover shadow-lg"
-                              width={48}
-                              height={72}
-                              src={season.poster_path}
-                              alt={`season poster of ${season.name}`}
-                            />
-                          ) : (
-                            <div className="grid aspect-2/3 w-12 shrink-0 place-items-center self-start rounded-md bg-card shadow-lg">
-                              <ImageIcon className="size-6 text-muted-foreground" />
-                            </div>
-                          )}
-                          <div className="min-w-0 flex-1 text-left">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
-                              <Badge variant="secondary" className="font-mono tabular-nums">
-                                <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-                                {voteAverageToPercentage(season.vote_average)}
-                              </Badge>
-                            </div>
-                            <div className="text-sm font-medium text-muted-foreground tabular-nums">
-                              {season.air_date && `${formatCalendarYear(season.air_date)} ⋅ `}
-                              {season.episode_count} {season.episode_count === 1 ? 'Episode' : 'Episodes'}
-                            </div>
-                            {season.overview && (
-                              <p className="mt-2 line-clamp-1 text-sm text-muted-foreground italic">
-                                {season.overview}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <ChevronDownIcon
-                          className="mr-2 shrink-0 text-muted-foreground transition-[rotate,color] duration-200 ease-[var(--ease-out)] group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
-                          aria-hidden
-                        />
-                      </Accordion.Trigger>
-                    </Accordion.Header>
-                    <Accordion.Panel className="rounded-b-lg border-x border-b bg-card/50">
-                      <SeasonEpisodes
-                        seriesId={series.id}
-                        seasonNumber={season.season_number}
-                        episodeCount={season.episode_count}
-                      />
-                    </Accordion.Panel>
-                  </Accordion.Item>
-                ))}
-              </Accordion.Root>
-            </div>
+            <SeriesSeasons key={series.id} seriesId={series.id} seasons={series.seasons} />
           )}
         </div>
-
-        <div className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
+        <aside
+          aria-label="Series details"
+          className="flex min-w-0 flex-col gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
           <DetailFacts
-            ratings={
+            header={
               <RatingsBar
                 imdbId={series.imdb_id}
                 voteAverage={series.vote_average}
@@ -205,17 +189,119 @@ function Series() {
               />
             }
             facts={facts}
+            links={buildExternalLinks(series.external_ids, 'title', series.homepage)}
           />
-        </div>
+          <DetailKeywords to="/series" keywords={series.keywords.results} />
+        </aside>
       </div>
 
-      <DetailCarousels
-        credits={series.credits}
+      <DetailCredits credits={series.credits} />
+      <DetailRelatedTitles
         recommendations={series.recommendations.results}
         similar={series.similar.results}
         renderCard={(item) => <SeriesCard series={item} />}
       />
     </PaddedLayout>
+  );
+}
+
+const SEASON_PICKER_MIN_COUNT = 6;
+
+type SeriesSeason = NonNullable<Awaited<ReturnType<typeof getSeriesDetails>>['seasons']>[number];
+
+function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: SeriesSeason[] }) {
+  const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
+  const [openSeasons, setOpenSeasons] = useState<string[]>([]);
+  const showPicker = seasons.length >= SEASON_PICKER_MIN_COUNT;
+  const visibleSeason = showPicker
+    ? (seasons.find((season) => season.season_number.toString() === selectedSeason) ??
+      seasons.find((season) => season.season_number > 0) ??
+      seasons[0])
+    : undefined;
+  const visibleSeasons = visibleSeason ? [visibleSeason] : seasons;
+
+  const handleSeasonSelect = (value: string | null) => {
+    setSelectedSeason(value);
+    const picked = seasons.find((season) => season.season_number.toString() === value);
+    setOpenSeasons(value && picked && picked.episode_count > 0 ? [value] : []);
+  };
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-2xl leading-tight font-semibold text-foreground">Seasons</h2>
+        {visibleSeason && (
+          <Select value={visibleSeason.season_number.toString()} onValueChange={handleSeasonSelect}>
+            <SelectTrigger aria-label="Choose a season" className="max-w-full">
+              <SelectValue>{visibleSeason.name}</SelectValue>
+            </SelectTrigger>
+            <SelectContent align="end" alignItemWithTrigger={false}>
+              <SelectGroup>
+                {seasons.map((season) => (
+                  <SelectItem key={season.id} value={season.season_number.toString()}>
+                    {season.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+      <Accordion.Root value={openSeasons} onValueChange={setOpenSeasons} multiple className="mt-3 flex flex-col gap-2">
+        {visibleSeasons.map((season) => (
+          <Accordion.Item key={season.id} value={season.season_number.toString()} disabled={season.episode_count === 0}>
+            <Accordion.Header>
+              <Accordion.Trigger className="group flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
+                <div className="flex min-w-0 flex-1 gap-4">
+                  {season.poster_path ? (
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-2/3 w-12 shrink-0 self-start rounded-md object-cover shadow-lg"
+                      width={48}
+                      height={72}
+                      src={season.poster_path}
+                      alt={`season poster of ${season.name}`}
+                    />
+                  ) : (
+                    <div className="grid aspect-2/3 w-12 shrink-0 place-items-center self-start rounded-md bg-card shadow-lg">
+                      <ImageIcon className="size-6 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
+                      <Badge variant="secondary" className="font-mono tabular-nums">
+                        <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+                        {voteAverageToPercentage(season.vote_average)}
+                      </Badge>
+                    </div>
+                    <div className="text-sm font-medium text-muted-foreground tabular-nums">
+                      {season.air_date && `${formatCalendarYear(season.air_date)} ⋅ `}
+                      {season.episode_count} {season.episode_count === 1 ? 'Episode' : 'Episodes'}
+                    </div>
+                    {season.overview && (
+                      <p className="mt-2 line-clamp-1 text-sm text-muted-foreground italic">{season.overview}</p>
+                    )}
+                  </div>
+                </div>
+                <ChevronDownIcon
+                  className="mr-2 shrink-0 text-muted-foreground transition-[rotate,color] duration-200 ease-out group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
+                  aria-hidden
+                />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel className="rounded-b-lg border-x border-b bg-card/50">
+              <SeasonEpisodes
+                seriesId={seriesId}
+                seasonNumber={season.season_number}
+                episodeCount={season.episode_count}
+              />
+            </Accordion.Panel>
+          </Accordion.Item>
+        ))}
+      </Accordion.Root>
+    </section>
   );
 }
 
