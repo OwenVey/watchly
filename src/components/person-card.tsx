@@ -47,13 +47,7 @@ export function PersonCard({ person, title, eager = false }: Props) {
             alt=""
             onError={() => setFailedImageSrc(profile)}
           />
-          <div
-            aria-hidden="true"
-            className={cn(
-              'pointer-events-none absolute inset-0 bg-black/30 group-focus-visible:transition-none',
-              cardRevealClass,
-            )}
-          />
+          <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 bg-black/30', cardRevealClass)} />
         </>
       ) : (
         <div className="absolute inset-0 grid place-items-center bg-muted">

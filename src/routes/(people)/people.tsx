@@ -5,7 +5,9 @@ import { DiscoveryResults } from '@/components/discovery-results';
 import { PersonCard } from '@/components/person-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
+import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
+import { cn } from '@/lib/utils';
 import { peopleQueryOptions } from '@/query-options';
 
 export const Route = createFileRoute('/(people)/people')({
@@ -18,11 +20,7 @@ export const Route = createFileRoute('/(people)/people')({
 });
 
 function PeopleGrid({ children }: { children: ReactNode }) {
-  return (
-    <ul className="grid w-full auto-rows-min grid-cols-2 gap-3 p-4 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] sm:gap-4 sm:px-5 sm:pb-5">
-      {children}
-    </ul>
-  );
+  return <ul className={cn('grid w-full auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES.medium)}>{children}</ul>;
 }
 
 function PeoplePending() {
