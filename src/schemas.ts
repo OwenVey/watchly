@@ -48,7 +48,10 @@ export const searchField = <Schema extends v.GenericSchema, Default extends v.In
 ) => v.optional(v.fallback(schema, defaultValue), defaultValue);
 
 const rangeBound = (max: number, defaultValue: number) =>
-  searchField(v.pipe(v.number(), v.minValue(1), v.maxValue(max)), defaultValue);
+  searchField(v.pipe(v.number(), v.minValue(0), v.maxValue(max)), defaultValue);
+
+/** Smallest rating increment the slider allows; the lower bound must stay one step below the max. */
+export const RATING_STEP = 0.5;
 
 export const cardViewEntries = {
   cardSize: searchField(v.picklist(['small', 'medium', 'large']), DEFAULT_CARD_VIEW.cardSize),
@@ -72,12 +75,13 @@ export function omitCardView<Search extends CardView>(search: Search): Omit<Sear
 }
 
 const discoveryEntries = {
-  ratingMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax - 1, DEFAULT_DISCOVERY_SEARCH.ratingMin),
+  ratingMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax - RATING_STEP, DEFAULT_DISCOVERY_SEARCH.ratingMin),
   ratingMax: rangeBound(DEFAULT_DISCOVERY_SEARCH.ratingMax, DEFAULT_DISCOVERY_SEARCH.ratingMax),
   voteCountMin: rangeBound(DEFAULT_DISCOVERY_SEARCH.voteCountMax - 1, DEFAULT_DISCOVERY_SEARCH.voteCountMin),
   voteCountMax: rangeBound(DEFAULT_DISCOVERY_SEARCH.voteCountMax, DEFAULT_DISCOVERY_SEARCH.voteCountMax),
   sortDir: searchField(v.picklist(['asc', 'desc']), DEFAULT_DISCOVERY_SEARCH.sortDir),
   genres: searchField(v.array(v.number()), DEFAULT_DISCOVERY_SEARCH.genres),
+  genresMatch: searchField(v.picklist(['any', 'all']), DEFAULT_DISCOVERY_SEARCH.genresMatch),
   keywords: searchField(OptionsSchema, DEFAULT_DISCOVERY_SEARCH.keywords),
   studios: searchField(OptionsSchema, DEFAULT_DISCOVERY_SEARCH.studios),
   originalLanguage: v.optional(v.picklist(Object.keys(LANGUAGES_MAP) as (keyof typeof LANGUAGES_MAP)[])),

@@ -357,3 +357,32 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
     },
   });
 });
+
+void test('trimWatchProviders drops rent/buy storefronts and resold channels', () => {
+  const provider = (provider_id: number, provider_name: string) => ({
+    provider_id,
+    provider_name,
+    logo_path: `/${provider_id}.jpg`,
+    display_priority: 0,
+    display_priorities: { US: provider_id },
+  });
+  const input = fixture<WatchProviderListResponse>({
+    results: [
+      provider(8, 'Netflix'),
+      provider(9, 'Amazon Prime Video'),
+      provider(10, 'Amazon Video'),
+      provider(2, 'Apple TV Store'),
+      provider(3, 'Google Play Movies'),
+      provider(1899, 'HBO Max Amazon Channel'),
+      provider(1854, 'AMC Plus Apple TV Channel'),
+      provider(633, 'AMC+ Roku Premium Channel'),
+      provider(2242, 'JustWatch TV Free'),
+      provider(350, 'Apple TV'),
+    ],
+  });
+
+  deepStrictEqual(
+    trimWatchProviders(input).results.map(({ provider_name }) => provider_name),
+    ['Netflix', 'Amazon Prime Video', 'Apple TV'],
+  );
+});

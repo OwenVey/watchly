@@ -1,25 +1,38 @@
 import { MovieReleaseTypeLabel, type MovieReleaseType } from '@lorenzopant/tmdb';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, getRouteApi, Outlet, useNavigate } from '@tanstack/react-router';
-import { DiscoveryDateRange, DiscoveryLayout, DiscoverySidebar } from '@/components/discovery-sidebar';
+import { DiscoveryDateRange, DiscoveryLayout, DiscoverySidebar, type ResultNoun } from '@/components/discovery-sidebar';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
 import MultiCombobox from '@/components/multi-combobox';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, MOVIE_GENRES_MAP } from '@/lib/constants';
+import { DEFAULT_MOVIE_SEARCH, MOVIE_FILTER_DEFAULTS, MOVIE_GENRES_MAP } from '@/lib/constants';
 import { countActiveFilters, formatMinutesToHHMM } from '@/lib/utils';
-import { movieWatchProvidersQueryOptions } from '@/query-options';
-import type { MovieSearchParams } from '@/schemas';
+import { movieQueryOptions, movieWatchProvidersQueryOptions } from '@/query-options';
+import { omitCardView, type MovieSearchParams } from '@/schemas';
 
 const MoviesRoute = getRouteApi('/(movies)/_sidebar/movies');
 const SORT_ITEMS = [
-  { value: null, label: 'Select sort' },
-  { value: 'vote_average', label: 'Rating' },
-  { value: 'primary_release_date', label: 'Release Date' },
-  { value: 'revenue', label: 'Revenue' },
   { value: 'popularity', label: 'Popularity' },
+  { value: 'vote_average', label: 'Rating' },
+  { value: 'vote_count', label: 'Vote count' },
+  { value: 'primary_release_date', label: 'Release date' },
+  { value: 'revenue', label: 'Revenue' },
   { value: 'title', label: 'Title' },
-  { value: 'vote_count', label: 'Vote Count' },
-] satisfies { value: MovieSearchParams['sort'] | null; label: string }[];
+] satisfies { value: MovieSearchParams['sort']; label: string }[];
 const RELEASE_TYPES = Object.entries(MovieReleaseTypeLabel).map(([value, label]) => ({ value, label }));
-const RESET_SEARCH = { ...DEFAULT_MOVIE_SEARCH, ...DEFAULT_CARD_VIEW };
+const RESULT_NOUN: ResultNoun = { one: 'movie', other: 'movies' };
+const RELEASE_FILTER_DEFAULTS = {
+  releasedAfter: DEFAULT_MOVIE_SEARCH.releasedAfter,
+  releasedBefore: DEFAULT_MOVIE_SEARCH.releasedBefore,
+  releaseTypes: DEFAULT_MOVIE_SEARCH.releaseTypes,
+  runtimeMin: DEFAULT_MOVIE_SEARCH.runtimeMin,
+  runtimeMax: DEFAULT_MOVIE_SEARCH.runtimeMax,
+};
+
+/** Total matches for the current filters, read from the same query the results grid loads. */
+function useMovieResultCount(search: MovieSearchParams) {
+  const { data } = useInfiniteQuery({ ...movieQueryOptions(omitCardView(search)), placeholderData: keepPreviousData });
+  return data?.pages[0]?.totalResults;
+}
 
 export const Route = createFileRoute('/(movies)/_sidebar')({
   loader: ({ context }) => context.queryClient.prefetchQuery(movieWatchProvidersQueryOptions),
@@ -27,9 +40,17 @@ export const Route = createFileRoute('/(movies)/_sidebar')({
 });
 
 function MoviesLayout() {
-  const cardSize = MoviesRoute.useSearch({ select: (search) => search.cardSize });
+  const search = MoviesRoute.useSearch();
+  const resultCount = useMovieResultCount(search);
+
   return (
-    <DiscoveryLayout cardSize={cardSize} sidebar={<MovieFilters />}>
+    <DiscoveryLayout
+      cardSize={search.cardSize}
+      activeFilterCount={countActiveFilters(search, MOVIE_FILTER_DEFAULTS)}
+      resultCount={resultCount}
+      resultNoun={RESULT_NOUN}
+      sidebar={<MovieFilters />}
+    >
       <Outlet />
     </DiscoveryLayout>
   );
@@ -39,6 +60,7 @@ function MovieFilters() {
   const search = MoviesRoute.useSearch();
   const navigate = useNavigate({ from: '/movies' });
   const updateSearch = (patch: Partial<MovieSearchParams>) => void navigate({ to: '/movies', search: patch });
+  const resultCount = useMovieResultCount(search);
 
   return (
     <DiscoverySidebar
@@ -48,38 +70,40 @@ function MovieFilters() {
       sortItems={SORT_ITEMS}
       genreLabels={MOVIE_GENRES_MAP}
       providerOptions={movieWatchProvidersQueryOptions}
-      activeFilterCount={countActiveFilters(search, DEFAULT_MOVIE_SEARCH)}
-      resetSearch={RESET_SEARCH}
-      dateRange={
-        <DiscoveryDateRange
-          label="Release Date"
-          accessiblePrefix="Released"
-          after={search.releasedAfter}
-          before={search.releasedBefore}
-          onAfterChange={(releasedAfter) => updateSearch({ releasedAfter })}
-          onBeforeChange={(releasedBefore) => updateSearch({ releasedBefore })}
-        />
-      }
-      runtime={
-        <FilterRangeSlider
-          label="Runtime"
-          value={[search.runtimeMin, search.runtimeMax]}
-          min={DEFAULT_MOVIE_SEARCH.runtimeMin}
-          max={DEFAULT_MOVIE_SEARCH.runtimeMax}
-          formatLabel={(value) => formatMinutesToHHMM(value ?? 0)}
-          onCommit={([runtimeMin, runtimeMax]) => updateSearch({ runtimeMin, runtimeMax })}
-        />
-      }
-      mediaFilters={
-        <MultiCombobox
-          label="Release Type"
-          placeholder="Select release types"
-          items={RELEASE_TYPES}
-          value={search.releaseTypes.map((value) => ({ value: String(value), label: MovieReleaseTypeLabel[value] }))}
-          onValueChange={(options) =>
-            updateSearch({ releaseTypes: options.map(({ value }) => Number(value) as MovieReleaseType) })
-          }
-        />
+      activeFilterCount={countActiveFilters(search, MOVIE_FILTER_DEFAULTS)}
+      resetSearch={MOVIE_FILTER_DEFAULTS}
+      resultCount={resultCount}
+      resultNoun={RESULT_NOUN}
+      releaseDefaults={RELEASE_FILTER_DEFAULTS}
+      releaseFilters={
+        <>
+          <DiscoveryDateRange
+            label="Release date"
+            accessiblePrefix="Released"
+            after={search.releasedAfter}
+            before={search.releasedBefore}
+            onAfterChange={(releasedAfter) => updateSearch({ releasedAfter })}
+            onBeforeChange={(releasedBefore) => updateSearch({ releasedBefore })}
+            onRangeChange={(releasedAfter, releasedBefore) => updateSearch({ releasedAfter, releasedBefore })}
+          />
+          <MultiCombobox
+            label="Release type"
+            placeholder="Any release type"
+            items={RELEASE_TYPES}
+            value={search.releaseTypes.map((value) => ({ value: String(value), label: MovieReleaseTypeLabel[value] }))}
+            onValueChange={(options) =>
+              updateSearch({ releaseTypes: options.map(({ value }) => Number(value) as MovieReleaseType) })
+            }
+          />
+          <FilterRangeSlider
+            label="Runtime"
+            value={[search.runtimeMin, search.runtimeMax]}
+            min={DEFAULT_MOVIE_SEARCH.runtimeMin}
+            max={DEFAULT_MOVIE_SEARCH.runtimeMax}
+            formatValue={formatMinutesToHHMM}
+            onCommit={([runtimeMin, runtimeMax]) => updateSearch({ runtimeMin, runtimeMax })}
+          />
+        </>
       }
     />
   );

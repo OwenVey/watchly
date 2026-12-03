@@ -28,6 +28,8 @@ export const CARD_GRID_SIZE_CLASSES: Record<CardSize, string> = {
 export const DEFAULT_DISCOVERY_SEARCH = {
   adult: false,
   genres: [] as number[],
+  /** `any` returns titles in at least one selected genre; `all` requires every selected genre. */
+  genresMatch: 'any',
   keywords: [] as Option[],
   originalLanguage: undefined,
   ratingMax: 10,
@@ -35,7 +37,7 @@ export const DEFAULT_DISCOVERY_SEARCH = {
   sort: 'popularity',
   sortDir: 'desc',
   studios: [] as Option[],
-  voteCountMax: 1000,
+  voteCountMax: 10_000,
   voteCountMin: 0,
   watchProviders: [] as number[],
 } as const;
@@ -57,6 +59,18 @@ export const DEFAULT_SERIES_SEARCH = {
   status: '',
   types: [] as DiscoverTVType[],
 } as const;
+
+/** Strips result ordering so only real filters are counted and reset. */
+function omitSort<Search extends { sort: unknown; sortDir: unknown }>({
+  sort: _sort,
+  sortDir: _sortDir,
+  ...filters
+}: Search): Omit<Search, 'sort' | 'sortDir'> {
+  return filters;
+}
+
+export const MOVIE_FILTER_DEFAULTS = omitSort(DEFAULT_MOVIE_SEARCH);
+export const SERIES_FILTER_DEFAULTS = omitSort(DEFAULT_SERIES_SEARCH);
 
 export const MOVIE_GENRES_MAP = {
   10_402: 'Music',

@@ -43,3 +43,15 @@ void test('discovery search defaults missing and invalid fields while keeping va
     status: '0',
   });
 });
+
+void test('discovery search accepts half-point ratings, genre matching and open-ended vote counts', () => {
+  const search = v.parse(MovieSearchSchema, { ratingMin: 7.5, ratingMax: 9.5, genresMatch: 'all', voteCountMin: 2500 });
+
+  strictEqual(search.ratingMin, 7.5);
+  strictEqual(search.ratingMax, 9.5);
+  strictEqual(search.genresMatch, 'all');
+  strictEqual(search.voteCountMin, 2500);
+  strictEqual(search.voteCountMax, DEFAULT_MOVIE_SEARCH.voteCountMax);
+  strictEqual(v.parse(MovieSearchSchema, { ratingMin: 10 }).ratingMin, DEFAULT_MOVIE_SEARCH.ratingMin);
+  strictEqual(v.parse(SeriesSearchSchema, { genresMatch: 'some' }).genresMatch, DEFAULT_SERIES_SEARCH.genresMatch);
+});

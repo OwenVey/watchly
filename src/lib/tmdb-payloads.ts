@@ -70,8 +70,20 @@ const trimCreditPreviews = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) =>
   trimCredits({ cast: cast.slice(0, MAX_CAROUSEL_ITEMS), crew: crew.slice(0, MAX_CAROUSEL_ITEMS) });
 
 /** Discover filters with `watch_region=US`, so only offer providers TMDB ranks for the US, ordered by their US priority. */
+/**
+ * Rent/buy storefronts whose logos duplicate a subscription service in the filter grid (Apple TV Store, Google Play
+ * Movies, Amazon Video).
+ */
+const STOREFRONT_PROVIDER_IDS = new Set([2, 3, 10]);
+/** Add-on channels resold through another platform, plus JustWatch's own promotional listings. */
+const RESOLD_CHANNEL_PATTERN = /(Amazon Channel|Apple TV Channel|Roku Premium Channel|^JustWatch\b)/i;
+
+const isStandaloneProvider = ({ provider_id, provider_name }: WatchProviderListResponse['results'][number]) =>
+  !STOREFRONT_PROVIDER_IDS.has(provider_id) && !RESOLD_CHANNEL_PATTERN.test(provider_name);
+
 export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
   results: results
+    .filter(isStandaloneProvider)
     .flatMap((provider) => {
       const priority = provider.display_priorities[US_REGION];
       return priority === undefined ? [] : [{ provider, priority }];

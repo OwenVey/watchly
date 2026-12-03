@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useId, type ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,6 +11,8 @@ type Props<Value extends string> = {
   placeholder: string;
   className?: string;
   onChange: (value: Value | null) => void;
+  /** Use `fixed` when the select sits in a sticky container, so the popup doesn't lag while the page scrolls. */
+  positionMethod?: ComponentProps<typeof SelectContent>['positionMethod'];
   /** Controls rendered next to the select, e.g. a sort direction toggle. */
   children?: ReactNode;
 };
@@ -21,6 +24,7 @@ export function LabeledSelect<Value extends string>({
   placeholder,
   className,
   onChange,
+  positionMethod,
   children,
 }: Props<Value>) {
   const id = useId();
@@ -33,7 +37,7 @@ export function LabeledSelect<Value extends string>({
           <SelectTrigger id={id} className="w-full">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent positionMethod={positionMethod}>
             {items.map((item) => (
               <SelectItem key={item.value ?? 'placeholder'} value={item.value}>
                 {item.label}

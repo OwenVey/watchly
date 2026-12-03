@@ -1,9 +1,9 @@
-import { Columns2Icon, Columns3Icon, Columns4Icon, EyeIcon } from 'lucide-react';
+import { CheckIcon, Columns2Icon, Columns3Icon, Columns4Icon, Settings2Icon } from 'lucide-react';
 import { useId } from 'react';
-import { LabeledSwitch } from '@/components/labeled-switch';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CardSize } from '@/lib/constants';
 
 const CARD_SIZE_OPTIONS = [
@@ -25,6 +25,15 @@ interface Props {
   showYears: boolean;
 }
 
+type CardDetail = 'title' | 'rating' | 'year';
+
+const CARD_DETAIL_OPTIONS = [
+  { label: 'Title', value: 'title' },
+  { label: 'Rating', value: 'rating' },
+  { label: 'Year', value: 'year' },
+] satisfies Array<{ label: string; value: CardDetail }>;
+
+/** Header button that opens card display settings: rarely changed, so kept out of the filter list. */
 export function CardViewOptions({
   cardSize,
   onCardSizeChange,
@@ -35,48 +44,83 @@ export function CardViewOptions({
   showRatings,
   showYears,
 }: Props) {
-  const cardSizeId = useId();
+  const id = useId();
+  const detailState: Record<CardDetail, { checked: boolean; onChange: (checked: boolean) => void }> = {
+    title: { checked: showNames, onChange: onShowNamesChange },
+    rating: { checked: showRatings, onChange: onShowRatingsChange },
+    year: { checked: showYears, onChange: onShowYearsChange },
+  };
+  const shownDetails = CARD_DETAIL_OPTIONS.filter(({ value }) => detailState[value].checked).map(({ value }) => value);
 
   return (
-    <section className="flex flex-col gap-3 border-b p-4" aria-labelledby={`${cardSizeId}-heading`}>
-      <h3 id={`${cardSizeId}-heading`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <EyeIcon className="size-5" />
-        View
-      </h3>
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button variant="outline" size="sm">
+            <Settings2Icon />
+            Display
+          </Button>
+        }
+      />
+      <PopoverContent align="end" positionMethod="fixed" className="w-76 gap-4 p-4">
+        <PopoverTitle className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+          Display
+        </PopoverTitle>
 
-      <div className="flex flex-col gap-1.5">
-        <Label id={`${cardSizeId}-label`}>Card size</Label>
-        <ToggleGroup
-          aria-labelledby={`${cardSizeId}-label`}
-          className="w-full"
-          spacing={0}
-          value={[cardSize]}
-          variant="outline"
-          onValueChange={(values) => {
-            const nextCardSize = values.at(-1);
-            if (nextCardSize && isCardSize(nextCardSize)) {
-              onCardSizeChange(nextCardSize);
-            }
-          }}
-        >
-          {CARD_SIZE_OPTIONS.map(({ icon: Icon, label, value }) => (
-            <Tooltip key={value}>
-              <TooltipTrigger
-                render={
-                  <ToggleGroupItem value={value} aria-label={label} className="flex-1">
-                    <Icon />
-                  </ToggleGroupItem>
+        <div className="flex flex-col gap-2">
+          <Label id={`${id}-size`}>Card size</Label>
+          <ToggleGroup
+            aria-labelledby={`${id}-size`}
+            className="w-full"
+            spacing={0}
+            size="default"
+            variant="outline"
+            value={[cardSize]}
+            onValueChange={(values) => {
+              const nextCardSize = values.at(-1);
+              if (nextCardSize && isCardSize(nextCardSize)) {
+                onCardSizeChange(nextCardSize);
+              }
+            }}
+          >
+            {CARD_SIZE_OPTIONS.map(({ icon: Icon, label, value }) => (
+              <ToggleGroupItem key={value} value={value} className="flex-1 gap-1.5">
+                <Icon />
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label id={`${id}-details`}>Show on cards</Label>
+          <ToggleGroup
+            aria-labelledby={`${id}-details`}
+            multiple
+            className="w-full"
+            spacing={0}
+            size="default"
+            variant="outline"
+            value={shownDetails}
+            onValueChange={(values) => {
+              // Only notify the detail that flipped, so one click triggers one navigation.
+              for (const { value } of CARD_DETAIL_OPTIONS) {
+                const isShown = values.includes(value);
+                if (isShown !== detailState[value].checked) {
+                  detailState[value].onChange(isShown);
                 }
-              />
-              <TooltipContent>{label}</TooltipContent>
-            </Tooltip>
-          ))}
-        </ToggleGroup>
-      </div>
-
-      <LabeledSwitch label="Show names" checked={showNames} onCheckedChange={onShowNamesChange} />
-      <LabeledSwitch label="Show ratings" checked={showRatings} onCheckedChange={onShowRatingsChange} />
-      <LabeledSwitch label="Show years" checked={showYears} onCheckedChange={onShowYearsChange} />
-    </section>
+              }
+            }}
+          >
+            {CARD_DETAIL_OPTIONS.map(({ label, value }) => (
+              <ToggleGroupItem key={value} value={value} className="group/detail flex-1 gap-1.5">
+                <CheckIcon className="hidden group-data-pressed/detail:block" />
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
