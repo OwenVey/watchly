@@ -1,7 +1,7 @@
 import { defineConfig } from 'oxfmt';
 
 export default defineConfig({
-  ignorePatterns: ['routeTree.gen.ts', 'env.d.ts'],
+  ignorePatterns: ['routeTree.gen.ts', 'env.d.ts', '.agents/skills/**', '.claude/skills/**'],
   jsdoc: true,
   printWidth: 120,
   singleQuote: true,

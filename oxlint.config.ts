@@ -1,6 +1,7 @@
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
+  ignorePatterns: ['.agents/skills/**', '.claude/skills/**'],
   env: {
     browser: true,
     builtin: true,
