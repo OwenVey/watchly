@@ -45,6 +45,12 @@ import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear, formatYearRange, parseCalendarYear } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
+import {
+  buildTmdbPosterSrcSet,
+  POSTER_CAROUSEL_SIZES,
+  SEASON_POSTER_SIZES,
+  SEASON_POSTER_SRCSET_WIDTHS,
+} from '@/lib/tmdb-images';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
@@ -199,7 +205,7 @@ function Series() {
       <DetailRelatedTitles
         recommendations={series.recommendations.results}
         similar={series.similar.results}
-        renderCard={(item) => <SeriesCard series={item} />}
+        renderCard={(item) => <SeriesCard series={item} sizes={POSTER_CAROUSEL_SIZES} />}
       />
     </PaddedLayout>
   );
@@ -248,58 +254,67 @@ function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: Serie
         )}
       </div>
       <Accordion.Root value={openSeasons} onValueChange={setOpenSeasons} multiple className="mt-3 flex flex-col gap-2">
-        {visibleSeasons.map((season) => (
-          <Accordion.Item key={season.id} value={season.season_number.toString()} disabled={season.episode_count === 0}>
-            <Accordion.Header>
-              <Accordion.Trigger className="group flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
-                <div className="flex min-w-0 flex-1 gap-4">
-                  {season.poster_path ? (
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-2/3 w-12 shrink-0 self-start rounded-md object-cover shadow-lg"
-                      width={48}
-                      height={72}
-                      src={season.poster_path}
-                      alt={`season poster of ${season.name}`}
-                    />
-                  ) : (
-                    <div className="grid aspect-2/3 w-12 shrink-0 place-items-center self-start rounded-md bg-card shadow-lg">
-                      <ImageIcon className="size-6 text-muted-foreground" />
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
-                      <Badge variant="secondary" className="font-mono tabular-nums">
-                        <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
-                        {voteAverageToPercentage(season.vote_average)}
-                      </Badge>
-                    </div>
-                    <div className="text-sm font-medium text-muted-foreground tabular-nums">
-                      {season.air_date && `${formatCalendarYear(season.air_date)} ⋅ `}
-                      {season.episode_count} {season.episode_count === 1 ? 'Episode' : 'Episodes'}
-                    </div>
-                    {season.overview && (
-                      <p className="mt-2 line-clamp-1 text-sm text-muted-foreground italic">{season.overview}</p>
+        {visibleSeasons.map((season) => {
+          const seasonPosterSrcSet = buildTmdbPosterSrcSet(season.poster_path, SEASON_POSTER_SRCSET_WIDTHS);
+          return (
+            <Accordion.Item
+              key={season.id}
+              value={season.season_number.toString()}
+              disabled={season.episode_count === 0}
+            >
+              <Accordion.Header>
+                <Accordion.Trigger className="group flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card p-2 backdrop-blur-xl transition-[border-color,background-color] duration-150 hover:border-accent hover:bg-muted data-panel-open:rounded-b-none! data-disabled:pointer-events-none">
+                  <div className="flex min-w-0 flex-1 gap-4">
+                    {season.poster_path ? (
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-2/3 w-12 shrink-0 self-start rounded-md object-cover shadow-lg"
+                        width={48}
+                        height={72}
+                        src={season.poster_path}
+                        srcSet={seasonPosterSrcSet}
+                        sizes={seasonPosterSrcSet ? SEASON_POSTER_SIZES : undefined}
+                        alt={`season poster of ${season.name}`}
+                      />
+                    ) : (
+                      <div className="grid aspect-2/3 w-12 shrink-0 place-items-center self-start rounded-md bg-card shadow-lg">
+                        <ImageIcon className="size-6 text-muted-foreground" />
+                      </div>
                     )}
+                    <div className="min-w-0 flex-1 text-left">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="text-lg font-semibold wrap-anywhere text-foreground">{season.name}</div>
+                        <Badge variant="secondary" className="font-mono tabular-nums">
+                          <StarIcon className="mr-1 size-3 text-muted-foreground" fill="currentColor" />
+                          {voteAverageToPercentage(season.vote_average)}
+                        </Badge>
+                      </div>
+                      <div className="text-sm font-medium text-muted-foreground tabular-nums">
+                        {season.air_date && `${formatCalendarYear(season.air_date)} ⋅ `}
+                        {season.episode_count} {season.episode_count === 1 ? 'Episode' : 'Episodes'}
+                      </div>
+                      {season.overview && (
+                        <p className="mt-2 line-clamp-1 text-sm text-muted-foreground italic">{season.overview}</p>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <ChevronDownIcon
-                  className="mr-2 shrink-0 text-muted-foreground transition-[rotate,color] duration-200 ease-out group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
-                  aria-hidden
+                  <ChevronDownIcon
+                    className="mr-2 shrink-0 text-muted-foreground transition-[rotate,color] duration-200 ease-out group-hover:text-foreground group-data-panel-open:rotate-180 in-data-disabled:hidden motion-reduce:transition-colors"
+                    aria-hidden
+                  />
+                </Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Panel className="rounded-b-lg border-x border-b bg-card/50">
+                <SeasonEpisodes
+                  seriesId={seriesId}
+                  seasonNumber={season.season_number}
+                  episodeCount={season.episode_count}
                 />
-              </Accordion.Trigger>
-            </Accordion.Header>
-            <Accordion.Panel className="rounded-b-lg border-x border-b bg-card/50">
-              <SeasonEpisodes
-                seriesId={seriesId}
-                seasonNumber={season.season_number}
-                episodeCount={season.episode_count}
-              />
-            </Accordion.Panel>
-          </Accordion.Item>
-        ))}
+              </Accordion.Panel>
+            </Accordion.Item>
+          );
+        })}
       </Accordion.Root>
     </section>
   );

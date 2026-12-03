@@ -33,7 +33,7 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
 
 function SeriesCards() {
   const deps = Route.useLoaderDeps();
-  const { showNames, showRatings, showYears } = Route.useSearch();
+  const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
 
   const resultsQuery = useSuspenseInfiniteQuery(seriesQueryOptions(deps));
 
@@ -42,7 +42,14 @@ function SeriesCards() {
       query={resultsQuery}
       emptyMessage={<DiscoveryEmptyState to="/series" noun="shows" resetSearch={SERIES_FILTER_DEFAULTS} />}
       renderCard={(series, eager) => (
-        <SeriesCard series={series} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
+        <SeriesCard
+          series={series}
+          cardSize={cardSize}
+          eager={eager}
+          showName={showNames}
+          showRating={showRatings}
+          showYear={showYears}
+        />
       )}
     />
   );

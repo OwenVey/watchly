@@ -95,11 +95,21 @@ function PortraitGallery({
   );
 }
 
-function CreditCard({ credit, showBadge = false }: { credit: PersonCredit; showBadge?: boolean }) {
+const KNOWN_FOR_POSTER_SIZES = '(min-width: 480px) 103px, calc((100vw - 4.25rem) / 4)';
+
+function CreditCard({
+  credit,
+  showBadge = false,
+  sizes,
+}: {
+  credit: PersonCredit;
+  showBadge?: boolean;
+  sizes?: string;
+}) {
   return credit.media_type === 'movie' ? (
-    <MovieCard movie={credit} showName={!showBadge} showBadge={showBadge} />
+    <MovieCard movie={credit} showName={!showBadge} showBadge={showBadge} sizes={sizes} />
   ) : (
-    <SeriesCard series={credit} showName={!showBadge} showBadge={showBadge} />
+    <SeriesCard series={credit} showName={!showBadge} showBadge={showBadge} sizes={sizes} />
   );
 }
 
@@ -215,7 +225,7 @@ function Person() {
               <ul className="mt-2 grid grid-cols-4 gap-3">
                 {knownFor.map((credit) => (
                   <li key={`${credit.media_type}-${credit.id}`} className="min-w-0">
-                    <CreditCard credit={credit} />
+                    <CreditCard credit={credit} sizes={KNOWN_FOR_POSTER_SIZES} />
                   </li>
                 ))}
               </ul>

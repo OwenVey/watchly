@@ -45,6 +45,7 @@ import { LANGUAGES_MAP } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
 import { pageHead } from '@/lib/head';
+import { POSTER_CAROUSEL_SIZES } from '@/lib/tmdb-images';
 import { cn, formatCurrency, formatMinutesToHHMM } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
 import { Route as CollectionIdRoute } from '@/routes/collections/$collectionId';
@@ -223,7 +224,7 @@ function Movie() {
       <DetailRelatedTitles
         recommendations={movie.recommendations.results}
         similar={movie.similar.results}
-        renderCard={(item) => <MovieCard movie={item} />}
+        renderCard={(item) => <MovieCard movie={item} sizes={POSTER_CAROUSEL_SIZES} />}
       />
     </PaddedLayout>
   );

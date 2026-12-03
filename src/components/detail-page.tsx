@@ -13,6 +13,7 @@ import { CarouselItem } from '@/components/ui/carousel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatCalendarYear } from '@/lib/date';
 import type { ExternalLink, ExternalLinkId } from '@/lib/external-links';
+import { buildTmdbPosterSrcSet, DETAIL_POSTER_SIZES, DETAIL_POSTER_SRCSET_WIDTHS } from '@/lib/tmdb-images';
 import type { TrimmedCredits } from '@/lib/tmdb-payloads';
 import { cn } from '@/lib/utils';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
@@ -77,6 +78,7 @@ export function DetailHeader({
   children,
 }: DetailHeaderProps) {
   const [failedImageSrc, setFailedImageSrc] = useState<string>();
+  const posterSrcSet = buildTmdbPosterSrcSet(poster, DETAIL_POSTER_SRCSET_WIDTHS);
 
   return (
     <div className="flex min-w-0 flex-col items-center gap-6 md:flex-row md:items-start">
@@ -89,6 +91,8 @@ export function DetailHeader({
             width={224}
             height={336}
             src={poster}
+            srcSet={posterSrcSet}
+            sizes={posterSrcSet ? DETAIL_POSTER_SIZES : undefined}
             alt={posterAlt}
             onError={() => setFailedImageSrc(poster)}
             style={transitionName ? { viewTransitionName: transitionName } : undefined}

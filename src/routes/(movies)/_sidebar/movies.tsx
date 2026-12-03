@@ -33,7 +33,7 @@ export const Route = createFileRoute('/(movies)/_sidebar/movies')({
 
 function MovieCards() {
   const deps = Route.useLoaderDeps();
-  const { showNames, showRatings, showYears } = Route.useSearch();
+  const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
 
   const resultsQuery = useSuspenseInfiniteQuery(movieQueryOptions(deps));
 
@@ -42,7 +42,14 @@ function MovieCards() {
       query={resultsQuery}
       emptyMessage={<DiscoveryEmptyState to="/movies" noun="movies" resetSearch={MOVIE_FILTER_DEFAULTS} />}
       renderCard={(movie, eager) => (
-        <MovieCard movie={movie} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
+        <MovieCard
+          movie={movie}
+          cardSize={cardSize}
+          eager={eager}
+          showName={showNames}
+          showRating={showRatings}
+          showYear={showYears}
+        />
       )}
     />
   );

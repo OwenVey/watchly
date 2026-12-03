@@ -105,7 +105,7 @@ function Trending() {
 }
 
 function TrendingResults() {
-  const { media, showNames, showRatings, showYears } = Route.useSearch();
+  const { cardSize, media, showNames, showRatings, showYears } = Route.useSearch();
   const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions(Route.useLoaderDeps()));
 
   return (
@@ -115,6 +115,7 @@ function TrendingResults() {
       renderCard={(result, eager) => (
         <MixedMediaCard
           media={result}
+          cardSize={cardSize}
           eager={eager}
           showBadge={media === 'all'}
           showName={showNames}

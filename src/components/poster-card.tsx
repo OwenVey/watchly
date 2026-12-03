@@ -2,12 +2,16 @@ import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { cardInteractionClass, cardRevealClass } from '@/components/card-interaction';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
+import type { CardSize } from '@/lib/constants';
 import { formatCalendarYear } from '@/lib/date';
+import { buildTmdbPosterSrcSet, POSTER_CARD_SIZES } from '@/lib/tmdb-images';
 import { cn, formatPosterRating } from '@/lib/utils';
 
 export type PosterCardOptions = {
+  cardSize?: CardSize;
   className?: string;
   eager?: boolean;
+  sizes?: string;
   showBadge?: boolean;
   showName?: boolean;
   showRating?: boolean;
@@ -45,8 +49,10 @@ export function PosterCard({
   overview,
   transitionName,
   media,
+  cardSize = 'medium',
   className,
   eager = false,
+  sizes,
   showBadge = false,
   showName = false,
   showRating = false,
@@ -56,6 +62,8 @@ export function PosterCard({
   const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
   const hasPoster = Boolean(poster) && failedImageSrc !== poster;
+  const posterSrcSet = hasPoster ? buildTmdbPosterSrcSet(poster) : undefined;
+  const posterSizes = posterSrcSet ? (sizes ?? POSTER_CARD_SIZES[cardSize]) : undefined;
   const badge = BADGES[media];
   const year = date ? formatCalendarYear(date) : undefined;
   const { score, votes } = formatPosterRating(rating, voteCount);
@@ -87,6 +95,8 @@ export function PosterCard({
           width={342}
           height={513}
           src={poster}
+          srcSet={posterSrcSet}
+          sizes={posterSizes}
           alt={`${badge.alt} ${title}`}
           onError={() => setFailedImageSrc(poster)}
           className="h-full w-full object-cover"
