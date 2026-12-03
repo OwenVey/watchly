@@ -1,9 +1,10 @@
-// will-change keeps each card on its own compositor layer at rest. Without it, Chromium on
-// Windows promotes the card to a GPU layer only while the scale animates and drops it
-// afterwards. The image and text are drawn by a different path each time, so they snap
-// by a pixel at the start and end of every hover.
+// The card's edge is a single inset ring on ::after (the card has no CSS border). It is 1px at
+// rest and 2px on hover or keyboard focus. One shape with the card's own radius means the edge
+// can't split at the corners, which is what happens when a border and a ring are stacked. The
+// ring is a box-shadow, so the card never changes size or moves; only the ring animates, which
+// avoids the pixel snapping and blur that a scale animation causes on Windows.
 export const cardInteractionClass =
-  'will-change-transform transition-[scale,border-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] hover:border-accent active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-white/10';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-border after:transition-[box-shadow] after:duration-200 after:ease-[var(--ease-out)] hover:after:ring-2 hover:after:ring-foreground/50 focus-visible:after:ring-2 focus-visible:after:ring-foreground/50';
 
 export const cardRevealClass =
   'opacity-0 transition-opacity duration-200 ease-[var(--ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100';
