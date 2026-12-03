@@ -30,7 +30,7 @@ export function PersonCard({ person, title, eager = false }: Props) {
         },
       }}
       className={cn(
-        'group relative isolate grid aspect-2/3 items-end overflow-hidden rounded-xl border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'group @container relative isolate grid aspect-2/3 items-end overflow-hidden rounded-xl border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         cardInteractionClass,
       )}
     >
@@ -59,11 +59,14 @@ export function PersonCard({ person, title, eager = false }: Props) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 -top-10 bottom-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgb(0_0_0/0.03)_10px,rgb(0_0_0/0.13)_24px,rgb(0_0_0/0.34)_40px,rgb(0_0_0/0.58)_56px,rgb(0_0_0/0.74)_76px,rgb(0_0_0/0.78))]"
         />
-        <div title={person.name} className="line-clamp-2 text-base leading-snug font-semibold wrap-anywhere text-white">
+        <div
+          title={person.name}
+          className="line-clamp-2 text-sm leading-snug font-semibold wrap-anywhere text-white @[10rem]:text-base"
+        >
           {person.name}
         </div>
         {title && (
-          <div title={title} className="line-clamp-2 text-sm leading-snug wrap-anywhere text-white/85">
+          <div title={title} className="line-clamp-2 text-xs leading-snug wrap-anywhere text-white/85 @[10rem]:text-sm">
             {title}
           </div>
         )}

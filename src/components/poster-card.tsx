@@ -65,7 +65,7 @@ export function PosterCard({
     <Link
       {...link}
       className={cn(
-        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-xl border bg-card',
+        'group @container relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-xl border bg-card',
         cardInteractionClass,
         className,
       )}
@@ -123,9 +123,15 @@ export function PosterCard({
           )}
         </div>
         <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && cardRevealClass)}>
-          {!showYear && year && <div className="text-xs font-medium text-white/70 tabular-nums">{year}</div>}
-          <div className="line-clamp-3 text-lg leading-6 font-bold text-balance wrap-anywhere text-white">{title}</div>
-          <div className="mt-1 line-clamp-5 text-xs leading-snug text-white/70">{overview}</div>
+          {!showYear && year && (
+            <div className="text-[11px] font-medium text-white/70 tabular-nums @[10rem]:text-xs">{year}</div>
+          )}
+          <div className="line-clamp-3 text-sm leading-[1.125rem] font-bold text-balance wrap-anywhere text-white @[10rem]:text-base @[10rem]:leading-5 @[12rem]:text-lg @[12rem]:leading-6">
+            {title}
+          </div>
+          <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70 @[10rem]:text-xs @[12rem]:line-clamp-5">
+            {overview}
+          </div>
         </div>
       </div>
     </Link>
