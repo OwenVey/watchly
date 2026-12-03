@@ -14,6 +14,7 @@ export function SeriesCard({ series, ...options }: Props) {
       date={series.first_air_date}
       poster={series.poster_path}
       rating={series.vote_average}
+      voteCount={series.vote_count}
       overview={series.overview}
       transitionName={`series-poster-${series.id}`}
     />

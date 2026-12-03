@@ -14,6 +14,7 @@ export function MovieCard({ movie, ...options }: Props) {
       date={movie.release_date}
       poster={movie.poster_path}
       rating={movie.vote_average}
+      voteCount={movie.vote_count}
       overview={movie.overview}
       transitionName={`movie-poster-${movie.id}`}
     />
