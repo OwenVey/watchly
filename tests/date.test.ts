@@ -8,6 +8,7 @@ import {
   formatCalendarDate,
   formatCalendarYear,
   formatNumericCalendarDate,
+  formatYearRange,
 } from '../src/lib/date.ts';
 
 void test('formats the calendar portion of an ISO timestamp', () => {
@@ -50,4 +51,10 @@ void test('orders ISO timestamps chronologically', () => {
   strictEqual(compareIsoDates('2026-08-09T13:00:00Z', '2026-08-09T12:00:00Z'), 1);
   strictEqual(compareIsoDates('2026-08-09', '2026-08-09'), 0);
   strictEqual(compareIsoDates('2026-08-09T12:00:00+02:00', '2026-08-09T11:00:00Z'), -1);
+});
+
+void test('formats year ranges, collapsing single years and open-ended ranges', () => {
+  strictEqual(formatYearRange(2008, 2013), '2008–2013');
+  strictEqual(formatYearRange(2019, 2019), '2019');
+  strictEqual(formatYearRange(2022), '2022–present');
 });

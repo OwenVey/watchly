@@ -137,7 +137,7 @@ export function PosterCard({
           {!showYear && year && (
             <div className="font-mono text-[11px] text-white/70 tabular-nums @[10rem]:text-xs">{year}</div>
           )}
-          <div className="line-clamp-3 font-heading text-sm leading-[1.125rem] font-bold tracking-tight text-balance wrap-anywhere text-white @[10rem]:text-base @[10rem]:leading-5 @[12rem]:text-lg @[12rem]:leading-6">
+          <div className="line-clamp-3 font-heading text-sm leading-4.5 font-bold tracking-tight text-balance wrap-anywhere text-white @[10rem]:text-base @[10rem]:leading-5 @[12rem]:text-lg @[12rem]:leading-6">
             {title}
           </div>
           <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70 @[10rem]:text-xs @[12rem]:line-clamp-5">

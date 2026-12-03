@@ -8,6 +8,7 @@ import type {
 } from '@lorenzopant/tmdb';
 import { MAX_CAROUSEL_ITEMS } from '../src/lib/constants.ts';
 import {
+  pickTrailer,
   trimCredits,
   trimMovieDetails,
   trimPersonDetails,
@@ -15,11 +16,13 @@ import {
   trimWatchProviders,
 } from '../src/lib/tmdb-payloads.ts';
 
-type MovieDetails = MovieDetailsWithAppends<['recommendations', 'similar', 'credits', 'release_dates', 'keywords']>;
-type SeriesDetails = TVDetailsWithAppends<
-  ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings']
+type MovieDetails = MovieDetailsWithAppends<
+  ['recommendations', 'similar', 'credits', 'release_dates', 'keywords', 'external_ids', 'videos']
 >;
-type PersonDetails = PersonDetailsWithAppends<['combined_credits']>;
+type SeriesDetails = TVDetailsWithAppends<
+  ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings', 'videos']
+>;
+type PersonDetails = PersonDetailsWithAppends<['combined_credits', 'external_ids', 'images']>;
 
 // Fixtures only spell out the fields under test; the trimmers never read the rest.
 const fixture = <T>(partial: Record<string, unknown>) => partial as unknown as T;
@@ -138,6 +141,9 @@ void test('trimMovieDetails derives US release dates and projects credits and ca
       vote_count: 35000,
       poster_path: '/poster.jpg',
       backdrop_path: null,
+      homepage: 'https://inception.example',
+      external_ids: { imdb_id: 'tt1375666', instagram_id: 'inception', wikidata_id: 'Q25188' },
+      videos: { results: [{ site: 'YouTube', type: 'Trailer', official: true, key: 'YoHD9XEInc0', name: 'Trailer' }] },
       belongs_to_collection: null,
       genres: [{ id: 28, name: 'Action' }],
       production_countries: [{ iso_3166_1: 'US', name: 'United States of America' }],
@@ -186,6 +192,11 @@ void test('trimMovieDetails derives US release dates and projects credits and ca
     vote_count: 35000,
     poster_path: '/poster.jpg',
     backdrop_path: null,
+    homepage: 'https://inception.example',
+    external_ids: { imdb_id: 'tt1375666', instagram_id: 'inception', twitter_id: undefined, facebook_id: undefined },
+    trailer: { key: 'YoHD9XEInc0', name: 'Trailer' },
+    directors: [{ id: 525, name: 'Christopher Nolan' }],
+    writers: [],
     belongs_to_collection: null,
     genres: [{ id: 28, name: 'Action' }],
     production_countries: [{ name: 'United States of America' }],
@@ -209,12 +220,15 @@ void test('trimMovieDetails returns no release dates when TMDB has no US entry',
         results: [{ iso_3166_1: 'FR', release_dates: [{ certification: '', release_date: '2010-07-21', type: 3 }] }],
       },
       credits: { cast: [], crew: [] },
+      external_ids: {},
+      videos: { results: [] },
       recommendations: { results: [] },
       similar: { results: [] },
     }),
   );
 
   deepStrictEqual(trimmed.us_release_dates, []);
+  deepStrictEqual(trimmed.trailer, undefined);
 });
 
 void test('trimSeriesDetails derives US content rating and flattens single-use nested fields', () => {
@@ -230,7 +244,13 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
     vote_count: 14000,
     poster_path: '/bb.jpg',
     backdrop_path: '/bbb.jpg',
-    external_ids: { imdb_id: 'tt0903747', tvdb_id: 81189 },
+    homepage: 'https://www.amc.com/shows/breaking-bad',
+    last_air_date: '2013-09-29',
+    in_production: false,
+    number_of_episodes: 62,
+    created_by: [{ id: 66633, credit_id: 'cb', name: 'Vince Gilligan', gender: 2, profile_path: '/v.jpg' }],
+    videos: { results: [] },
+    external_ids: { imdb_id: 'tt0903747', tvdb_id: 81189, twitter_id: 'BreakingBad' },
     episode_run_time: [45, 47],
     next_episode_to_air: null,
     content_ratings: {
@@ -273,7 +293,14 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
     vote_count: 14000,
     poster_path: '/bb.jpg',
     backdrop_path: '/bbb.jpg',
+    homepage: 'https://www.amc.com/shows/breaking-bad',
+    last_air_date: '2013-09-29',
+    in_production: false,
+    number_of_episodes: 62,
     imdb_id: 'tt0903747',
+    external_ids: { imdb_id: 'tt0903747', instagram_id: undefined, twitter_id: 'BreakingBad', facebook_id: undefined },
+    trailer: undefined,
+    created_by: [{ id: 66633, name: 'Vince Gilligan' }],
     episode_run_time: 45,
     next_episode_to_air: undefined,
     content_rating: 'TV-MA',
@@ -315,6 +342,34 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
   deepStrictEqual(upcoming.next_episode_to_air, nextEpisode);
 });
 
+void test('pickTrailer prefers official YouTube trailers over unofficial ones and teasers', () => {
+  const video = (key: string, type: string, official: boolean, site = 'YouTube') => ({
+    key,
+    name: key,
+    type,
+    official,
+    site,
+  });
+  const pickFrom = (...results: ReturnType<typeof video>[]) =>
+    pickTrailer(fixture<Parameters<typeof pickTrailer>[0]>({ results }));
+
+  deepStrictEqual(
+    pickFrom(
+      video('teaser', 'Teaser', true),
+      video('fan', 'Trailer', false),
+      video('vimeo', 'Trailer', true, 'Vimeo'),
+      video('clip', 'Clip', true),
+      video('official', 'Trailer', true),
+    ),
+    { key: 'official', name: 'official' },
+  );
+  deepStrictEqual(pickFrom(video('teaser', 'Teaser', true), video('clip', 'Clip', true)), {
+    key: 'teaser',
+    name: 'teaser',
+  });
+  deepStrictEqual(pickFrom(video('clip', 'Clip', true)), undefined);
+});
+
 void test('trimPersonDetails projects combined credits to card fields plus role', () => {
   const trimmed = trimPersonDetails(
     fixture<PersonDetails>({
@@ -325,7 +380,12 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
       birthday: '1974-11-11',
       place_of_birth: 'Los Angeles',
       biography: 'Actor',
-      also_known_as: ['Leo'],
+      deathday: undefined,
+      known_for_department: 'Acting',
+      homepage: 'https://example.com',
+      also_known_as: ['Leo', 'Leo D.', 'Lenny', 'L. DiCaprio'],
+      external_ids: { imdb_id: 'nm0000138', instagram_id: 'leonardodicaprio', wikidata_id: 'Q38111' },
+      images: { profiles: [{ file_path: '/a.jpg' }, { file_path: '/b.jpg' }] },
       combined_credits: {
         cast: [
           {
@@ -336,10 +396,26 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
             backdrop_path: '/bd.jpg',
             credit_id: 'a',
           },
-          { ...UNUSED, ...seriesCard, media_type: 'tv', character: 'Himself', credit_id: 'b', episode_count: 1 },
+          {
+            ...UNUSED,
+            ...seriesCard,
+            media_type: 'tv',
+            character: 'Himself',
+            credit_id: 'b',
+            episode_count: 1,
+            first_credit_air_date: '2016-04-01',
+          },
         ],
         crew: [
-          { ...UNUSED, ...movieCard, media_type: 'movie', job: 'Producer', department: 'Production', credit_id: 'c' },
+          {
+            ...UNUSED,
+            ...movieCard,
+            media_type: 'movie',
+            job: 'Producer',
+            department: 'Production',
+            backdrop_path: '/bd.jpg',
+            credit_id: 'c',
+          },
         ],
       },
     }),
@@ -352,12 +428,31 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
     birthday: '1974-11-11',
     place_of_birth: 'Los Angeles',
     biography: 'Actor',
+    deathday: undefined,
+    known_for_department: 'Acting',
+    homepage: 'https://example.com',
+    also_known_as: ['Leo', 'Leo D.', 'Lenny'],
+    external_ids: {
+      imdb_id: 'nm0000138',
+      instagram_id: 'leonardodicaprio',
+      twitter_id: undefined,
+      tiktok_id: undefined,
+      youtube_id: undefined,
+      facebook_id: undefined,
+    },
+    profile_images: ['/a.jpg', '/b.jpg'],
     combined_credits: {
       cast: [
         { ...movieCard, media_type: 'movie', character: 'Cooper', backdrop_path: '/bd.jpg' },
-        { ...seriesCard, media_type: 'tv', character: 'Himself', backdrop_path: undefined },
+        {
+          ...seriesCard,
+          media_type: 'tv',
+          character: 'Himself',
+          backdrop_path: undefined,
+          first_credit_air_date: '2016-04-01',
+        },
       ],
-      crew: [{ ...movieCard, media_type: 'movie', job: 'Producer' }],
+      crew: [{ ...movieCard, media_type: 'movie', job: 'Producer', backdrop_path: '/bd.jpg' }],
     },
   });
 });

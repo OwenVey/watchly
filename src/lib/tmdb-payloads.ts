@@ -2,12 +2,16 @@ import type {
   Cast,
   Crew,
   MovieDetailsWithAppends,
+  MovieExternalIDs,
   MovieResultItem,
   PersonCombinedCastCredit,
   PersonCombinedCrewCredit,
   PersonDetailsWithAppends,
+  PersonExternalIDs,
   PersonResultItem,
   TVDetailsWithAppends,
+  TVExternalIDs,
+  VideoResults,
   TVSeriesResultItem,
   WatchProviderListResponse,
 } from '@lorenzopant/tmdb';
@@ -69,6 +73,34 @@ export type TrimmedCredits = ReturnType<typeof trimCredits>;
 const trimCreditPreviews = ({ cast, crew }: { cast: Cast[]; crew: Crew[] }) =>
   trimCredits({ cast: cast.slice(0, MAX_CAROUSEL_ITEMS), crew: crew.slice(0, MAX_CAROUSEL_ITEMS) });
 
+const MAX_KEY_CREW = 3;
+const DIRECTOR_JOBS = new Set(['Director']);
+const WRITER_JOBS = new Set(['Screenplay', 'Writer', 'Teleplay']);
+
+/** Distinct people holding any of `jobs`, in billing order; read from the full crew before it is cut to a preview. */
+const pickCrew = (crew: Crew[], jobs: ReadonlySet<string>) => {
+  const people = new Map<number, { id: number; name: string }>();
+  for (const member of crew) {
+    if (jobs.has(member.job) && !people.has(member.id)) people.set(member.id, idAndName(member));
+  }
+  return Array.from(people.values()).slice(0, MAX_KEY_CREW);
+};
+
+const YOUTUBE_SITE = 'YouTube';
+const TRAILER_TYPES = ['Trailer', 'Teaser'];
+
+/** Best YouTube trailer: official trailers first, then any trailer, then teasers. */
+export const pickTrailer = ({ results }: VideoResults) => {
+  const candidates = results.filter((video) => video.site === YOUTUBE_SITE && TRAILER_TYPES.includes(video.type));
+  const score = (video: (typeof candidates)[number]) =>
+    TRAILER_TYPES.indexOf(video.type) * 2 + (video.official ? 0 : 1);
+  const [best] = candidates.sort((a, b) => score(a) - score(b));
+  return best ? pick(best, ['key', 'name']) : undefined;
+};
+
+const trimTitleExternalIds = (ids: MovieExternalIDs | TVExternalIDs) =>
+  pick(ids, ['imdb_id', 'instagram_id', 'twitter_id', 'facebook_id']);
+
 /**
  * Rent/buy storefronts whose logos duplicate a subscription service in the filter grid (Apple TV Store, Google Play
  * Movies, Amazon Video).
@@ -95,7 +127,9 @@ export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
 });
 
 export const trimMovieDetails = (
-  movie: MovieDetailsWithAppends<['recommendations', 'similar', 'credits', 'release_dates', 'keywords']>,
+  movie: MovieDetailsWithAppends<
+    ['recommendations', 'similar', 'credits', 'release_dates', 'keywords', 'external_ids', 'videos']
+  >,
 ) => ({
   ...pick(movie, [
     'id',
@@ -113,7 +147,12 @@ export const trimMovieDetails = (
     'vote_count',
     'poster_path',
     'backdrop_path',
+    'homepage',
   ]),
+  external_ids: trimTitleExternalIds(movie.external_ids),
+  trailer: pickTrailer(movie.videos),
+  directors: pickCrew(movie.credits.crew, DIRECTOR_JOBS),
+  writers: pickCrew(movie.credits.crew, WRITER_JOBS),
   belongs_to_collection:
     movie.belongs_to_collection && pick(movie.belongs_to_collection, ['id', 'name', 'backdrop_path']),
   genres: movie.genres.map(idAndName),
@@ -130,7 +169,7 @@ export const trimMovieDetails = (
 
 export const trimSeriesDetails = (
   series: TVDetailsWithAppends<
-    ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings']
+    ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings', 'videos']
   >,
 ) => ({
   ...pick(series, [
@@ -144,8 +183,15 @@ export const trimSeriesDetails = (
     'vote_count',
     'poster_path',
     'backdrop_path',
+    'homepage',
+    'last_air_date',
+    'in_production',
+    'number_of_episodes',
   ]),
   imdb_id: series.external_ids.imdb_id,
+  external_ids: trimTitleExternalIds(series.external_ids),
+  trailer: pickTrailer(series.videos),
+  created_by: series.created_by.map(idAndName),
   episode_run_time: series.episode_run_time.at(0),
   next_episode_to_air: series.next_episode_to_air
     ? pick(series.next_episode_to_air, ['name', 'season_number', 'episode_number', 'air_date'])
@@ -177,16 +223,50 @@ const toPersonCastCredit = (credit: PersonCombinedCastCredit) => {
   const role = pick(credit, ['character', 'backdrop_path']);
   return credit.media_type === 'movie'
     ? { ...toMovieCard(credit), ...role, media_type: credit.media_type }
-    : { ...toSeriesCard(credit), ...role, media_type: credit.media_type };
+    : {
+        ...toSeriesCard(credit),
+        ...role,
+        first_credit_air_date: credit.first_credit_air_date,
+        media_type: credit.media_type,
+      };
 };
 
-const toPersonCrewCredit = (credit: PersonCombinedCrewCredit) =>
-  credit.media_type === 'movie'
-    ? { ...toMovieCard(credit), job: credit.job, media_type: credit.media_type }
-    : { ...toSeriesCard(credit), job: credit.job, media_type: credit.media_type };
+const toPersonCrewCredit = (credit: PersonCombinedCrewCredit) => {
+  const role = pick(credit, ['job', 'backdrop_path']);
+  return credit.media_type === 'movie'
+    ? { ...toMovieCard(credit), ...role, media_type: credit.media_type }
+    : {
+        ...toSeriesCard(credit),
+        ...role,
+        first_credit_air_date: credit.first_credit_air_date,
+        media_type: credit.media_type,
+      };
+};
 
-export const trimPersonDetails = (person: PersonDetailsWithAppends<['combined_credits']>) => ({
-  ...pick(person, ['id', 'name', 'profile_path', 'birthday', 'place_of_birth', 'biography']),
+/** Upper bound on alternate portraits sent to the client; the page shows them as a small gallery. */
+const MAX_PROFILE_IMAGES = 5;
+const MAX_ALSO_KNOWN_AS = 3;
+
+const trimPersonExternalIds = (ids: PersonExternalIDs) =>
+  pick(ids, ['imdb_id', 'instagram_id', 'twitter_id', 'tiktok_id', 'youtube_id', 'facebook_id']);
+
+export const trimPersonDetails = (
+  person: PersonDetailsWithAppends<['combined_credits', 'external_ids', 'images']>,
+) => ({
+  ...pick(person, [
+    'id',
+    'name',
+    'profile_path',
+    'birthday',
+    'deathday',
+    'place_of_birth',
+    'biography',
+    'known_for_department',
+    'homepage',
+  ]),
+  also_known_as: person.also_known_as.slice(0, MAX_ALSO_KNOWN_AS),
+  external_ids: trimPersonExternalIds(person.external_ids),
+  profile_images: person.images.profiles.slice(0, MAX_PROFILE_IMAGES).map(({ file_path }) => file_path),
   combined_credits: {
     cast: person.combined_credits.cast.map(toPersonCastCredit),
     crew: person.combined_credits.crew.map(toPersonCrewCredit),

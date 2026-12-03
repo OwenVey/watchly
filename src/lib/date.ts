@@ -41,3 +41,9 @@ export function differenceInCalendarYears(start: string, end: string): number {
 export function compareIsoDates(first: string, second: string): number {
   return compareAsc(parseISO(first), parseISO(second));
 }
+
+/** "2012–2019", "2019", or "2012–present" when `last` is omitted. */
+export function formatYearRange(first: number, last?: number): string {
+  if (last === undefined) return `${first}–present`;
+  return first === last ? `${first}` : `${first}–${last}`;
+}

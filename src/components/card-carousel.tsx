@@ -1,17 +1,22 @@
 import { Link } from '@tanstack/react-router';
 import { CircleArrowRightIcon } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { cn } from '@/lib/utils';
 
 interface Props {
+  id?: string;
   title: string;
   children: React.ReactNode;
   link: string;
 }
 
-export function CardCarousel({ title, children, link }: Props) {
+export function CardCarousel({ id, title, children, link }: Props) {
   return (
     <Carousel
-      className="@container"
+      id={id}
+      aria-label={title}
+      tabIndex={id ? -1 : undefined}
+      className={cn('@container', id && 'scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]')}
       opts={{
         align: 'start',
         slidesToScroll: 'auto',

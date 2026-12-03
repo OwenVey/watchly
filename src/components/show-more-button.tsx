@@ -1,4 +1,4 @@
-import { ChevronsDownIcon } from 'lucide-react';
+import { ChevronDownIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -19,9 +19,10 @@ export function ShowMoreButton({
   ...buttonProps
 }: ShowMoreButtonProps) {
   const icon = (
-    <ChevronsDownIcon
+    <ChevronDownIcon
+      aria-hidden="true"
       className={cn(
-        'size-4 text-muted-foreground transition-[rotate,color] duration-200 ease-[var(--ease-out)] group-hover:text-secondary-foreground motion-reduce:transition-colors',
+        'size-4 text-muted-foreground transition-[rotate,color] duration-200 ease-out group-hover:text-secondary-foreground motion-reduce:transition-colors',
         showAll && 'rotate-180',
       )}
     />
@@ -40,7 +41,6 @@ export function ShowMoreButton({
       )}
       {...buttonProps}
     >
-      {icon}
       {showAll ? lessLabel : moreLabel}
       {icon}
     </button>

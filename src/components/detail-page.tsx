@@ -1,20 +1,23 @@
 import { Link } from '@tanstack/react-router';
-import { useToggle } from '@uidotdev/usehooks';
-import { TagIcon, type LucideIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { ArrowDownIcon, GlobeIcon, PlayIcon, TagIcon, type LucideIcon } from 'lucide-react';
+import { Fragment, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { CardCarousel } from '@/components/card-carousel';
+import { ImdbLogo } from '@/components/logos/imdb-logo';
+import { FacebookLogo, InstagramLogo, TikTokLogo, XLogo, YouTubeLogo } from '@/components/logos/social-logos';
 import { PersonCard } from '@/components/person-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatCalendarYear } from '@/lib/date';
+import type { ExternalLink, ExternalLinkId } from '@/lib/external-links';
 import type { TrimmedCredits } from '@/lib/tmdb-payloads';
 import { cn } from '@/lib/utils';
+import { Route as PersonIdRoute } from '@/routes/(people)/people_/$personId';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
 import type { DiscoveryPath } from '@/types';
-
-const KEYWORD_PREVIEW_COUNT = 10;
 
 type MovieFilterSearch = Partial<Pick<MovieSearchParams, 'genres' | 'keywords' | 'originalLanguage' | 'studios'>>;
 type SeriesFilterSearch = Partial<
@@ -30,7 +33,7 @@ type FilterLinkListProps =
 
 const toOption = ({ id, name }: NamedItem) => ({ value: id.toString(), label: name });
 
-/** Faded atmospheric backdrop behind the top of a detail page. */
+/** Faded atmospheric backdrop behind the top of a detail page, drifting slowly unless motion is reduced. */
 export function DetailBackdrop({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
     <div className="pointer-events-none absolute top-0 right-0 left-0 -z-10 overflow-hidden">
@@ -39,7 +42,10 @@ export function DetailBackdrop({ src, alt, className }: { src: string; alt: stri
         decoding="async"
         width={1280}
         height={720}
-        className={cn('h-180 w-full object-cover opacity-20 dark:opacity-35', className)}
+        className={cn(
+          'h-180 w-full object-cover opacity-20 motion-safe:animate-backdrop-drift dark:opacity-35',
+          className,
+        )}
         src={src}
         alt={alt}
       />
@@ -55,6 +61,8 @@ type DetailHeaderProps = {
   fallbackIcon: LucideIcon;
   /** Matches the card's `viewTransitionName` so the poster animates in from the clicked card. */
   transitionName?: string;
+  /** Rendered under the poster, e.g. a strip of alternate images. */
+  posterAccessory?: ReactNode;
   className?: string;
   children: ReactNode;
 };
@@ -65,38 +73,42 @@ export function DetailHeader({
   posterAlt,
   fallbackIcon: FallbackIcon,
   transitionName,
+  posterAccessory,
   className,
   children,
 }: DetailHeaderProps) {
   const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-4 md:flex-row md:items-start">
-      {poster && failedImageSrc !== poster ? (
-        <img
-          fetchPriority="high"
-          decoding="async"
-          className="aspect-2/3 w-48 shrink-0 rounded-xl object-cover shadow-lg ring-1 ring-black/10 dark:ring-white/15"
-          width={192}
-          height={288}
-          src={poster}
-          alt={posterAlt}
-          onError={() => setFailedImageSrc(poster)}
-          style={transitionName ? { viewTransitionName: transitionName } : undefined}
-        />
-      ) : (
-        <div className="grid aspect-2/3 w-48 shrink-0 place-items-center rounded-xl bg-card shadow-lg">
-          <div className="grid size-24 place-items-center rounded-full border bg-muted">
-            <FallbackIcon className="size-8 text-muted-foreground" />
+    <div className="flex min-w-0 flex-col items-center gap-6 md:flex-row md:items-start">
+      <div className="flex w-48 shrink-0 flex-col gap-2 md:w-56">
+        {poster && failedImageSrc !== poster ? (
+          <img
+            fetchPriority="high"
+            decoding="async"
+            className="aspect-2/3 w-full rounded-xl object-cover shadow-xl ring-1 ring-black/10 dark:ring-white/15"
+            width={224}
+            height={336}
+            src={poster}
+            alt={posterAlt}
+            onError={() => setFailedImageSrc(poster)}
+            style={transitionName ? { viewTransitionName: transitionName } : undefined}
+          />
+        ) : (
+          <div className="grid aspect-2/3 w-full place-items-center rounded-xl bg-card shadow-lg">
+            <div className="grid size-24 place-items-center rounded-full border bg-muted">
+              <FallbackIcon className="size-8 text-muted-foreground" />
+            </div>
           </div>
-        </div>
-      )}
-      <div className={cn('flex min-w-0 flex-1 flex-col items-center md:items-baseline', className)}>{children}</div>
+        )}
+        {posterAccessory}
+      </div>
+      <div className={cn('flex min-w-0 flex-1 flex-col items-center md:items-start', className)}>{children}</div>
     </div>
   );
 }
 
-export function DetailTitle({ title, date }: { title: string; date: string | null | undefined }) {
+export function DetailTitle({ title, date }: { title: string; date?: string | null }) {
   return (
     <h1 className="max-w-full text-center wrap-anywhere md:text-left">
       <span className="text-3xl leading-tight font-bold text-foreground">{title}</span>
@@ -113,6 +125,64 @@ export function DetailTitle({ title, date }: { title: string; date: string | nul
 export function DetailMeta({ children }: { children: ReactNode }) {
   return (
     <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:justify-start">{children}</div>
+  );
+}
+
+const OVERVIEW_COLLAPSED_LINES = 5;
+/** Server-render guess at whether text overflows the collapsed height, corrected once the browser measures it. */
+const OVERVIEW_LONG_TEXT_LENGTH = 420;
+
+/**
+ * Overview or biography text. Long text is clamped to a few lines that fade out, and expands to its full height on
+ * request; paragraph breaks in the source text are kept.
+ */
+export function DetailOverview({ children, className }: { children: string; className?: string }) {
+  const contentId = useId();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [measured, setMeasured] = useState<{ content: number; collapsed: number }>();
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const measure = () => {
+      const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
+      setMeasured({ content: content.scrollHeight, collapsed: lineHeight * OVERVIEW_COLLAPSED_LINES });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  const isClampable = measured
+    ? measured.content > measured.collapsed + 1
+    : children.length > OVERVIEW_LONG_TEXT_LENGTH;
+  const isClamped = isClampable && !expanded;
+
+  let maxHeight: string | undefined;
+  if (isClamped) maxHeight = `${OVERVIEW_COLLAPSED_LINES}lh`;
+  else if (isClampable && measured) maxHeight = `${measured.content}px`;
+
+  return (
+    <div className={cn('mt-4 flex w-full max-w-prose flex-col items-center md:items-start', className)}>
+      <div
+        id={contentId}
+        className="w-full overflow-hidden text-pretty whitespace-pre-line text-foreground/75 transition-[max-height] duration-300 ease-out motion-reduce:transition-none"
+        style={{ maxHeight }}
+      >
+        <div ref={contentRef}>{children}</div>
+      </div>
+      {isClampable && (
+        <ShowMoreButton
+          className="mt-2"
+          aria-controls={contentId}
+          showAll={expanded}
+          moreLabel="Read more"
+          lessLabel="Show less"
+          onClick={() => setExpanded((value) => !value)}
+        />
+      )}
+    </div>
   );
 }
 
@@ -180,40 +250,154 @@ export function GenreBadges({ to, genres }: { to: DiscoveryPath; genres: NamedIt
   );
 }
 
-export function KeywordBadges({ to, keywords }: { to: DiscoveryPath; keywords: NamedItem[] }) {
-  const [showAll, toggleShowAll] = useToggle(false);
-  const visibleKeywords = showAll ? keywords : keywords.slice(0, KEYWORD_PREVIEW_COUNT);
+const KEYWORD_VISIBLE_ROWS = 2;
+
+/**
+ * Sidebar card of keyword tags, each opening the discovery page filtered by it. Collapsed, it shows only the tags that
+ * fit in the first two rows; the rest are clipped and made inert so keyboard focus can't land on hidden links.
+ */
+export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: NamedItem[] }) {
+  const listId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [fittingCount, setFittingCount] = useState<number>();
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const items = Array.from(list.children).filter((item): item is HTMLElement => item instanceof HTMLElement);
+    const measure = () => {
+      const rows = new Set<number>();
+      const firstHiddenIndex = items.findIndex((item) => rows.add(item.offsetTop).size > KEYWORD_VISIBLE_ROWS);
+      setFittingCount(firstHiddenIndex === -1 ? items.length : firstHiddenIndex);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    // Tag widths can change as fonts load without changing the list's dimensions.
+    for (const item of items) observer.observe(item);
+    return () => observer.disconnect();
+  }, [keywords]);
+
+  if (keywords.length === 0) return null;
+
+  const visibleWhenCollapsed = fittingCount ?? keywords.length;
+  const hasOverflow = visibleWhenCollapsed < keywords.length;
 
   return (
-    <div className="max-w-full">
-      <ul className="mt-4 flex flex-wrap gap-1">
-        {visibleKeywords.map((keyword) => (
-          <li key={keyword.id} className="max-w-full">
-            <Badge
-              variant="secondary"
-              className="max-w-full"
-              render={
-                <Link to={to} search={{ keywords: [toOption(keyword)] }} title={keyword.name}>
-                  <TagIcon className="mr-1 size-3 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{keyword.name}</span>
-                </Link>
-              }
-            />
-          </li>
-        ))}
-      </ul>
-      {keywords.length > KEYWORD_PREVIEW_COUNT && (
-        <ShowMoreButton className="mt-1" onClick={() => toggleShowAll()} showAll={showAll} />
+    <Card className="h-fit px-4 py-3">
+      <h2 className="text-sm font-semibold text-foreground">Keywords</h2>
+      {/* Two h-5 badge rows plus their gap. Keep the inner list at its natural height for measurement. */}
+      <div className={cn('mt-2', !expanded && 'max-h-11 overflow-clip [overflow-clip-margin:3px]')}>
+        <ul id={listId} ref={listRef} className="relative flex flex-wrap gap-1">
+          {keywords.map((keyword, index) => (
+            <li key={keyword.id} className="flex max-w-full" inert={!expanded && index >= visibleWhenCollapsed}>
+              <Badge
+                variant="secondary"
+                className="max-w-full"
+                render={
+                  <Link to={to} search={{ keywords: [toOption(keyword)] }} title={keyword.name}>
+                    <TagIcon className="mr-1 size-3 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{keyword.name}</span>
+                  </Link>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+      {hasOverflow && (
+        <ShowMoreButton
+          className="mt-2"
+          aria-controls={listId}
+          onClick={() => setExpanded((value) => !value)}
+          showAll={expanded}
+          moreLabel={`Show all ${keywords.length}`}
+        />
       )}
-    </div>
+    </Card>
   );
 }
 
-/** Sidebar card with the ratings row and a label/value list; facts without a value are skipped. */
-export function DetailFacts({ ratings, facts }: { ratings: ReactNode; facts: { label: string; value: ReactNode }[] }) {
+/** "Directed by / Written by / Created by" rows linking to each person's page; empty rows are skipped. */
+export function DetailKeyPeople({ rows }: { rows: { label: string; people: NamedItem[] }[] }) {
+  const visibleRows = rows.filter(({ people }) => people.length > 0);
+  if (visibleRows.length === 0) return null;
+
+  return (
+    <dl className="mt-5 grid w-full max-w-prose grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+      {visibleRows.map(({ label, people }) => (
+        <div key={label} className="contents">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="min-w-0 text-foreground">
+            {people.map((person, index) => (
+              <Fragment key={person.id}>
+                {index > 0 && ', '}
+                <Link
+                  to={PersonIdRoute.to}
+                  params={{ personId: person.id }}
+                  className="font-medium underline-offset-2 hover:underline"
+                >
+                  {person.name}
+                </Link>
+              </Fragment>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const CAST_SECTION_ID = 'cast';
+
+export function ViewCastLink({ hasCast }: { hasCast: boolean }) {
+  if (!hasCast) return null;
+
+  return (
+    <a
+      href={`#${CAST_SECTION_ID}`}
+      className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+    >
+      View cast
+      <ArrowDownIcon aria-hidden="true" className="size-3.5" />
+    </a>
+  );
+}
+
+/** Full-width button under the poster that opens the trailer on YouTube. */
+export function TrailerButton({ trailer }: { trailer: { key: string; name: string } | undefined }) {
+  if (!trailer) return null;
+
+  return (
+    <a
+      href={`https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={trailer.name}
+      className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}
+    >
+      <PlayIcon aria-hidden="true" className="size-4" fill="currentColor" />
+      Watch trailer
+    </a>
+  );
+}
+
+/**
+ * Sidebar card: an optional header row (ratings), a label/value list, and outbound links along the bottom. Facts
+ * without a value are skipped.
+ */
+export function DetailFacts({
+  header,
+  facts,
+  links = [],
+}: {
+  header?: ReactNode;
+  facts: { label: string; value: ReactNode }[];
+  links?: ExternalLink[];
+}) {
   return (
     <Card className="h-fit">
-      {ratings}
+      {header}
       <dl className="divide-y text-sm">
         {facts
           .filter(({ value }) => value)
@@ -224,26 +408,94 @@ export function DetailFacts({ ratings, facts }: { ratings: ReactNode; facts: { l
             </div>
           ))}
       </dl>
+      <ExternalLinks links={links} />
     </Card>
   );
 }
 
-/** Cast, crew, recommendations and similar-title carousels; each links to its full-list route. */
-export function DetailCarousels<Item extends { id: number }>({
-  credits,
-  recommendations,
-  similar,
-  renderCard,
-}: {
-  credits: TrimmedCredits;
-  recommendations: Item[];
-  similar: Item[];
-  renderCard: (item: Item) => ReactNode;
-}) {
+type LogoComponent = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>;
+
+/** Brand colors from Simple Icons; X and TikTok are black marks, so they follow the text color in dark mode. */
+const EXTERNAL_LINK_LOGOS = {
+  imdb: { logo: ImdbLogo, className: 'w-7' },
+  instagram: { logo: InstagramLogo, className: 'size-4 text-[#FF0069]' },
+  x: { logo: XLogo, className: 'size-4 text-foreground' },
+  tiktok: { logo: TikTokLogo, className: 'size-4 text-foreground' },
+  youtube: { logo: YouTubeLogo, className: 'size-4 text-[#FF0000]' },
+  facebook: { logo: FacebookLogo, className: 'size-4 text-[#0866FF]' },
+  homepage: { logo: GlobeIcon, className: 'size-4 text-foreground' },
+} satisfies Record<ExternalLinkId, { logo: LogoComponent; className: string }>;
+
+/** Row of logo buttons linking out to a page's IMDb, social and official profiles. */
+function ExternalLinks({ links }: { links: ExternalLink[] }) {
+  if (links.length === 0) return null;
+
   return (
-    <div className="mt-12 flex flex-col gap-8">
+    <ul className="flex flex-wrap justify-center gap-1.5 border-t px-4 py-3">
+      {links.map((link) => {
+        const { logo: Logo, className: logoClassName } = EXTERNAL_LINK_LOGOS[link.id];
+        return (
+          <li key={link.id}>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${link.label} (opens in a new tab)`}
+                    className={buttonVariants({ variant: 'secondary', size: 'icon-sm' })}
+                  />
+                }
+              >
+                <Logo aria-hidden="true" className={logoClassName} />
+              </TooltipTrigger>
+              <TooltipContent>{link.label}</TooltipContent>
+            </Tooltip>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Icon plus a short mono value for the row under the title; the tooltip names what the value means. */
+export function DetailMetaItem({
+  icon: Icon,
+  tooltip,
+  children,
+}: {
+  icon: LucideIcon;
+  tooltip?: string;
+  children: ReactNode;
+}) {
+  const content = (
+    <>
+      <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
+      <span className="font-mono text-xs whitespace-nowrap text-foreground tabular-nums">{children}</span>
+    </>
+  );
+
+  if (!tooltip) return <div className="flex items-center gap-1">{content}</div>;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger className="-m-1 flex items-center gap-1 rounded-md p-1">
+        <span className="sr-only">{tooltip}: </span>
+        {content}
+      </TooltipTrigger>
+      <TooltipContent>{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function DetailCredits({ credits }: { credits: TrimmedCredits }) {
+  if (credits.cast.length === 0 && credits.crew.length === 0) return null;
+
+  return (
+    <div className="mt-8 flex min-w-0 flex-col gap-8">
       {credits.cast.length > 0 && (
-        <CardCarousel title="Cast" link="cast">
+        <CardCarousel id={CAST_SECTION_ID} title="Cast" link="cast">
           {credits.cast.map((person) => (
             <CarouselItem key={person.credit_id}>
               <PersonCard person={person} title={person.character} />
@@ -261,7 +513,23 @@ export function DetailCarousels<Item extends { id: number }>({
           ))}
         </CardCarousel>
       )}
+    </div>
+  );
+}
 
+export function DetailRelatedTitles<Item extends { id: number }>({
+  recommendations,
+  similar,
+  renderCard,
+}: {
+  recommendations: Item[];
+  similar: Item[];
+  renderCard: (item: Item) => ReactNode;
+}) {
+  if (recommendations.length === 0 && similar.length === 0) return null;
+
+  return (
+    <div className="mt-12 flex flex-col gap-8">
       {recommendations.length > 0 && (
         <CardCarousel title="Recommendations" link="recommendations">
           {recommendations.map((item) => (
