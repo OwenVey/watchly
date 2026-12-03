@@ -70,6 +70,6 @@ void test('filter defaults leave sort order out of the active filter count', () 
 });
 
 void test('countActiveFilters counts genre matching as part of the genre filter', () => {
-  const search = { ...DEFAULT_MOVIE_SEARCH, genres: [28, 35], genresMatch: 'all' };
+  const search = { ...DEFAULT_MOVIE_SEARCH, genres: [28, 35], genresMatch: 'any' };
   strictEqual(countActiveFilters(search, MOVIE_FILTER_DEFAULTS), 1);
 });

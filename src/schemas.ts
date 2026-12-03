@@ -93,7 +93,7 @@ const discoveryEntries = {
   ...cardViewEntries,
 };
 
-/** Drops a stale `genresMatch: 'all'` when fewer than two genres are selected. */
+/** Resets the match mode when fewer than two genres are selected. */
 const normalizeGenreMatch = <Search extends { genres: number[]; genresMatch: 'any' | 'all' }>(search: Search): Search =>
   search.genres.length < GENRE_MATCH_THRESHOLD && search.genresMatch !== DEFAULT_DISCOVERY_SEARCH.genresMatch
     ? { ...search, genresMatch: DEFAULT_DISCOVERY_SEARCH.genresMatch }

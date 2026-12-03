@@ -70,7 +70,8 @@ function SeriesFilters({
   resultCount: number | undefined;
 }) {
   const navigate = useNavigate({ from: '/series' });
-  const updateSearch = (patch: Partial<SeriesSearchParams>) => void navigate({ to: '/series', search: patch });
+  const updateSearch = (patch: Partial<SeriesSearchParams>) =>
+    void navigate({ to: '/series', search: (current) => ({ ...current, ...patch }) });
 
   return (
     <DiscoverySidebar

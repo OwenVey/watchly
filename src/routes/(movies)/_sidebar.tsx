@@ -67,7 +67,8 @@ function MovieFilters({
   resultCount: number | undefined;
 }) {
   const navigate = useNavigate({ from: '/movies' });
-  const updateSearch = (patch: Partial<MovieSearchParams>) => void navigate({ to: '/movies', search: patch });
+  const updateSearch = (patch: Partial<MovieSearchParams>) =>
+    void navigate({ to: '/movies', search: (current) => ({ ...current, ...patch }) });
 
   return (
     <DiscoverySidebar

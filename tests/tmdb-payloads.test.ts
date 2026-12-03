@@ -109,8 +109,8 @@ void test('trimWatchProviders keeps US providers in US priority order without mu
 
   deepStrictEqual(trimWatchProviders(input), {
     results: [
-      { provider_id: 8, provider_name: 'Netflix', logo_path: '/f.jpg' },
-      { provider_id: 9, provider_name: 'Prime', logo_path: '/p.jpg' },
+      { provider_id: 8, provider_name: 'Netflix', logo_path: '/f.jpg', selectionOnly: false },
+      { provider_id: 9, provider_name: 'Prime', logo_path: '/p.jpg', selectionOnly: false },
     ],
   });
   deepStrictEqual(
@@ -358,7 +358,7 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
   });
 });
 
-void test('trimWatchProviders drops rent/buy storefronts and resold channels', () => {
+void test('trimWatchProviders marks storefronts and resold channels for existing selections only', () => {
   const provider = (provider_id: number, provider_name: string) => ({
     provider_id,
     provider_name,
@@ -381,8 +381,13 @@ void test('trimWatchProviders drops rent/buy storefronts and resold channels', (
     ],
   });
 
+  const { results } = trimWatchProviders(input);
   deepStrictEqual(
-    trimWatchProviders(input).results.map(({ provider_name }) => provider_name),
-    ['Netflix', 'Amazon Prime Video', 'Apple TV'],
+    results.filter((provider) => !provider.selectionOnly).map((provider) => provider.provider_id),
+    [8, 9, 350],
+  );
+  deepStrictEqual(
+    results.filter((provider) => provider.selectionOnly).map((provider) => provider.provider_id),
+    [2, 3, 10, 633, 1854, 1899, 2242],
   );
 });

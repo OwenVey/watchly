@@ -35,7 +35,18 @@ type SharedSearch = Omit<Pick<MovieSearchParams, keyof MovieSearchParams & keyof
  * Vote counts span 0 to tens of thousands, so the slider snaps to stops instead of moving linearly. The last stop is
  * the open-ended default (`10K+`).
  */
-const VOTE_COUNT_STOPS = [0, 10, 50, 100, 250, 500, 1000, 2500, 5000, DEFAULT_DISCOVERY_SEARCH.voteCountMax] as const;
+const VOTE_COUNT_STOPS: readonly number[] = [
+  0,
+  10,
+  50,
+  100,
+  250,
+  500,
+  1000,
+  2500,
+  5000,
+  DEFAULT_DISCOVERY_SEARCH.voteCountMax,
+];
 const COMPACT_NUMBER = new Intl.NumberFormat('en-US', { notation: 'compact' });
 
 const CONTENT_FILTER_DEFAULTS = {
@@ -512,13 +523,12 @@ export function DiscoverySidebar<Sort extends string>({
             placeholder="Any genre"
             items={Object.entries(genreLabels).map(([value, label]) => ({ value, label: label ?? value }))}
             value={genres.map((id) => ({ value: String(id), label: genreLabels[id] ?? String(id) }))}
-            onValueChange={(options) =>
-              updateSearch({
-                genres: options.map(({ value }) => Number(value)),
-                // Fall back to "any" once matching no longer applies, so a stale "all" can't linger in the URL.
-                ...(options.length < GENRE_MATCH_THRESHOLD && { genresMatch: defaults.genresMatch }),
-              })
-            }
+            onValueChange={(options) => {
+              const nextGenres = options.map(({ value }) => Number(value));
+              const startsMatching =
+                genres.length < GENRE_MATCH_THRESHOLD && nextGenres.length >= GENRE_MATCH_THRESHOLD;
+              updateSearch(startsMatching ? { genres: nextGenres, genresMatch: 'any' } : { genres: nextGenres });
+            }}
             labelAction={
               genres.length >= GENRE_MATCH_THRESHOLD && (
                 <GenreMatchToggle value={genresMatch} onChange={(genresMatch) => updateSearch({ genresMatch })} />
@@ -563,7 +573,11 @@ export function DiscoverySidebar<Sort extends string>({
             label="Vote count"
             value={[voteCountMin, voteCountMax]}
             steps={VOTE_COUNT_STOPS}
-            formatValue={(value) => COMPACT_NUMBER.format(value)}
+            formatValue={(value) =>
+              VOTE_COUNT_STOPS.includes(value)
+                ? COMPACT_NUMBER.format(value)
+                : value.toLocaleString('en-US', { maximumFractionDigits: 20 })
+            }
             onCommit={([voteCountMin, voteCountMax]) => updateSearch({ voteCountMin, voteCountMax })}
           />
         </FilterSection>
@@ -613,15 +627,28 @@ function WatchProviderFilter({
   const { data, isPending } = useQuery(options);
   const [showAll, toggleShowAll] = useToggle(false);
   const providers = data?.results ?? [];
-  // Collapsed, keep any selected service visible even if it ranks below the preview cutoff.
-  const visibleProviders = showAll
-    ? providers
-    : providers.filter(({ provider_id }, index) => index < PROVIDER_PREVIEW_COUNT || selected.includes(provider_id));
+  const offeredProviders = providers.filter(({ selectionOnly }) => !selectionOnly);
+  const previewProviders = showAll ? offeredProviders : offeredProviders.slice(0, PROVIDER_PREVIEW_COUNT);
+  const previewIds = new Set(previewProviders.map(({ provider_id }) => provider_id));
+  const providersById = new Map(providers.map((provider) => [provider.provider_id, provider]));
+  const visibleProviders = [
+    ...previewProviders,
+    ...[...new Set(selected)]
+      .filter((id) => !previewIds.has(id))
+      .map(
+        (id) =>
+          providersById.get(id) ?? {
+            provider_id: id,
+            provider_name: `Provider #${id}`,
+            logo_path: null,
+          },
+      ),
+  ];
 
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-5 gap-1.5">
-        {isPending
+        {isPending && selected.length === 0
           ? Array.from({ length: PROVIDER_PREVIEW_COUNT }, (_, index) => (
               <Skeleton className="aspect-square" key={`placeholder-${index}`} />
             ))
@@ -635,14 +662,18 @@ function WatchProviderFilter({
                         from={to}
                         to={to}
                         search={{ watchProviders: toggleItemInArray(selected, provider_id) }}
-                        aria-label={isSelected ? `${provider_name}, selected` : provider_name}
+                        aria-label={isSelected ? `Remove ${provider_name}` : provider_name}
                         className={cn(
                           'relative aspect-square rounded-lg p-0.5 ring-2 transition-shadow outline-none focus-visible:ring-ring',
                           isSelected ? 'ring-primary' : 'ring-transparent hover:ring-border',
                         )}
                       >
-                        {logo_path && (
+                        {logo_path ? (
                           <img loading="lazy" decoding="async" src={logo_path} alt="" className="rounded-md" />
+                        ) : (
+                          <span className="grid h-full place-items-center text-center text-[10px] leading-tight">
+                            {provider_name}
+                          </span>
                         )}
                         {isSelected && (
                           <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
@@ -657,11 +688,11 @@ function WatchProviderFilter({
               );
             })}
       </div>
-      {providers.length > PROVIDER_PREVIEW_COUNT && (
+      {offeredProviders.length > PROVIDER_PREVIEW_COUNT && (
         <ShowMoreButton
           className="self-center"
           showAll={showAll}
-          moreLabel={`Show all ${providers.length}`}
+          moreLabel={`Show all ${offeredProviders.length}`}
           lessLabel="Show fewer"
           onClick={() => toggleShowAll()}
         />

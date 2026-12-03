@@ -30,17 +30,6 @@ function summarizeRange([low, high]: [number, number], min: number, max: number,
   return `${format(low)} – ${format(high)}`;
 }
 
-/** Index of the stop closest to `value`, so URL values between stops still land on the slider. */
-function nearestStopIndex(stops: readonly number[], value: number) {
-  let nearest = 0;
-  for (const [index, stop] of stops.entries()) {
-    if (Math.abs(stop - value) < Math.abs(stops[nearest] - value)) {
-      nearest = index;
-    }
-  }
-  return nearest;
-}
-
 export function FilterRangeSlider({
   label,
   value,
@@ -52,28 +41,25 @@ export function FilterRangeSlider({
   formatValue = String,
   onCommit,
 }: FilterRangeSliderProps) {
-  // With stops, the slider moves over stop indices and maps back to real values.
-  const toPosition = (realValue: number) => (steps ? nearestStopIndex(steps, realValue) : realValue);
-  const toValue = (position: number) => (steps ? steps[position] : position);
-  const sliderMin = steps ? 0 : min;
-  const sliderMax = steps ? steps.length - 1 : max;
-  const sliderStep = steps ? 1 : step;
-  const minGap = minStepsBetweenValues * sliderStep;
-  // Keep the two thumbs separated even if a hand-edited URL maps both bounds onto the same stop.
-  const toPositionPair = (lowValue: number, highValue: number): [number, number] => {
-    const high = Math.max(sliderMin + minGap, Math.min(sliderMax, toPosition(highValue)));
-    const low = Math.max(sliderMin, Math.min(high - minGap, toPosition(lowValue)));
-    return [low, high];
-  };
-
   const [minValue, maxValue] = value;
+  // Keep exact URL bounds available as stops so adjusting either thumb preserves the other bound.
+  const stops = steps ? [...new Set([...steps, minValue, maxValue])].sort((a, b) => a - b) : undefined;
+  const toValue = (position: number) => (stops ? stops[position] : position);
+  const initialPosition: [number, number] = stops
+    ? [stops.indexOf(minValue), stops.indexOf(maxValue)]
+    : [minValue, maxValue];
+  const sliderMin = steps ? 0 : min;
+  const sliderMax = steps ? (stops?.length ?? steps.length) - 1 : max;
+  const sliderStep = steps ? 1 : step;
+  const rangeSteps = (initialPosition[1] - initialPosition[0]) / sliderStep;
+  const minimumGap = Math.min(minStepsBetweenValues, Math.max(0, Math.floor(rangeSteps)));
   const [committedValue, setCommittedValue] = useState<[number, number]>([minValue, maxValue]);
-  const [position, setPosition] = useState<[number, number]>(() => toPositionPair(minValue, maxValue));
+  const [position, setPosition] = useState(initialPosition);
 
   // Re-sync when the URL changes underneath us (e.g. reset or back navigation).
   if (committedValue[0] !== minValue || committedValue[1] !== maxValue) {
     setCommittedValue([minValue, maxValue]);
-    setPosition(toPositionPair(minValue, maxValue));
+    setPosition(initialPosition);
   }
 
   const selected: [number, number] = [toValue(position[0]), toValue(position[1])];
@@ -102,7 +88,7 @@ export function FilterRangeSlider({
         min={sliderMin}
         max={sliderMax}
         step={sliderStep}
-        minStepsBetweenValues={minStepsBetweenValues}
+        minStepsBetweenValues={minimumGap}
       />
     </div>
   );

@@ -28,8 +28,8 @@ export const CARD_GRID_SIZE_CLASSES: Record<CardSize, string> = {
 export const DEFAULT_DISCOVERY_SEARCH = {
   adult: false,
   genres: [] as number[],
-  /** `any` returns titles in at least one selected genre; `all` requires every selected genre. */
-  genresMatch: 'any',
+  /** A URL without a match mode keeps the original behavior of requiring every selected genre. */
+  genresMatch: 'all',
   keywords: [] as Option[],
   originalLanguage: undefined,
   ratingMax: 10,
