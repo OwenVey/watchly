@@ -69,7 +69,7 @@ function Trending() {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold text-foreground">Trending</h1>
+      <h1 className="sr-only">Trending</h1>
       <div className="flex flex-wrap gap-4 sm:max-w-md">
         <LabeledSelect
           className="min-w-32 flex-1"

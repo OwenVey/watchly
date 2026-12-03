@@ -31,8 +31,8 @@ type PosterCardProps = PosterCardOptions & {
 };
 
 const BADGES = {
-  movie: { label: 'MOVIE', className: 'border-blue-400 bg-blue-600 text-white', alt: 'Movie poster for' },
-  series: { label: 'SERIES', className: 'border-purple-400 bg-purple-600 text-white', alt: 'Series poster for' },
+  movie: { label: 'MOVIE', dotClassName: 'bg-sky-400', alt: 'Movie poster for' },
+  series: { label: 'SERIES', dotClassName: 'bg-purple-400', alt: 'Series poster for' },
 };
 
 export function PosterCard({
@@ -59,6 +59,7 @@ export function PosterCard({
   const badge = BADGES[media];
   const year = date ? formatCalendarYear(date) : undefined;
   const { score, votes } = formatPosterRating(rating, voteCount);
+  const isRated = voteCount !== 0;
   const ratingLabel = votes ? `${score} · ${votes}` : score;
 
   const card = (
@@ -91,7 +92,14 @@ export function PosterCard({
         />
       )}
       <div className="absolute inset-0 isolate flex flex-col gap-2 p-2">
-        {hasPoster && <div className={cn('absolute inset-0 -z-10 bg-black/50 backdrop-blur', cardRevealClass)} />}
+        {hasPoster && (
+          <div
+            className={cn(
+              'absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/55 to-black/15',
+              cardRevealClass,
+            )}
+          />
+        )}
         <div className="flex shrink-0 items-start justify-between gap-1.5">
           <div
             title={ratingLabel}
@@ -103,30 +111,33 @@ export function PosterCard({
           >
             <div className="flex items-center gap-1">
               <TmdbLogo aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate text-xs leading-tight font-medium text-white tabular-nums">{score}</span>
+              <span
+                className={cn(
+                  'truncate text-xs leading-tight',
+                  isRated ? 'font-mono font-bold text-white tabular-nums' : 'font-medium text-white/80',
+                )}
+              >
+                {score}
+              </span>
             </div>
             {votes && (
-              <span className="mt-0.5 truncate text-[11px] leading-tight font-medium text-white/75 tabular-nums">
+              <span className="mt-0.5 truncate font-mono text-[10px] leading-tight text-white/75 tabular-nums">
                 {votes}
               </span>
             )}
           </div>
           {showBadge && (
-            <span
-              className={cn(
-                'shrink-0 rounded-full border px-2 py-0.5 text-[11px] leading-tight font-semibold tracking-wide whitespace-nowrap',
-                badge.className,
-              )}
-            >
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] leading-tight font-bold tracking-wider whitespace-nowrap text-white backdrop-blur-md">
+              <span aria-hidden="true" className={cn('size-1.5 rounded-full', badge.dotClassName)} />
               {badge.label}
             </span>
           )}
         </div>
         <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && cardRevealClass)}>
           {!showYear && year && (
-            <div className="text-[11px] font-medium text-white/70 tabular-nums @[10rem]:text-xs">{year}</div>
+            <div className="font-mono text-[11px] text-white/70 tabular-nums @[10rem]:text-xs">{year}</div>
           )}
-          <div className="line-clamp-3 text-sm leading-[1.125rem] font-bold text-balance wrap-anywhere text-white @[10rem]:text-base @[10rem]:leading-5 @[12rem]:text-lg @[12rem]:leading-6">
+          <div className="line-clamp-3 font-heading text-sm leading-[1.125rem] font-bold tracking-tight text-balance wrap-anywhere text-white @[10rem]:text-base @[10rem]:leading-5 @[12rem]:text-lg @[12rem]:leading-6">
             {title}
           </div>
           <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70 @[10rem]:text-xs @[12rem]:line-clamp-5">
@@ -145,7 +156,7 @@ export function PosterCard({
     <div className="flex min-w-0 flex-col gap-1.5">
       {card}
       <div className="flex min-w-0 flex-col gap-0.5">
-        {showYear && year && <div className="text-xs text-muted-foreground tabular-nums">{year}</div>}
+        {showYear && year && <div className="font-mono text-xs text-muted-foreground tabular-nums">{year}</div>}
         {showName && (
           <div title={title} className="line-clamp-2 text-sm leading-snug font-medium wrap-anywhere text-foreground">
             {title}

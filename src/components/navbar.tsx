@@ -38,12 +38,12 @@ export function Navbar() {
     <Accordion.Root className="group sticky top-0 z-10 px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-0">
       <Accordion.Item>
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background from-[1rem]" />
-        <Card className="px-4 py-3">
+        <Card className="bg-card/80 px-4 py-3 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <div className="flex shrink-0 items-center">
               <Link
                 to="/"
-                className="-m-1 flex shrink-0 items-center gap-2 rounded-lg p-1 text-lg font-semibold text-foreground"
+                className="-m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1 font-heading text-base font-bold tracking-[0.04em] text-foreground uppercase"
               >
                 <WatchlyLogo className="size-8 shrink-0 text-primary" />
                 Watchly
@@ -59,7 +59,7 @@ export function Navbar() {
                     inactiveProps={{
                       className: 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     }}
-                    activeProps={{ className: 'bg-primary text-white' }}
+                    activeProps={{ className: 'bg-primary/12 text-primary dark:bg-primary/15' }}
                     activeOptions={{
                       includeSearch: false,
                     }}
@@ -103,7 +103,7 @@ export function Navbar() {
                     inactiveProps={{
                       className: 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     }}
-                    activeProps={{ className: 'bg-primary text-white' }}
+                    activeProps={{ className: 'bg-primary/12 text-primary dark:bg-primary/15' }}
                     activeOptions={{
                       includeSearch: false,
                     }}

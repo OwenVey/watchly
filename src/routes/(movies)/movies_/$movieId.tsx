@@ -153,7 +153,7 @@ function Movie() {
             {movie.runtime != null && movie.runtime > 0 && (
               <div className="flex items-center gap-1">
                 <ClockIcon className="size-4 text-muted-foreground" />
-                <span className="text-sm font-medium whitespace-nowrap text-foreground tabular-nums">
+                <span className="font-mono text-xs whitespace-nowrap text-foreground tabular-nums">
                   {formatMinutesToHHMM(movie.runtime)}
                 </span>
               </div>
@@ -196,6 +196,7 @@ function Movie() {
               <RatingsBar
                 imdbId={movie.imdb_id}
                 voteAverage={movie.vote_average}
+                voteCount={movie.vote_count}
                 includeMetacritic
                 className="gap-4 px-4"
               />
