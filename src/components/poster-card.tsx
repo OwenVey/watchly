@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { cardInteractionClass, cardRevealClass } from '@/components/card-interaction';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { formatCalendarYear } from '@/lib/date';
 import { cn, formatPosterRating } from '@/lib/utils';
@@ -34,9 +35,6 @@ const BADGES = {
   series: { label: 'SERIES', className: 'border-purple-400 bg-purple-600 text-white', alt: 'Series poster for' },
 };
 
-const revealOnInteraction =
-  'opacity-0 transition-opacity duration-200 ease-[var(--ease-out)] group-hover:opacity-100 group-focus-visible:opacity-100';
-
 export function PosterCard({
   link,
   title,
@@ -54,7 +52,7 @@ export function PosterCard({
   showRating = false,
   showYear = false,
 }: PosterCardProps) {
-  const [isTransitionTarget, setIsTransitionTarget] = useState(false);
+  const posterRef = useRef<HTMLImageElement>(null);
   const [failedImageSrc, setFailedImageSrc] = useState<string>();
 
   const hasPoster = Boolean(poster) && failedImageSrc !== poster;
@@ -67,17 +65,21 @@ export function PosterCard({
     <Link
       {...link}
       className={cn(
-        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-lg border bg-card transition-[scale,border-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] hover:border-accent active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
+        'group @container relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-xl border bg-card',
+        cardInteractionClass,
         className,
       )}
       preloadDelay={500}
-      viewTransition
-      onClick={() => {
-        setIsTransitionTarget(true);
+      viewTransition={{
+        types: () => {
+          posterRef.current?.style.setProperty('view-transition-name', transitionName);
+          return [];
+        },
       }}
     >
       {hasPoster && poster && (
         <img
+          ref={posterRef}
           loading={eager ? undefined : 'lazy'}
           decoding="async"
           width={342}
@@ -86,20 +88,17 @@ export function PosterCard({
           alt={`${badge.alt} ${title}`}
           onError={() => setFailedImageSrc(poster)}
           className="h-full w-full object-cover"
-          style={{
-            viewTransitionName: isTransitionTarget ? transitionName : 'none',
-          }}
         />
       )}
       <div className="absolute inset-0 isolate flex flex-col gap-2 p-2">
-        {hasPoster && <div className={cn('absolute inset-0 -z-10 bg-black/50 backdrop-blur', revealOnInteraction)} />}
+        {hasPoster && <div className={cn('absolute inset-0 -z-10 bg-black/50 backdrop-blur', cardRevealClass)} />}
         <div className="flex shrink-0 items-start justify-between gap-1.5">
           <div
             title={ratingLabel}
             aria-label={ratingLabel}
             className={cn(
               'flex min-w-0 flex-col rounded-md bg-black/75 px-1.5 py-1',
-              hasPoster && !showRating && revealOnInteraction,
+              hasPoster && !showRating && cardRevealClass,
             )}
           >
             <div className="flex items-center gap-1">
@@ -107,7 +106,7 @@ export function PosterCard({
               <span className="truncate text-xs leading-tight font-medium text-white tabular-nums">{score}</span>
             </div>
             {votes && (
-              <span className="mt-0.5 truncate text-[10px] leading-tight font-medium text-white/75 tabular-nums">
+              <span className="mt-0.5 truncate text-[11px] leading-tight font-medium text-white/75 tabular-nums">
                 {votes}
               </span>
             )}
@@ -123,10 +122,16 @@ export function PosterCard({
             </span>
           )}
         </div>
-        <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && revealOnInteraction)}>
-          {!showYear && year && <div className="text-sm font-medium text-white tabular-nums">{year}</div>}
-          <div className="line-clamp-3 text-lg leading-6 font-bold text-balance wrap-anywhere text-white">{title}</div>
-          <div className="line-clamp-3 text-sm text-balance text-white/70">{overview}</div>
+        <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && cardRevealClass)}>
+          {!showYear && year && (
+            <div className="text-[11px] font-medium text-white/70 tabular-nums @[10rem]:text-xs">{year}</div>
+          )}
+          <div className="line-clamp-3 text-sm leading-[1.125rem] font-bold text-balance wrap-anywhere text-white @[10rem]:text-base @[10rem]:leading-5 @[12rem]:text-lg @[12rem]:leading-6">
+            {title}
+          </div>
+          <div className="mt-1 line-clamp-3 text-[11px] leading-snug text-white/70 @[10rem]:text-xs @[12rem]:line-clamp-5">
+            {overview}
+          </div>
         </div>
       </div>
     </Link>
