@@ -35,7 +35,9 @@ function useMovieResultCount(search: MovieSearchParams) {
 }
 
 export const Route = createFileRoute('/(movies)/_sidebar')({
-  loader: ({ context }) => context.queryClient.query(movieWatchProvidersQueryOptions).catch(() => undefined),
+  loader: async ({ context }) => {
+    await context.queryClient.query(movieWatchProvidersQueryOptions).catch(() => undefined);
+  },
   component: MoviesLayout,
 });
 
