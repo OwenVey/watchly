@@ -1,44 +1,39 @@
-import { useLocation, useMatch, useNavigate, useRouter } from '@tanstack/react-router';
+import { trimPathRight, useRouter, type ParsedLocation } from '@tanstack/react-router';
 import { SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
 
 const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_PATH = '/search';
+
+const readQuery = ({ pathname, search }: ParsedLocation<Record<string, unknown>>) =>
+  trimPathRight(pathname).toLowerCase() === SEARCH_PATH ? normalizeSearchQuery(search.query) : undefined;
 
 export function NavbarSearch() {
-  const navigate = useNavigate();
   const router = useRouter();
-  const href = useLocation({ select: (location) => location.href });
-  const searchMatch = useMatch({ from: '/search', shouldThrow: false });
-  const isSearchPage = Boolean(searchMatch);
-  const urlQuery = searchMatch?.search.query ?? '';
-
-  const [value, setValue] = useState(urlQuery);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [value, setValue] = useState(() => readQuery(router.state.location) ?? '');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingQueryRef = useRef<string | null>(null);
+  const hasLiveEntryRef = useRef(false);
 
   const cancelPendingNavigation = () => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    clearTimeout(timerRef.current);
+    timerRef.current = undefined;
   };
 
-  // Sync the input from the URL on external navigations (back/forward, links, direct URLs).
   useEffect(() => {
-    if (isSearchPage && pendingQueryRef.current === urlQuery) {
+    const unsubscribe = router.subscribe('onBeforeNavigate', ({ toLocation }) => {
+      cancelPendingNavigation();
+      const query = readQuery(toLocation);
+      const isOwnSearch = pendingQueryRef.current === query;
       pendingQueryRef.current = null;
-      return;
-    }
 
-    pendingQueryRef.current = null;
-    setValue(urlQuery);
-  }, [href, isSearchPage, urlQuery]);
-
-  // Cancel any pending debounced search as soon as another navigation starts.
-  useEffect(() => {
-    const unsubscribe = router.subscribe('onBeforeNavigate', cancelPendingNavigation);
+      // Keep the text as typed for live searches, including spaces at the cursor.
+      if (isOwnSearch) return;
+      hasLiveEntryRef.current = false;
+      setValue(query ?? '');
+    });
 
     return () => {
       cancelPendingNavigation();
@@ -46,42 +41,57 @@ export function NavbarSearch() {
     };
   }, [router]);
 
+  const search = (text: string) => {
+    const query = normalizeSearchQuery(text);
+    if (query === (pendingQueryRef.current ?? readQuery(router.state.location) ?? '')) {
+      return;
+    }
+
+    // Keep the previous search in history, then update this entry as typing continues.
+    const replace = hasLiveEntryRef.current;
+    hasLiveEntryRef.current = true;
+    pendingQueryRef.current = query;
+    void router.navigate({ replace, search: { query }, to: SEARCH_PATH });
+  };
+
   const handleChange = (nextValue: string) => {
     setValue(nextValue);
     cancelPendingNavigation();
 
-    const nextQuery = normalizeSearchQuery(nextValue);
-    if (nextQuery === urlQuery && pendingQueryRef.current === null) {
-      return;
-    }
-
     timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      const replace = isSearchPage || pendingQueryRef.current !== null;
-      pendingQueryRef.current = nextQuery;
-      void navigate({
-        replace,
-        search: { query: nextQuery },
-        to: '/search',
-      });
+      timerRef.current = undefined;
+      search(nextValue);
     }, SEARCH_DEBOUNCE_MS);
   };
 
   return (
-    <InputGroup className="mr-6 ml-8 max-w-96 md:mr-0 md:ml-2 md:max-w-52">
-      <InputGroupInput
-        value={value}
-        maxLength={SEARCH_QUERY_MAX_LENGTH}
-        onChange={(event) => {
-          handleChange(event.target.value);
+    <search className="mr-6 ml-8 w-full max-w-96 min-w-0 md:mr-0 md:ml-2 md:max-w-52">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          cancelPendingNavigation();
+          search(value);
+          hasLiveEntryRef.current = false;
         }}
-        aria-label="Search"
-        id="inline-start-input"
-        placeholder="Search..."
-      />
-      <InputGroupAddon align="inline-start">
-        <SearchIcon className="text-muted-foreground" />
-      </InputGroupAddon>
-    </InputGroup>
+      >
+        <InputGroup>
+          <InputGroupInput
+            type="search"
+            enterKeyHint="search"
+            value={value}
+            maxLength={SEARCH_QUERY_MAX_LENGTH}
+            onChange={(event) => handleChange(event.target.value)}
+            onFocus={() => {
+              hasLiveEntryRef.current = false;
+            }}
+            aria-label="Search"
+            placeholder="Search..."
+          />
+          <InputGroupAddon align="inline-start">
+            <SearchIcon aria-hidden="true" />
+          </InputGroupAddon>
+        </InputGroup>
+      </form>
+    </search>
   );
 }
