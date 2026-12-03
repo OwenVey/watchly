@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatCalendarYear } from '@/lib/date';
+import { pageHead } from '@/lib/head';
 import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, seasonDetailsQueryOptions, seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
@@ -32,13 +33,15 @@ import { seriesIdParams } from '@/schemas';
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
   params: seriesIdParams,
   loader: async ({ context, params }) => {
-    const series = await context.queryClient.ensureQueryData(seriesIdQueryOptions(params.seriesId));
+    const series = await context.queryClient.query(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {
       // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
-      void context.queryClient.prefetchQuery(omdbQueryOptions(series.imdb_id));
+      void context.queryClient.query(omdbQueryOptions(series.imdb_id)).catch(() => undefined);
     }
+    return { name: series.name, overview: series.overview };
   },
   headers: routeCacheHeaders('entityDetails'),
+  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.overview),
   component: Series,
 });
 

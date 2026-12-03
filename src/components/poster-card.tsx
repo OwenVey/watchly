@@ -30,8 +30,8 @@ type PosterCardProps = PosterCardOptions & {
 };
 
 const BADGES = {
-  movie: { label: 'MOVIE', className: 'text-blue-1 border-blue-400 bg-blue-600', alt: 'Movie poster for' },
-  series: { label: 'SERIES', className: 'text-purple-1 border-purple-400 bg-purple-600', alt: 'Series poster for' },
+  movie: { label: 'MOVIE', className: 'border-blue-400 bg-blue-600 text-white', alt: 'Movie poster for' },
+  series: { label: 'SERIES', className: 'border-purple-400 bg-purple-600 text-white', alt: 'Series poster for' },
 };
 
 const revealOnInteraction = 'opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100';

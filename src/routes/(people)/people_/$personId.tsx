@@ -11,6 +11,7 @@ import { ShowMoreButton } from '@/components/show-more-button';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
 import { differenceInCalendarYears, formatNumericCalendarDate, getTodayCalendarDate } from '@/lib/date';
+import { pageHead } from '@/lib/head';
 import { groupPersonCredits } from '@/lib/person-credits';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';
@@ -19,10 +20,11 @@ import { personIdParams } from '@/schemas';
 export const Route = createFileRoute('/(people)/people_/$personId')({
   params: personIdParams,
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(personIdQueryOptions(params.personId));
-    return { today: getTodayCalendarDate() };
+    const person = await context.queryClient.query(personIdQueryOptions(params.personId));
+    return { today: getTodayCalendarDate(), name: person.name, biography: person.biography };
   },
   headers: routeCacheHeaders('entityDetails'),
+  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.biography),
   component: Person,
 });
 

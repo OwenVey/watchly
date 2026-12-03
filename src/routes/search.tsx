@@ -5,6 +5,7 @@ import { MixedMediaCard } from '@/components/mixed-media-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
+import { pageHead } from '@/lib/head';
 import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
@@ -15,9 +16,10 @@ export const Route = createFileRoute('/search')({
   search: {
     middlewares: [stripSearchParams({ query: '' })],
   },
-  loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(searchQueryOptions(deps.query)),
+  loaderDeps: ({ search: { query } }) => ({ query }),
+  loader: ({ context, deps }) => context.queryClient.infiniteQuery(searchQueryOptions(deps.query)),
   headers: routeCacheHeaders('discovery'),
+  head: ({ match }) => pageHead(match.search.query ? `Search: ${match.search.query}` : 'Search'),
   pendingMs: 0,
   pendingComponent: () => <FullPageGridPending title="Search Results" />,
   component: Search,

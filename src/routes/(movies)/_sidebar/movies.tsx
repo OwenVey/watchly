@@ -6,6 +6,7 @@ import { MovieCard } from '@/components/movie-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, MOVIE_FILTER_DEFAULTS } from '@/lib/constants';
+import { pageHead } from '@/lib/head';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema, omitCardView } from '@/schemas';
 
@@ -21,8 +22,9 @@ export const Route = createFileRoute('/(movies)/_sidebar/movies')({
     ],
   },
   loaderDeps: ({ search }) => omitCardView(search),
-  loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(movieQueryOptions(deps)),
+  loader: ({ context, deps }) => context.queryClient.infiniteQuery(movieQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
+  head: () => pageHead('Movies', 'Discover and filter movies on Watchly.'),
   pendingMs: 0,
   pendingComponent: DiscoveryGridPending,
   component: MovieCards,

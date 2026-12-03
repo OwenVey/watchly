@@ -4,13 +4,18 @@ import { DetailGrid } from '@/components/detail-grid';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
+import { pageHead } from '@/lib/head';
 import { seriesCreditsQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId_/crew')({
   params: seriesIdParams,
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(seriesCreditsQueryOptions(params.seriesId)),
+  loader: async ({ context, params }) => {
+    const series = await context.queryClient.query(seriesCreditsQueryOptions(params.seriesId));
+    return { name: series.name };
+  },
   headers: routeCacheHeaders('entityDetails'),
+  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.name} Crew` : 'Crew'),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Crew,

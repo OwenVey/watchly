@@ -1,7 +1,7 @@
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import type { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
-import { HeadContent, Scripts, createRootRouteWithContext } from '@tanstack/react-router';
+import { HeadContent, Scripts, createRootRouteWithContext, useRouter } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { preconnect } from 'react-dom';
 import { Navbar } from '@/components/navbar';
@@ -14,18 +14,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: () => (
     <StatusPage code="404" title="Page not found" description="Sorry, we couldn't find the page you're looking for." />
   ),
-  errorComponent: ({ error }) => (
-    <StatusPage
-      code="500"
-      title="Something went wrong"
-      description="Sorry, an unexpected error has occurred."
-      details={
-        <pre className="rounded bg-muted p-4 text-left text-sm text-destructive">
-          {error instanceof Error ? error.message : String(error)}
-        </pre>
-      }
-    />
-  ),
+  errorComponent: RootErrorComponent,
   shellComponent: RootDocument,
   head: () => ({
     links: [
@@ -53,6 +42,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
 });
+
+function RootErrorComponent({ error }: { error: unknown }) {
+  const router = useRouter();
+
+  return (
+    <StatusPage
+      code="500"
+      title="Something went wrong"
+      description="Sorry, an unexpected error has occurred."
+      details={
+        <pre className="rounded bg-muted p-4 text-left text-sm text-destructive">
+          {error instanceof Error ? error.message : String(error)}
+        </pre>
+      }
+      onRetry={() => void router.invalidate()}
+    />
+  );
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   preconnect('https://image.tmdb.org');

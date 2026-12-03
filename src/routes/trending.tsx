@@ -8,6 +8,7 @@ import { MixedMediaCard } from '@/components/mixed-media-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
+import { pageHead } from '@/lib/head';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
@@ -50,8 +51,9 @@ export const Route = createFileRoute('/trending')({
     ],
   },
   loaderDeps: ({ search: { media, timeWindow } }) => ({ media, timeWindow }),
-  loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(trendingQueryOptions(deps)),
+  loader: ({ context, deps }) => context.queryClient.infiniteQuery(trendingQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
+  head: () => pageHead('Trending', 'See trending movies, TV series, and people on Watchly.'),
   pendingMs: 0,
   pendingComponent: () => <FullPageGridPending title="Trending" />,
   component: Trending,

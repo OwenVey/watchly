@@ -15,10 +15,11 @@ import { Card } from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -206,11 +207,13 @@ function DatePresetsMenu({
         <ChevronDownIcon className="size-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" positionMethod="fixed" className="w-40">
-        {datePresets.map((preset) => (
-          <DropdownMenuItem key={preset.label} onClick={() => onSelect(preset.after, preset.before)}>
-            {preset.label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuGroup>
+          {datePresets.map((preset) => (
+            <DropdownMenuItem key={preset.label} onClick={() => onSelect(preset.after, preset.before)}>
+              {preset.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -322,11 +325,13 @@ function SortControl<Sort extends string>({
           <SelectValue />
         </SelectTrigger>
         <SelectContent positionMethod="fixed">
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            {items.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
       <Tooltip>

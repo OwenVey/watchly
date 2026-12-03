@@ -1,14 +1,17 @@
+import '@tanstack/react-start/server-only';
 import { createFetch, createSchema } from '@better-fetch/fetch';
-import { TMDB, type TMDBOptions } from '@lorenzopant/tmdb';
+import { TMDB } from '@lorenzopant/tmdb';
 import { env } from 'cloudflare:workers';
 import * as v from 'valibot';
+
+const DEFAULT_TMDB_TIMEZONE = 'America/Chicago';
 
 const createTmdbApi = (apiKey: string): TMDB =>
   new TMDB(apiKey, {
     // The SDK's in-flight fetches belong to the request that started them.
     deduplication: false,
     region: 'US',
-    timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone as TMDBOptions['timezone']) ?? 'America/Chicago',
+    timezone: DEFAULT_TMDB_TIMEZONE,
     images: {
       autocomplete_paths: true,
       auto_include_image_language: true,
@@ -34,6 +37,9 @@ let tmdb: { apiKey: string; client: TMDB } | undefined;
 
 export const getTmdbApi = (): TMDB => {
   const apiKey = env.TMDB_API_KEY;
+  if (!apiKey) {
+    throw new Error('Missing TMDB_API_KEY environment binding.');
+  }
   if (!tmdb || tmdb.apiKey !== apiKey) {
     tmdb = { apiKey, client: createTmdbApi(apiKey) };
   }
