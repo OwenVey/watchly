@@ -25,7 +25,8 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
   loader: ({ context, deps }) => context.queryClient.infiniteQuery(seriesQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
   head: () => pageHead('Series', 'Discover and filter TV series on Watchly.'),
-  pendingMs: 0,
+  pendingMs: 200,
+  pendingMinMs: 150,
   pendingComponent: DiscoveryGridPending,
   component: SeriesCards,
 });
