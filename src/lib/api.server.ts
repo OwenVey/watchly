@@ -27,7 +27,7 @@ const createTmdbApi = (apiKey: string): TMDB =>
         backdrops: 'w780',
         logos: 'w92',
         posters: 'w342',
-        profiles: 'w185',
+        profiles: 'h632',
         still: 'w300',
       },
     },

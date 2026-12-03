@@ -3,10 +3,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
-function GridSkeletons({ count, as: Container }: { count: number; as: 'div' | 'li' }) {
+function GridSkeletons({
+  count,
+  as: Container,
+  className = 'aspect-2/3 w-full border',
+}: {
+  count: number;
+  as: 'div' | 'li';
+  className?: string;
+}) {
   return Array.from({ length: count }, (_, index) => (
-    <Container key={`placeholder-${index}`}>
-      <Skeleton className="aspect-2/3 w-full border" />
+    <Container key={`placeholder-${index}`} aria-hidden="true">
+      <Skeleton className={className} />
     </Container>
   ));
 }
@@ -19,8 +27,8 @@ export function GridPending() {
   );
 }
 
-export function DiscoveryGridPending() {
-  return <GridSkeletons count={60} as="li" />;
+export function DiscoveryGridPending({ className }: { className?: string } = {}) {
+  return <GridSkeletons count={60} as="li" className={className} />;
 }
 
 export function FullPageGridPending({ title }: { title?: string } = {}) {

@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import { UserRoundIcon } from 'lucide-react';
-import { useState } from 'react';
-import { Card } from '@/components/ui/card';
+import { useRef, useState } from 'react';
+import { cardInteractionClass, cardRevealClass } from '@/components/card-interaction';
 import type { PersonCardItem } from '@/lib/tmdb-payloads';
+import { cn } from '@/lib/utils';
 import { Route as PersonIdRoute } from '@/routes/(people)/people_/$personId';
 
 interface Props {
@@ -12,58 +13,67 @@ interface Props {
 }
 
 export function PersonCard({ person, title, eager = false }: Props) {
-  const [isTransitionTarget, setIsTransitionTarget] = useState(false);
+  const portraitRef = useRef<HTMLImageElement>(null);
   const [failedImageSrc, setFailedImageSrc] = useState<string>();
+  const profile = person.profile_path;
 
   return (
-    <Card
-      hover
-      render={
-        <Link
-          to={PersonIdRoute.to}
-          params={{ personId: person.id }}
-          preloadDelay={500}
-          viewTransition
-          onClick={() => {
-            setIsTransitionTarget(true);
-          }}
-          className="flex aspect-2/3 flex-col items-center justify-center overflow-hidden p-2 transition-[scale,border-color,background-color] duration-200 ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
-        >
-          {person.profile_path && failedImageSrc !== person.profile_path ? (
-            <img
-              loading={eager ? undefined : 'lazy'}
-              decoding="async"
-              width={96}
-              height={96}
-              className="size-24 shrink-0 rounded-full border object-cover"
-              src={person.profile_path}
-              alt={`profile for ${person.name}`}
-              onError={() => setFailedImageSrc(person.profile_path)}
-              style={{
-                viewTransitionName: isTransitionTarget ? `person-profile-${person.id}` : 'none',
-              }}
-            />
-          ) : (
-            <div className="grid size-24 shrink-0 place-items-center rounded-full border bg-muted">
-              <UserRoundIcon className="size-8 text-muted-foreground" />
-            </div>
-          )}
+    <Link
+      to={PersonIdRoute.to}
+      params={{ personId: person.id }}
+      preloadDelay={500}
+      viewTransition={{
+        types: () => {
+          // The router calls this just before the browser captures the outgoing image.
+          portraitRef.current?.style.setProperty('view-transition-name', `person-profile-${person.id}`);
+          return [];
+        },
+      }}
+      className={cn(
+        'group relative isolate grid aspect-4/5 items-end overflow-hidden rounded-xl border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        cardInteractionClass,
+      )}
+    >
+      {profile && failedImageSrc !== profile ? (
+        <>
+          <img
+            ref={portraitRef}
+            loading={eager ? undefined : 'lazy'}
+            decoding="async"
+            width={421}
+            height={632}
+            className="absolute inset-0 size-full object-cover object-[center_25%]"
+            src={profile}
+            alt=""
+            onError={() => setFailedImageSrc(profile)}
+          />
           <div
-            title={person.name}
-            className="mt-2 line-clamp-2 w-full min-w-0 text-center leading-snug font-medium wrap-anywhere text-foreground"
-          >
-            {person.name}
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0 bg-black/30 group-focus-visible:transition-none',
+              cardRevealClass,
+            )}
+          />
+        </>
+      ) : (
+        <div className="absolute inset-0 grid place-items-center bg-muted">
+          <UserRoundIcon aria-hidden="true" className="size-8 -translate-y-3 text-muted-foreground" />
+        </div>
+      )}
+      <div className="relative isolate flex min-w-0 flex-col gap-0.5 px-3 pt-4 pb-2.5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-10 bottom-0 -z-10 bg-[linear-gradient(to_bottom,transparent,rgb(0_0_0/0.03)_10px,rgb(0_0_0/0.13)_24px,rgb(0_0_0/0.34)_40px,rgb(0_0_0/0.58)_56px,rgb(0_0_0/0.74)_76px,rgb(0_0_0/0.78))]"
+        />
+        <div title={person.name} className="line-clamp-2 text-base leading-snug font-semibold wrap-anywhere text-white">
+          {person.name}
+        </div>
+        {title && (
+          <div title={title} className="line-clamp-2 text-sm leading-snug wrap-anywhere text-white/85">
+            {title}
           </div>
-          {title && (
-            <div
-              title={title}
-              className="line-clamp-2 w-full min-w-0 text-center text-sm leading-snug wrap-anywhere text-muted-foreground"
-            >
-              {title}
-            </div>
-          )}
-        </Link>
-      }
-    />
+        )}
+      </div>
+    </Link>
   );
 }
