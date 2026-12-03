@@ -166,7 +166,7 @@ function Person() {
     <PaddedLayout>
       {backdrop && <DetailBackdrop key={person.id} src={backdrop} alt="" />}
 
-      <div className="flex flex-col justify-between gap-16 md:flex-row">
+      <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
         <DetailHeader
           poster={portrait}
           posterAlt={`profile for ${person.name}`}
@@ -223,7 +223,7 @@ function Person() {
           )}
         </DetailHeader>
 
-        <aside aria-label="Person details" className="flex w-full flex-col gap-2 md:w-80 md:shrink-0">
+        <aside aria-label="Person details" className="flex min-w-0 flex-col gap-2">
           <DetailFacts facts={facts} links={buildExternalLinks(person.external_ids, 'name', person.homepage)} />
         </aside>
       </div>

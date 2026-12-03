@@ -127,51 +127,40 @@ export function DetailMeta({ children }: { children: ReactNode }) {
   );
 }
 
-const OVERVIEW_COLLAPSED_LINES = 5;
-/** Server-render guess at whether text overflows the collapsed height, corrected once the browser measures it. */
+/** Server-render guess at whether text overflows 5 lines, corrected once the browser measures it. */
 const OVERVIEW_LONG_TEXT_LENGTH = 420;
 
 /**
- * Overview or biography text. Long text is clamped to a few lines and expands to its full height on request; paragraph
- * breaks in the source text are kept.
+ * Overview or biography text. Long text is clamped to 5 lines with an ellipsis and expands on request; paragraph breaks
+ * in the source text are kept.
  */
 export function DetailOverview({ children, className }: { children: string; className?: string }) {
   const contentId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [measured, setMeasured] = useState<{ content: number; collapsed: number }>();
+  const [isOverflowing, setIsOverflowing] = useState<boolean>();
 
   useEffect(() => {
     const content = contentRef.current;
-    if (!content) return;
-    const measure = () => {
-      const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
-      setMeasured({ content: content.scrollHeight, collapsed: lineHeight * OVERVIEW_COLLAPSED_LINES });
-    };
+    if (!content || expanded) return;
+    const measure = () => setIsOverflowing(content.scrollHeight > content.clientHeight + 1);
     const observer = new ResizeObserver(measure);
     observer.observe(content);
     return () => observer.disconnect();
-  }, []);
+  }, [children, expanded]);
 
-  const isClampable = measured
-    ? measured.content > measured.collapsed + 1
-    : children.length > OVERVIEW_LONG_TEXT_LENGTH;
-  const isClamped = isClampable && !expanded;
-
-  let maxHeight: string | undefined;
-  if (isClamped) maxHeight = `${OVERVIEW_COLLAPSED_LINES}lh`;
-  else if (isClampable && measured) maxHeight = `${measured.content}px`;
+  const showToggle = isOverflowing ?? children.length > OVERVIEW_LONG_TEXT_LENGTH;
 
   return (
     <div className={cn('mt-4 flex w-full max-w-prose flex-col items-center md:items-start', className)}>
       <div
         id={contentId}
-        className="w-full overflow-hidden text-pretty whitespace-pre-line text-foreground/75 transition-[max-height] duration-300 ease-out motion-reduce:transition-none"
-        style={{ maxHeight }}
+        ref={contentRef}
+        className={cn('w-full text-pretty whitespace-pre-line text-foreground/75', !expanded && 'line-clamp-5')}
       >
-        <div ref={contentRef}>{children}</div>
+        {children}
       </div>
-      {isClampable && (
+      {showToggle && (
         <ShowMoreButton
           className="mt-2"
           aria-controls={contentId}
@@ -249,67 +238,37 @@ export function GenreBadges({ to, genres }: { to: DiscoveryPath; genres: NamedIt
   );
 }
 
-const KEYWORD_VISIBLE_ROWS = 2;
+const KEYWORD_PREVIEW_COUNT = 6;
 
-/**
- * Sidebar card of keyword tags, each opening the discovery page filtered by it. Collapsed, it shows only the tags that
- * fit in the first two rows; the rest are clipped and made inert so keyboard focus can't land on hidden links.
- */
+/** Sidebar card of keyword tags, each opening the discovery page filtered by it. */
 export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: NamedItem[] }) {
   const listId = useId();
-  const listRef = useRef<HTMLUListElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [fittingCount, setFittingCount] = useState<number>();
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    let cancelled = false;
-    const items = Array.from(list.children).filter((item): item is HTMLElement => item instanceof HTMLElement);
-    const measure = () => {
-      if (cancelled) return;
-      const rows = new Set<number>();
-      const firstHiddenIndex = items.findIndex((item) => rows.add(item.offsetTop).size > KEYWORD_VISIBLE_ROWS);
-      setFittingCount(firstHiddenIndex === -1 ? items.length : firstHiddenIndex);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    // Tag widths can change once web fonts finish loading without resizing the list itself.
-    void document.fonts?.ready.then(measure);
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-    };
-  }, [keywords]);
 
   if (keywords.length === 0) return null;
 
-  const visibleWhenCollapsed = fittingCount ?? keywords.length;
-  const hasOverflow = visibleWhenCollapsed < keywords.length;
+  const visibleKeywords = expanded ? keywords : keywords.slice(0, KEYWORD_PREVIEW_COUNT);
 
   return (
     <Card className="h-fit px-4 py-3">
       <h2 className="text-sm font-semibold text-foreground">Keywords</h2>
-      {/* Two h-5 badge rows plus their gap. Keep the inner list at its natural height for measurement. */}
-      <div className={cn('mt-2', !expanded && 'max-h-11 overflow-clip [overflow-clip-margin:3px]')}>
-        <ul id={listId} ref={listRef} className="relative flex flex-wrap gap-1">
-          {keywords.map((keyword, index) => (
-            <li key={keyword.id} className="flex max-w-full" inert={!expanded && index >= visibleWhenCollapsed}>
-              <Badge
-                variant="secondary"
-                className="max-w-full"
-                render={
-                  <Link to={to} search={{ keywords: [toOption(keyword)] }} title={keyword.name}>
-                    <TagIcon className="mr-1 size-3 shrink-0 text-muted-foreground" />
-                    <span className="truncate">{keyword.name}</span>
-                  </Link>
-                }
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-      {hasOverflow && (
+      <ul id={listId} className="mt-2 flex flex-wrap gap-1">
+        {visibleKeywords.map((keyword) => (
+          <li key={keyword.id} className="flex max-w-full">
+            <Badge
+              variant="secondary"
+              className="max-w-full"
+              render={
+                <Link to={to} search={{ keywords: [toOption(keyword)] }} title={keyword.name}>
+                  <TagIcon className="mr-1 size-3 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{keyword.name}</span>
+                </Link>
+              }
+            />
+          </li>
+        ))}
+      </ul>
+      {keywords.length > KEYWORD_PREVIEW_COUNT && (
         <ShowMoreButton
           className="mt-2"
           aria-controls={listId}
