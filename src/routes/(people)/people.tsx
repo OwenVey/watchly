@@ -28,7 +28,7 @@ function PeopleGrid({ children }: { children: ReactNode }) {
 function PeoplePending() {
   return (
     <PeopleGrid>
-      <DiscoveryGridPending className="aspect-2/3 w-full rounded-lg border motion-reduce:animate-none" />
+      <DiscoveryGridPending className="aspect-2/3 w-full rounded-xl border motion-reduce:animate-none" />
     </PeopleGrid>
   );
 }

@@ -30,7 +30,7 @@ export function PersonCard({ person, title, eager = false }: Props) {
         },
       }}
       className={cn(
-        'group relative isolate grid aspect-2/3 items-end overflow-hidden rounded-lg border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'group relative isolate grid aspect-2/3 items-end overflow-hidden rounded-xl border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         cardInteractionClass,
       )}
     >

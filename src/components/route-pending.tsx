@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 function GridSkeletons({
   count,
   as: Container,
-  className = 'aspect-2/3 w-full border',
+  className = 'aspect-2/3 w-full rounded-xl border',
 }: {
   count: number;
   as: 'div' | 'li';

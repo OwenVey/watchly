@@ -65,7 +65,7 @@ export function PosterCard({
     <Link
       {...link}
       className={cn(
-        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-lg border bg-card',
+        'group relative isolate grid aspect-2/3 place-items-center overflow-hidden rounded-xl border bg-card',
         cardInteractionClass,
         className,
       )}
