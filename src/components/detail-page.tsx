@@ -402,7 +402,7 @@ export function DetailWatchAvailability({ availability }: { availability: WatchA
   const trigger = (
     <Button variant="outline" className="min-h-11 w-full justify-between lg:min-h-9">
       Where to watch
-      <ChevronDownIcon data-icon="inline-end" />
+      <ChevronDownIcon className="in-data-popup-open:rotate-180" data-icon="inline-end" />
     </Button>
   );
   const title = 'Where to watch in the US';
@@ -413,7 +413,7 @@ export function DetailWatchAvailability({ availability }: { availability: WatchA
       <Popover>
         <PopoverTrigger render={trigger} />
         <PopoverContent
-          align="end"
+          align="center"
           sideOffset={12}
           className="max-h-(--available-height) max-w-(--available-width) overflow-y-auto overscroll-contain p-4 shadow-xl ring-foreground/20"
         >
