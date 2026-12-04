@@ -156,6 +156,7 @@ function Series() {
           {series.overview && <DetailOverview>{series.overview}</DetailOverview>}
           <DetailKeyPeople rows={[{ label: 'Created by', people: series.created_by }]} />
           <ViewCastLink hasCast={series.credits.cast.length > 0} />
+          <DetailKeywords key={series.id} to="/series" keywords={series.keywords.results} />
         </DetailHeader>
         <div className="flex min-w-0 flex-col gap-8">
           {(nextEpisodeTitle || nextEpisodeNumber || nextEpisodeDate) && (
@@ -195,7 +196,6 @@ function Series() {
             facts={facts}
             links={buildExternalLinks(series.external_ids, 'title', series.homepage)}
           />
-          <DetailKeywords to="/series" keywords={series.keywords.results} />
         </aside>
       </div>
 

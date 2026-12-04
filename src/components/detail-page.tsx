@@ -253,7 +253,7 @@ export function GenreBadges({ to, genres }: { to: DiscoveryPath; genres: NamedIt
   );
 }
 
-const KEYWORD_PREVIEW_COUNT = 6;
+const KEYWORD_PREVIEW_COUNT = 5;
 
 /** Sidebar card of keyword tags, each opening the discovery page filtered by it. */
 export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: NamedItem[] }) {
@@ -265,9 +265,9 @@ export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: 
   const visibleKeywords = expanded ? keywords : keywords.slice(0, KEYWORD_PREVIEW_COUNT);
 
   return (
-    <Card className="h-fit px-4 py-3">
+    <section className="mt-5">
       <h2 className="text-sm font-semibold text-foreground">Keywords</h2>
-      <ul id={listId} className="mt-2 flex flex-wrap gap-1">
+      <ul id={listId} className="mt-2 flex flex-wrap items-center gap-1">
         {visibleKeywords.map((keyword) => (
           <li key={keyword.id} className="flex max-w-full">
             <Badge
@@ -282,17 +282,30 @@ export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: 
             />
           </li>
         ))}
+        {keywords.length > KEYWORD_PREVIEW_COUNT && (
+          <li className="flex">
+            <Badge
+              variant="chip"
+              className="hover:bg-muted"
+              render={
+                <button
+                  type="button"
+                  aria-controls={listId}
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded((value) => !value)}
+                >
+                  {expanded ? 'Show less' : `+${keywords.length - KEYWORD_PREVIEW_COUNT} more`}
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    className={cn('text-muted-foreground', expanded && 'rotate-180')}
+                  />
+                </button>
+              }
+            />
+          </li>
+        )}
       </ul>
-      {keywords.length > KEYWORD_PREVIEW_COUNT && (
-        <ShowMoreButton
-          className="mt-2"
-          aria-controls={listId}
-          onClick={() => setExpanded((value) => !value)}
-          showAll={expanded}
-          moreLabel={`Show all ${keywords.length}`}
-        />
-      )}
-    </Card>
+    </section>
   );
 }
 

@@ -177,6 +177,7 @@ function Movie() {
             ]}
           />
           <ViewCastLink hasCast={movie.credits.cast.length > 0} />
+          <DetailKeywords key={movie.id} to="/movies" keywords={movie.keywords.keywords} />
         </DetailHeader>
 
         <aside aria-label="Movie details" className="flex min-w-0 flex-col gap-2">
@@ -217,7 +218,6 @@ function Movie() {
             facts={facts}
             links={buildExternalLinks(movie.external_ids, 'title', movie.homepage)}
           />
-          <DetailKeywords to="/movies" keywords={movie.keywords.keywords} />
         </aside>
       </div>
 
