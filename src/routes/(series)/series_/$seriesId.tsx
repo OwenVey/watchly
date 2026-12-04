@@ -25,6 +25,7 @@ import {
   DetailOverview,
   DetailRelatedTitles,
   DetailTitle,
+  DetailWatchAvailability,
   FilterLink,
   FilterLinkList,
   GenreBadges,
@@ -180,6 +181,7 @@ function Series() {
           aria-label="Series details"
           className="flex min-w-0 flex-col gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
+          <DetailWatchAvailability availability={series.watchAvailability} />
           <DetailFacts
             header={
               <RatingsBar
