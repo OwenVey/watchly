@@ -51,6 +51,7 @@ function SeriesLayout() {
 
   return (
     <DiscoveryLayout
+      title="Series"
       cardSize={search.cardSize}
       activeFilterCount={activeFilterCount}
       resultCount={resultCount}

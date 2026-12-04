@@ -48,6 +48,7 @@ function MoviesLayout() {
 
   return (
     <DiscoveryLayout
+      title="Movies"
       cardSize={search.cardSize}
       activeFilterCount={activeFilterCount}
       resultCount={resultCount}

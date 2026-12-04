@@ -32,6 +32,7 @@ import {
   TrailerButton,
   ViewCastLink,
 } from '@/components/detail-page';
+import { SectionTitle } from '@/components/headings';
 import { PaddedLayout } from '@/components/padded-layout';
 import { RatingsBar } from '@/components/ratings-bar';
 import { SeriesCard } from '@/components/series-card';
@@ -232,7 +233,7 @@ function SeriesSeasons({ seriesId, seasons }: { seriesId: number; seasons: Serie
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl leading-tight font-semibold text-foreground">Seasons</h2>
+        <SectionTitle>Seasons</SectionTitle>
         {visibleSeason && (
           <Select value={visibleSeason.season_number.toString()} onValueChange={handleSeasonSelect}>
             <SelectTrigger aria-label="Choose a season" className="max-w-full">

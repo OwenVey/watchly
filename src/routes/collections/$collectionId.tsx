@@ -1,7 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { FilmIcon } from 'lucide-react';
-import { DetailBackdrop, DetailHeader, DetailMeta, GenreBadges } from '@/components/detail-page';
+import { DetailBackdrop, DetailHeader, DetailMeta, DetailTitle, GenreBadges } from '@/components/detail-page';
+import { SectionTitle } from '@/components/headings';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { routeCacheHeaders } from '@/lib/cache';
@@ -45,9 +46,7 @@ function Collection() {
         fallbackIcon={FilmIcon}
         className="max-w-md"
       >
-        <h1 className="max-w-full text-center text-3xl leading-tight font-bold wrap-anywhere text-foreground md:text-left">
-          {collection.name}
-        </h1>
+        <DetailTitle title={collection.name} />
         <DetailMeta>
           <div className="tabular-nums">
             {collection.parts.length} {collection.parts.length === 1 ? 'Movie' : 'Movies'}
@@ -60,7 +59,7 @@ function Collection() {
       </DetailHeader>
 
       <div className="mt-12">
-        <h2 className="text-2xl font-semibold text-foreground">Movies</h2>
+        <SectionTitle>Movies</SectionTitle>
         <ul className={cn('mt-2 grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
           {[...collection.parts]
             .sort((a, b) => compareIsoDates(a.release_date, b.release_date))

@@ -1,5 +1,6 @@
 import { CheckIcon, Columns2Icon, Columns3Icon, Columns4Icon, Settings2Icon } from 'lucide-react';
 import { useId } from 'react';
+import { groupLabelClassName } from '@/components/headings';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -62,9 +63,7 @@ export function CardViewOptions({
         }
       />
       <PopoverContent align="end" positionMethod="fixed" className="w-76 gap-4 p-4">
-        <PopoverTitle className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-          Display
-        </PopoverTitle>
+        <PopoverTitle className={groupLabelClassName}>Display</PopoverTitle>
 
         <div className="flex flex-col gap-2">
           <span id={`${id}-size`} className="text-sm leading-none font-medium select-none">

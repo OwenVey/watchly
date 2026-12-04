@@ -6,10 +6,12 @@ import { useId, useState, type ReactNode } from 'react';
 import { CardViewOptions } from '@/components/card-view-options';
 import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
+import { groupLabelClassName, PageTitle } from '@/components/headings';
 import { LabeledSwitch } from '@/components/labeled-switch';
 import { LanguageCombobox } from '@/components/language-combobox';
 import MultiCombobox from '@/components/multi-combobox';
 import { ShowMoreButton } from '@/components/show-more-button';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -75,10 +77,10 @@ function ActiveFilterBadge({ count }: { count: number }) {
   }
 
   return (
-    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary/15 px-1.5 font-mono text-xs font-bold text-primary tabular-nums">
+    <Badge variant="accent" className="min-w-5 font-mono tabular-nums">
       <span className="sr-only">Active filters: </span>
       {count}
-    </span>
+    </Badge>
   );
 }
 
@@ -93,6 +95,7 @@ function formatResultCount(count: number, noun: ResultNoun) {
 }
 
 export function DiscoveryLayout({
+  title,
   cardSize,
   activeFilterCount,
   resultCount,
@@ -100,6 +103,7 @@ export function DiscoveryLayout({
   sidebar,
   children,
 }: {
+  title: string;
   cardSize: CardSize;
   activeFilterCount: number;
   resultCount: ResultCount;
@@ -116,6 +120,7 @@ export function DiscoveryLayout({
         {sidebar}
       </Card>
       <main className="flex min-w-0 flex-1 flex-col">
+        <PageTitle className="sr-only">{title}</PageTitle>
         <Sheet>
           <SheetTrigger
             render={
@@ -201,7 +206,7 @@ function DatePresetsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`${label} presets`}
-        className="-my-1 flex items-center gap-0.5 rounded-sm px-1 py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:text-foreground"
+        className={buttonVariants({ variant: 'ghost', size: 'xs', className: '-my-1 px-1 text-muted-foreground' })}
       >
         Presets
         <ChevronDownIcon className="size-3 transition-transform duration-150 ease-[var(--ease-out)] in-data-popup-open:rotate-180 motion-reduce:transition-none" />
@@ -262,8 +267,8 @@ function FilterSection({ title, action, children }: { title: string; action?: Re
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4 border-t px-4 py-5 first:border-t-0">
-      <div className="flex min-h-4 items-center justify-between">
-        <h3 id={headingId} className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+      <div className={cn('flex items-center justify-between', action ? 'min-h-6' : 'min-h-4')}>
+        <h3 id={headingId} className={groupLabelClassName}>
           {title}
         </h3>
         {action}
@@ -297,7 +302,7 @@ function SectionClearLink({
       to={to}
       search={defaults}
       aria-label={`Clear ${label}`}
-      className="rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className={buttonVariants({ variant: 'ghost', size: 'xs', className: 'text-muted-foreground' })}
     >
       Clear
     </Link>
@@ -472,15 +477,16 @@ export function DiscoverySidebar<Sort extends string>({
               from={to}
               to={to}
               search={resetSearch}
+              aria-label="Clear all filters"
               className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-muted-foreground')}
             >
               <RotateCcwIcon />
-              Reset
+              Clear
             </Link>
           ) : (
-            <Button variant="ghost" size="sm" disabled className="text-muted-foreground">
+            <Button variant="ghost" size="sm" disabled aria-label="Clear all filters" className="text-muted-foreground">
               <RotateCcwIcon />
-              Reset
+              Clear
             </Button>
           )}
           <CardViewOptions
@@ -711,9 +717,10 @@ function WatchProviderFilter({
         offeredProviders.length > PROVIDER_PREVIEW_COUNT && (
           <ShowMoreButton
             className="self-center"
+            variant="outline"
+            size="xs"
             showAll={showAll}
             moreLabel={`Show all ${offeredProviders.length}`}
-            lessLabel="Show fewer"
             onClick={() => toggleShowAll()}
           />
         )

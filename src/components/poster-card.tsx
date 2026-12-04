@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { cardInteractionClass, cardRevealClass } from '@/components/card-interaction';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
+import { Badge } from '@/components/ui/badge';
 import { formatCalendarYear } from '@/lib/date';
 import { GRID_POSTER_SIZES } from '@/lib/poster-sizes';
 import { buildTmdbPosterSrcSet } from '@/lib/tmdb-images';
@@ -136,10 +137,10 @@ export function PosterCard({
             )}
           </div>
           {showBadge && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-2 py-0.5 font-mono text-[10px] leading-tight font-bold tracking-wider whitespace-nowrap text-white backdrop-blur-md">
+            <Badge variant="poster" className="font-mono text-[10px] font-bold tracking-wider">
               <span aria-hidden="true" className={cn('size-1.5 rounded-full', badge.dotClassName)} />
               {badge.label}
-            </span>
+            </Badge>
           )}
         </div>
         <div className={cn('mt-auto min-h-0 overflow-hidden', hasPoster && cardRevealClass)}>

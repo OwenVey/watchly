@@ -2,6 +2,7 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { DiscoveryResults } from '@/components/discovery-results';
+import { PageTitle } from '@/components/headings';
 import { PersonCard } from '@/components/person-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
@@ -35,11 +36,14 @@ function People() {
   const resultsQuery = useSuspenseInfiniteQuery(peopleQueryOptions);
 
   return (
-    <PeopleGrid>
-      <DiscoveryResults
-        query={resultsQuery}
-        renderCard={(person, eager) => <PersonCard person={person} eager={eager} />}
-      />
-    </PeopleGrid>
+    <>
+      <PageTitle className="sr-only">People</PageTitle>
+      <PeopleGrid>
+        <DiscoveryResults
+          query={resultsQuery}
+          renderCard={(person, eager) => <PersonCard person={person} eager={eager} />}
+        />
+      </PeopleGrid>
+    </>
   );
 }

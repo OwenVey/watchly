@@ -11,6 +11,7 @@ import {
   DetailOverview,
   DetailTitle,
 } from '@/components/detail-page';
+import { SectionTitle } from '@/components/headings';
 import { MovieCard } from '@/components/movie-card';
 import { PaddedLayout } from '@/components/padded-layout';
 import { SeriesCard } from '@/components/series-card';
@@ -258,7 +259,7 @@ function Filmography({ cast, crew }: { cast: CreditGroups; crew: CreditGroups })
   return (
     <section className="mt-12 flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold text-foreground">Filmography</h2>
+        <SectionTitle>Filmography</SectionTitle>
         <InputGroup className="w-full sm:w-64">
           <InputGroupAddon>
             <SearchIcon aria-hidden="true" />

@@ -182,7 +182,6 @@ export function DetailOverview({ children, className }: { children: string; clas
           aria-controls={contentId}
           showAll={expanded}
           moreLabel="Read more"
-          lessLabel="Show less"
           onClick={() => setExpanded((value) => !value)}
         />
       )}
@@ -192,9 +191,9 @@ export function DetailOverview({ children, className }: { children: string; clas
 
 export function CertificationBadge({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded border px-1.5 py-0.5 font-mono text-xs leading-none font-bold tracking-wider text-foreground uppercase">
+    <Badge variant="secondary" className="font-mono uppercase">
       {children}
-    </div>
+    </Badge>
   );
 }
 
@@ -242,7 +241,7 @@ export function GenreBadges({ to, genres }: { to: DiscoveryPath; genres: NamedIt
       {genres.map(({ id, name }) => (
         <Badge
           key={id}
-          variant="secondary"
+          variant="chip"
           render={
             <Link to={to} search={{ genres: [id] }}>
               {name}
@@ -272,7 +271,7 @@ export function DetailKeywords({ to, keywords }: { to: DiscoveryPath; keywords: 
         {visibleKeywords.map((keyword) => (
           <li key={keyword.id} className="flex max-w-full">
             <Badge
-              variant="secondary"
+              variant="chip"
               className="max-w-full"
               render={
                 <Link to={to} search={{ keywords: [toOption(keyword)] }} title={keyword.name}>
@@ -353,7 +352,7 @@ export function TrailerButton({ trailer }: { trailer: { key: string; name: strin
       target="_blank"
       rel="noopener noreferrer"
       title={trailer.name}
-      className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}
+      className={cn(buttonVariants({ variant: 'input', size: 'lg' }), 'w-full')}
     >
       <PlayIcon aria-hidden="true" className="size-4" fill="currentColor" />
       Watch trailer
@@ -400,7 +399,7 @@ export function DetailWatchAvailability({ availability }: { availability: WatchA
   if (!availability) return null;
 
   const trigger = (
-    <Button variant="outline" className="min-h-11 w-full justify-between lg:min-h-9">
+    <Button variant="neutral" size="lg" className="min-h-11 w-full justify-between lg:min-h-9">
       Where to watch
       <ChevronDownIcon className="in-data-popup-open:rotate-180" data-icon="inline-end" />
     </Button>
@@ -499,7 +498,7 @@ function ExternalLinks({ links }: { links: ExternalLink[] }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${link.label} (opens in a new tab)`}
-                    className={buttonVariants({ variant: 'secondary', size: 'icon-sm' })}
+                    className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
                   />
                 }
               >

@@ -1,6 +1,7 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import { DiscoveryResults } from '@/components/discovery-results';
+import { PageTitle } from '@/components/headings';
 import { MixedMediaCard } from '@/components/mixed-media-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
@@ -36,7 +37,7 @@ function Search() {
 
   return (
     <div className="w-full">
-      <h1 className="mt-4 px-4 text-2xl font-semibold text-foreground">Search Results</h1>
+      <PageTitle className="px-4 pt-4">Search results</PageTitle>
       <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES.medium)}>
         <DiscoveryResults
           query={resultsQuery}

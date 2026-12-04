@@ -2,6 +2,7 @@ import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { Await, createFileRoute, retainSearchParams, stripSearchParams, useNavigate } from '@tanstack/react-router';
 import * as v from 'valibot';
 import { DiscoveryResults } from '@/components/discovery-results';
+import { PageTitle } from '@/components/headings';
 import { LabeledSelect } from '@/components/labeled-select';
 import { LabeledSwitch } from '@/components/labeled-switch';
 import { MixedMediaCard } from '@/components/mixed-media-card';
@@ -70,7 +71,7 @@ function Trending() {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
-      <h1 className="sr-only">Trending</h1>
+      <PageTitle className="sr-only">Trending</PageTitle>
       <div className="flex flex-wrap gap-4 sm:max-w-md">
         <LabeledSelect
           className="min-w-32 flex-1"

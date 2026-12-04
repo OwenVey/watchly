@@ -197,9 +197,9 @@ function Movie() {
               <Link
                 to={CollectionIdRoute.fullPath}
                 params={{ collectionId: movie.belongs_to_collection.id }}
-                className={cn('shrink-0', buttonVariants({ variant: 'secondary', size: 'sm' }))}
+                className={cn('shrink-0', buttonVariants({ variant: 'link', size: 'sm' }))}
               >
-                View
+                View collection
               </Link>
             </Card>
           )}

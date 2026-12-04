@@ -1,48 +1,29 @@
 import { ChevronDownIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
-import { buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-interface ShowMoreButtonProps extends ComponentProps<'button'> {
+interface ShowMoreButtonProps extends ComponentProps<typeof Button> {
   showAll: boolean;
   /** Label while collapsed, e.g. "Show all 152". */
   moreLabel?: ReactNode;
-  /** Label while expanded. */
-  lessLabel?: ReactNode;
 }
 
-export function ShowMoreButton({
-  showAll,
-  moreLabel = 'Show More',
-  lessLabel = 'Show Less',
-  className,
-  ...buttonProps
-}: ShowMoreButtonProps) {
+export function ShowMoreButton({ showAll, moreLabel = 'Show more', className, ...buttonProps }: ShowMoreButtonProps) {
   const icon = (
     <ChevronDownIcon
       aria-hidden="true"
       className={cn(
-        'size-4 text-muted-foreground transition-[rotate,color] duration-200 ease-out group-hover:text-secondary-foreground motion-reduce:transition-colors',
+        'size-4 text-muted-foreground transition-[rotate,color] duration-200 ease-out group-hover/button:text-foreground motion-reduce:transition-colors',
         showAll && 'rotate-180',
       )}
     />
   );
 
   return (
-    <button
-      type="button"
-      aria-expanded={showAll}
-      className={cn(
-        buttonVariants({
-          className: 'group gap-1 px-3 py-1 h-auto text-xs',
-          variant: 'outline',
-        }),
-        className,
-      )}
-      {...buttonProps}
-    >
-      {showAll ? lessLabel : moreLabel}
+    <Button type="button" variant="input" size="sm" aria-expanded={showAll} className={className} {...buttonProps}>
+      {showAll ? 'Show less' : moreLabel}
       {icon}
-    </button>
+    </Button>
   );
 }

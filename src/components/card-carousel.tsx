@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { CircleArrowRightIcon } from 'lucide-react';
+import { ArrowRightIcon } from 'lucide-react';
+import { SectionTitle } from '@/components/headings';
+import { buttonVariants } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
 
@@ -33,11 +35,12 @@ export function CardCarousel({ id, title, children, link }: Props) {
       }}
     >
       <div className="flex items-end justify-between gap-2">
-        <Link className="group -m-1 flex min-w-0 items-center gap-1.5 rounded-md p-1" to={link}>
-          <h2 className="truncate text-2xl leading-tight font-semibold text-foreground">{title}</h2>
-          <CircleArrowRightIcon className="size-6 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
-        </Link>
-        <div className="flex shrink-0 gap-2">
+        <SectionTitle className="min-w-0 wrap-anywhere">{title}</SectionTitle>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link className={buttonVariants({ variant: 'link', size: 'sm' })} to={link} aria-label={`View all: ${title}`}>
+            View all
+            <ArrowRightIcon data-icon="inline-end" />
+          </Link>
           <CarouselPrevious />
           <CarouselNext />
         </div>

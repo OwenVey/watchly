@@ -24,9 +24,15 @@ export function DiscoveryEmptyState({
         <h2 className="font-semibold text-foreground">No {noun} match these filters</h2>
         <p className="text-sm text-muted-foreground">Try removing a filter or widening a range to see more results.</p>
       </div>
-      <Link from={to} to={to} search={resetSearch} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+      <Link
+        from={to}
+        to={to}
+        search={resetSearch}
+        aria-label="Clear all filters"
+        className={buttonVariants({ variant: 'ghost' })}
+      >
         <RotateCcwIcon aria-hidden />
-        Reset filters
+        Clear
       </Link>
     </div>
   );
