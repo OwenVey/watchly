@@ -88,37 +88,41 @@ export function Navbar() {
                     aria-label="Toggle navigation menu"
                     className="group text-muted-foreground hover:text-foreground"
                   >
-                    <XIcon aria-hidden="true" className="hidden size-6 group-data-panel-open:block" />
-                    <MenuIcon aria-hidden="true" className="block size-6 group-data-panel-open:hidden" />
+                    <span aria-hidden="true" className="grid place-items-center">
+                      <MenuIcon className="col-start-1 row-start-1 size-6 transition-opacity duration-200 ease-out group-data-panel-open:opacity-0" />
+                      <XIcon className="col-start-1 row-start-1 size-6 opacity-0 transition-opacity duration-200 ease-out group-data-panel-open:opacity-100" />
+                    </span>
                   </Button>
                 }
               ></Accordion.Trigger>
             </Accordion.Header>
           </div>
 
-          <Accordion.Panel className="mt-3 space-y-1 md:hidden">
-            {LINKS.map((link) => (
-              <Accordion.Trigger
-                key={link.to}
-                render={
-                  <Link
-                    to={link.to}
-                    search={link.search}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium"
-                    inactiveProps={{
-                      className: 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                    }}
-                    activeProps={{ className: 'bg-primary/12 text-primary dark:bg-primary/15' }}
-                    activeOptions={{
-                      includeSearch: false,
-                    }}
-                  >
-                    <link.icon className="size-6" />
-                    {link.label}
-                  </Link>
-                }
-              ></Accordion.Trigger>
-            ))}
+          <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0 motion-reduce:transition-opacity md:hidden">
+            <div className="space-y-1 pt-3">
+              {LINKS.map((link) => (
+                <Accordion.Trigger
+                  key={link.to}
+                  render={
+                    <Link
+                      to={link.to}
+                      search={link.search}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium"
+                      inactiveProps={{
+                        className: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      }}
+                      activeProps={{ className: 'bg-primary/12 text-primary dark:bg-primary/15' }}
+                      activeOptions={{
+                        includeSearch: false,
+                      }}
+                    >
+                      <link.icon className="size-6" />
+                      {link.label}
+                    </Link>
+                  }
+                ></Accordion.Trigger>
+              ))}
+            </div>
           </Accordion.Panel>
         </Card>
       </Accordion.Item>
