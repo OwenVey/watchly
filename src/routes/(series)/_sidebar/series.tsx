@@ -7,6 +7,7 @@ import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, SERIES_FILTER_DEFAULTS } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
+import { DISCOVERY_POSTER_SIZES } from '@/lib/poster-sizes';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema, omitCardView } from '@/schemas';
 
@@ -33,7 +34,8 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
 
 function SeriesCards() {
   const deps = Route.useLoaderDeps();
-  const { showNames, showRatings, showYears } = Route.useSearch();
+  const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
+  const sizes = DISCOVERY_POSTER_SIZES[cardSize];
 
   const resultsQuery = useSuspenseInfiniteQuery(seriesQueryOptions(deps));
 
@@ -42,7 +44,14 @@ function SeriesCards() {
       query={resultsQuery}
       emptyMessage={<DiscoveryEmptyState to="/series" noun="shows" resetSearch={SERIES_FILTER_DEFAULTS} />}
       renderCard={(series, eager) => (
-        <SeriesCard series={series} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
+        <SeriesCard
+          series={series}
+          sizes={sizes}
+          eager={eager}
+          showName={showNames}
+          showRating={showRatings}
+          showYear={showYears}
+        />
       )}
     />
   );

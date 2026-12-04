@@ -1,0 +1,69 @@
+import { ImageAPI, type PosterSize } from '@lorenzopant/tmdb/image';
+
+export type PosterWidthSize = Exclude<PosterSize, 'original'>;
+
+const POSTER_WIDTHS: Record<PosterWidthSize, number> = {
+  w92: 92,
+  w154: 154,
+  w185: 185,
+  w342: 342,
+  w500: 500,
+  w780: 780,
+};
+
+const VALID_POSTER_SIZES = new Set<string>([...Object.keys(POSTER_WIDTHS), 'original']);
+
+const TMDB_IMAGE_URL_PATTERN = /^https?:\/\/image\.tmdb\.org\/t\/p\/([^/]+)(\/[^/\s?#]+)$/;
+const TMDB_IMAGE_PATH_PATTERN = /^\/[^/\s?#]+$/;
+
+const tmdbImages = new ImageAPI({ secure_images_url: true });
+
+export const POSTER_CARD_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w185', 'w342', 'w500'];
+export const DETAIL_POSTER_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w342', 'w500', 'w780'];
+export const SEASON_POSTER_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w92', 'w154', 'w185'];
+
+/**
+ * Extracts a raw TMDB poster file path (e.g. `"/abc123.jpg"`) from a full TMDB poster URL or a leading-slash file path.
+ * Returns `undefined` for non-TMDB URLs or non-poster sizes (e.g. `h632` profiles).
+ */
+export function extractTmdbPosterPath(poster: string | null | undefined): string | undefined {
+  if (!poster) {
+    return undefined;
+  }
+
+  if (TMDB_IMAGE_PATH_PATTERN.test(poster)) {
+    return poster;
+  }
+
+  const match = TMDB_IMAGE_URL_PATTERN.exec(poster);
+  if (!match) {
+    return undefined;
+  }
+
+  const [, size, filePath] = match;
+  if (!size || !filePath || !VALID_POSTER_SIZES.has(size)) {
+    return undefined;
+  }
+
+  return filePath;
+}
+
+/**
+ * Builds a responsive `srcSet` string of TMDB poster URLs with width descriptors. Returns `undefined` if `poster` is
+ * missing or does not match a TMDB poster URL/path.
+ */
+export function buildTmdbPosterSrcSet(
+  poster: string | null | undefined,
+  widths: readonly PosterWidthSize[] = POSTER_CARD_SRCSET_WIDTHS,
+): string | undefined {
+  if (widths.length === 0) {
+    return undefined;
+  }
+
+  const filePath = extractTmdbPosterPath(poster);
+  if (!filePath) {
+    return undefined;
+  }
+
+  return widths.map((size) => `${tmdbImages.poster(filePath, size)} ${POSTER_WIDTHS[size]}w`).join(', ');
+}

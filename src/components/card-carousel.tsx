@@ -3,6 +3,16 @@ import { CircleArrowRightIcon } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
 
+// PaddedLayout adds 2rem of padding. Each slide includes a 1rem gutter.
+export const DETAIL_CAROUSEL_POSTER_SIZES = [
+  '(min-width: 66rem) calc((min(100vw, 72rem) - 1rem) / 6 - 1rem)',
+  '(min-width: 58rem) calc((100vw - 1rem) / 5 - 1rem)',
+  '(min-width: 50rem) calc((100vw - 1rem) / 4 - 1rem)',
+  '(min-width: 38rem) calc((100vw - 1rem) / 3 - 1rem)',
+  '(min-width: 26rem) calc((100vw - 1rem) / 2 - 1rem)',
+  'calc(100vw - 2rem)',
+].join(', ');
+
 interface Props {
   id?: string;
   title: string;

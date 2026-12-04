@@ -9,6 +9,7 @@ import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
+import { GRID_POSTER_SIZES } from '@/lib/poster-sizes';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { trendingQueryOptions } from '@/query-options';
@@ -105,7 +106,8 @@ function Trending() {
 }
 
 function TrendingResults() {
-  const { media, showNames, showRatings, showYears } = Route.useSearch();
+  const { cardSize, media, showNames, showRatings, showYears } = Route.useSearch();
+  const sizes = GRID_POSTER_SIZES[cardSize];
   const resultsQuery = useSuspenseInfiniteQuery(trendingQueryOptions(Route.useLoaderDeps()));
 
   return (
@@ -115,6 +117,7 @@ function TrendingResults() {
       renderCard={(result, eager) => (
         <MixedMediaCard
           media={result}
+          sizes={sizes}
           eager={eager}
           showBadge={media === 'all'}
           showName={showNames}

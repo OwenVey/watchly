@@ -7,6 +7,7 @@ import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, MOVIE_FILTER_DEFAULTS } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
+import { DISCOVERY_POSTER_SIZES } from '@/lib/poster-sizes';
 import { movieQueryOptions } from '@/query-options';
 import { MovieSearchSchema, omitCardView } from '@/schemas';
 
@@ -33,7 +34,8 @@ export const Route = createFileRoute('/(movies)/_sidebar/movies')({
 
 function MovieCards() {
   const deps = Route.useLoaderDeps();
-  const { showNames, showRatings, showYears } = Route.useSearch();
+  const { cardSize, showNames, showRatings, showYears } = Route.useSearch();
+  const sizes = DISCOVERY_POSTER_SIZES[cardSize];
 
   const resultsQuery = useSuspenseInfiniteQuery(movieQueryOptions(deps));
 
@@ -42,7 +44,14 @@ function MovieCards() {
       query={resultsQuery}
       emptyMessage={<DiscoveryEmptyState to="/movies" noun="movies" resetSearch={MOVIE_FILTER_DEFAULTS} />}
       renderCard={(movie, eager) => (
-        <MovieCard movie={movie} eager={eager} showName={showNames} showRating={showRatings} showYear={showYears} />
+        <MovieCard
+          movie={movie}
+          sizes={sizes}
+          eager={eager}
+          showName={showNames}
+          showRating={showRatings}
+          showYear={showYears}
+        />
       )}
     />
   );

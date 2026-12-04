@@ -223,7 +223,7 @@ function Movie() {
       <DetailRelatedTitles
         recommendations={movie.recommendations.results}
         similar={movie.similar.results}
-        renderCard={(item) => <MovieCard movie={item} />}
+        renderCard={(item, sizes) => <MovieCard movie={item} sizes={sizes} />}
       />
     </PaddedLayout>
   );
