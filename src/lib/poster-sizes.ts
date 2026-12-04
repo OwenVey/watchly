@@ -1,47 +1,16 @@
 import type { CardSize } from '@/lib/constants';
 
-// The minimum track widths in CARD_GRID_SIZE_CLASSES, with a 1rem gap and 2rem total padding.
-const GRID_MIN_WIDTH_REM: Record<CardSize, number> = { small: 8, medium: 10, large: 13 };
-const GRID_GAP_REM = 1;
-const GRID_PADDING_REM = 2;
-// DiscoveryLayout shows a 20rem sidebar with a 1rem margin at md.
-const SIDEBAR_WIDTH_REM = 21;
-const SIDEBAR_BREAKPOINT_REM = 48;
-const WIDE_VIEWPORT_REM = 160;
-const PADDED_LAYOUT_MAX_WIDTH_REM = 72;
+// Cover the first column changes, then use a representative width for the denser grid.
+export const GRID_POSTER_SIZES: Record<CardSize, string> = {
+  small: '(width < 19rem) calc(100vw - 2rem), (width < 28rem) calc((100vw - 3rem) / 2), 160px',
+  medium:
+    '(width < 23rem) calc(100vw - 2rem), (width < 34rem) calc((100vw - 3rem) / 2), (width < 45rem) calc((100vw - 4rem) / 3), 185px',
+  large: '(width < 29rem) calc(100vw - 2rem), (width < 43rem) calc((100vw - 3rem) / 2), 240px',
+};
 
-function gridSizeRanges(minWidth: number, sidebarWidth: number, from: number, to: number): string[] {
-  const ranges: string[] = [];
-  const fixedSpace = sidebarWidth + GRID_PADDING_REM - GRID_GAP_REM;
-  const trackWithGap = minWidth + GRID_GAP_REM;
-  for (let columns = 1; ; columns++) {
-    const nextTrackBreakpoint = fixedSpace + (columns + 1) * trackWithGap;
-    if (nextTrackBreakpoint > from) {
-      const rangeEnd = Math.min(nextTrackBreakpoint, to);
-      const width = `calc((100vw - ${fixedSpace}rem) / ${columns} - ${GRID_GAP_REM}rem)`;
-      ranges.push(`(width < ${rangeEnd}rem) ${width}`);
-    }
-    if (nextTrackBreakpoint >= to) break;
-  }
-  return ranges;
-}
-
-export function getGridPosterSizes(cardSize: CardSize, layout: 'full' | 'sidebar' | 'padded' = 'full'): string {
-  const minWidth = GRID_MIN_WIDTH_REM[cardSize];
-  if (layout === 'padded') {
-    const widthWithGap = PADDED_LAYOUT_MAX_WIDTH_REM - GRID_PADDING_REM + GRID_GAP_REM;
-    const columns = Math.floor(widthWithGap / (minWidth + GRID_GAP_REM));
-    const maxLayoutTrackWidth = `calc(${widthWithGap}rem / ${columns} - ${GRID_GAP_REM}rem)`;
-    return [...gridSizeRanges(minWidth, 0, 0, PADDED_LAYOUT_MAX_WIDTH_REM), maxLayoutTrackWidth].join(', ');
-  }
-
-  const ranges =
-    layout === 'sidebar'
-      ? [
-          ...gridSizeRanges(minWidth, 0, 0, SIDEBAR_BREAKPOINT_REM),
-          ...gridSizeRanges(minWidth, SIDEBAR_WIDTH_REM, SIDEBAR_BREAKPOINT_REM, WIDE_VIEWPORT_REM),
-        ]
-      : gridSizeRanges(minWidth, 0, 0, WIDE_VIEWPORT_REM);
-  // At wider viewports the many columns leave little extra space per track.
-  return [...ranges, `${minWidth + GRID_GAP_REM}rem`].join(', ');
-}
+// At md, DiscoveryLayout reserves 21rem for the sidebar and its margin.
+export const DISCOVERY_POSTER_SIZES: Record<CardSize, string> = {
+  small: `(48rem <= width < 49rem) calc((100vw - 24rem) / 2), ${GRID_POSTER_SIZES.small}`,
+  medium: `(48rem <= width < 55rem) calc((100vw - 24rem) / 2), (55rem <= width < 66rem) calc((100vw - 25rem) / 3), ${GRID_POSTER_SIZES.medium}`,
+  large: `(48rem <= width < 50rem) calc(100vw - 23rem), (50rem <= width < 64rem) calc((100vw - 24rem) / 2), ${GRID_POSTER_SIZES.large}`,
+};

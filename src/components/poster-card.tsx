@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { cardInteractionClass, cardRevealClass } from '@/components/card-interaction';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { formatCalendarYear } from '@/lib/date';
-import { getGridPosterSizes } from '@/lib/poster-sizes';
+import { GRID_POSTER_SIZES } from '@/lib/poster-sizes';
 import { buildTmdbPosterSrcSet } from '@/lib/tmdb-images';
 import { cn, formatPosterRating } from '@/lib/utils';
 
@@ -33,8 +33,6 @@ type PosterCardProps = PosterCardOptions & {
   media: 'movie' | 'series';
 };
 
-const MEDIUM_GRID_POSTER_SIZES = getGridPosterSizes('medium', 'padded');
-
 const BADGES = {
   movie: { label: 'MOVIE', dotClassName: 'bg-sky-400', alt: 'Movie poster for' },
   series: { label: 'SERIES', dotClassName: 'bg-purple-400', alt: 'Series poster for' },
@@ -52,7 +50,7 @@ export function PosterCard({
   media,
   className,
   eager = false,
-  sizes = MEDIUM_GRID_POSTER_SIZES,
+  sizes = GRID_POSTER_SIZES.medium,
   showBadge = false,
   showName = false,
   showRating = false,
