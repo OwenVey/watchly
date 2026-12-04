@@ -27,6 +27,7 @@ import {
   DetailOverview,
   DetailRelatedTitles,
   DetailTitle,
+  DetailWatchAvailability,
   FilterLink,
   FilterLinkList,
   GenreBadges,
@@ -202,6 +203,7 @@ function Movie() {
               </Link>
             </Card>
           )}
+          <DetailWatchAvailability availability={movie.watchAvailability} />
           <DetailFacts
             header={
               <RatingsBar

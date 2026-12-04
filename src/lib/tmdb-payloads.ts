@@ -4,6 +4,7 @@ import type {
   MovieDetailsWithAppends,
   MovieExternalIDs,
   MovieResultItem,
+  MovieWatchProviders,
   PersonCombinedCastCredit,
   PersonCombinedCrewCredit,
   PersonDetailsWithAppends,
@@ -126,10 +127,38 @@ export const trimWatchProviders = ({ results }: WatchProviderListResponse) => ({
     })),
 });
 
+const WATCH_PROVIDER_GROUPS = [
+  ['flatrate', 'Subscription'],
+  ['free', 'Free'],
+  ['ads', 'Free with ads'],
+  ['rent', 'Rent'],
+  ['buy', 'Buy'],
+] as const;
+
+const trimWatchAvailability = (availability: MovieWatchProviders | undefined) => {
+  const region = availability?.results?.[US_REGION];
+  if (!region) return undefined;
+
+  const groups = WATCH_PROVIDER_GROUPS.flatMap(([key, label]) => {
+    const providers = region[key];
+    if (!providers?.length) return [];
+    return [
+      {
+        label,
+        providers: providers.map(({ provider_name }) => provider_name),
+      },
+    ];
+  });
+
+  return groups.length > 0 ? { link: region.link, groups } : undefined;
+};
+
+export type WatchAvailability = ReturnType<typeof trimWatchAvailability>;
+
 export const trimMovieDetails = (
   movie: MovieDetailsWithAppends<
     ['recommendations', 'similar', 'credits', 'release_dates', 'keywords', 'external_ids', 'videos']
-  >,
+  > & { 'watch/providers'?: MovieWatchProviders },
 ) => ({
   ...pick(movie, [
     'id',
@@ -151,6 +180,7 @@ export const trimMovieDetails = (
   ]),
   external_ids: trimTitleExternalIds(movie.external_ids),
   trailer: pickTrailer(movie.videos),
+  watchAvailability: trimWatchAvailability(movie['watch/providers']),
   directors: pickCrew(movie.credits.crew, DIRECTOR_JOBS),
   writers: pickCrew(movie.credits.crew, WRITER_JOBS),
   belongs_to_collection:
@@ -170,7 +200,7 @@ export const trimMovieDetails = (
 export const trimSeriesDetails = (
   series: TVDetailsWithAppends<
     ['recommendations', 'similar', 'credits', 'external_ids', 'keywords', 'content_ratings', 'videos']
-  >,
+  > & { 'watch/providers'?: MovieWatchProviders },
 ) => ({
   ...pick(series, [
     'id',
@@ -191,6 +221,7 @@ export const trimSeriesDetails = (
   imdb_id: series.external_ids.imdb_id,
   external_ids: trimTitleExternalIds(series.external_ids),
   trailer: pickTrailer(series.videos),
+  watchAvailability: trimWatchAvailability(series['watch/providers']),
   created_by: series.created_by.map(idAndName),
   episode_run_time: series.episode_run_time.at(0),
   next_episode_to_air: series.next_episode_to_air

@@ -1,19 +1,31 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowDownIcon, GlobeIcon, PlayIcon, TagIcon, type LucideIcon } from 'lucide-react';
-import { Fragment, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { ArrowDownIcon, ChevronDownIcon, GlobeIcon, PlayIcon, TagIcon, type LucideIcon } from 'lucide-react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { CardCarousel, DETAIL_CAROUSEL_POSTER_SIZES } from '@/components/card-carousel';
 import { ImdbLogo } from '@/components/logos/imdb-logo';
 import { FacebookLogo, InstagramLogo, TikTokLogo, XLogo, YouTubeLogo } from '@/components/logos/social-logos';
 import { PersonCard } from '@/components/person-card';
 import { ShowMoreButton } from '@/components/show-more-button';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CarouselItem } from '@/components/ui/carousel';
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatCalendarYear } from '@/lib/date';
 import type { ExternalLink, ExternalLinkId } from '@/lib/external-links';
 import { buildTmdbPosterSrcSet, DETAIL_POSTER_SRCSET_WIDTHS } from '@/lib/tmdb-images';
+import type { WatchAvailability } from '@/lib/tmdb-payloads';
 import type { TrimmedCredits } from '@/lib/tmdb-payloads';
 import { cn } from '@/lib/utils';
 import type { MovieSearchParams, SeriesSearchParams } from '@/schemas';
@@ -346,6 +358,82 @@ export function TrailerButton({ trailer }: { trailer: { key: string; name: strin
       <PlayIcon aria-hidden="true" className="size-4" fill="currentColor" />
       Watch trailer
     </a>
+  );
+}
+
+// Match the breakpoint where the detail page gains a sidebar.
+const WATCH_AVAILABILITY_DESKTOP_QUERY = '(min-width: 64rem)';
+
+function subscribeToWatchAvailabilityLayout(onChange: () => void) {
+  const media = window.matchMedia(WATCH_AVAILABILITY_DESKTOP_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function WatchAvailabilityProviders({ availability }: { availability: NonNullable<WatchAvailability> }) {
+  return (
+    <div className="flex flex-col gap-3 wrap-anywhere">
+      <dl className="grid gap-2">
+        {availability.groups.map(({ label, providers }) => (
+          <div key={label}>
+            <dt className="font-medium">{label}</dt>
+            <dd className="text-muted-foreground">{providers.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-muted-foreground">
+        Powered by JustWatch ·{' '}
+        <a className="underline underline-offset-4" href={availability.link}>
+          View availability on TMDB
+        </a>
+      </p>
+    </div>
+  );
+}
+
+export function DetailWatchAvailability({ availability }: { availability: WatchAvailability }) {
+  const desktop = useSyncExternalStore(
+    subscribeToWatchAvailabilityLayout,
+    () => window.matchMedia(WATCH_AVAILABILITY_DESKTOP_QUERY).matches,
+    () => false,
+  );
+  if (!availability) return null;
+
+  const trigger = (
+    <Button variant="outline" className="min-h-11 w-full justify-between lg:min-h-9">
+      Where to watch
+      <ChevronDownIcon className="in-data-popup-open:rotate-180" data-icon="inline-end" />
+    </Button>
+  );
+  const title = 'Where to watch in the US';
+  const providers = <WatchAvailabilityProviders availability={availability} />;
+
+  if (desktop) {
+    return (
+      <Popover>
+        <PopoverTrigger render={trigger} />
+        <PopoverContent
+          align="center"
+          sideOffset={12}
+          className="max-h-(--available-height) max-w-(--available-width) overflow-y-auto overscroll-contain p-4 shadow-xl ring-foreground/20"
+        >
+          <PopoverTitle>{title}</PopoverTitle>
+          {providers}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
+  return (
+    <Sheet>
+      <SheetTrigger render={trigger} />
+      <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-xl">
+        <SheetHeader className="pr-14">
+          <SheetTitle>{title}</SheetTitle>
+        </SheetHeader>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-4">{providers}</div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
