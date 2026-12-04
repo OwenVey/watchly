@@ -414,8 +414,8 @@ export function DetailWatchAvailability({ availability }: { availability: WatchA
         <PopoverTrigger render={trigger} />
         <PopoverContent
           align="end"
-          sideOffset={8}
-          className="max-h-[var(--available-height)] w-80 max-w-[var(--available-width)] overflow-y-auto overscroll-contain p-4"
+          sideOffset={12}
+          className="max-h-(--available-height) max-w-(--available-width) overflow-y-auto overscroll-contain bg-muted p-4 shadow-xl ring-foreground/20"
         >
           <PopoverTitle>{title}</PopoverTitle>
           {providers}
