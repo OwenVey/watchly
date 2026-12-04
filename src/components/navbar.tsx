@@ -43,7 +43,7 @@ export function Navbar() {
             <div className="flex shrink-0 items-center">
               <Link
                 to="/"
-                className="-m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1 font-heading text-base font-bold tracking-[0.04em] text-foreground uppercase"
+                className="-m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1 font-heading text-lg font-bold tracking-[0.02em] text-foreground"
               >
                 <WatchlyLogo className="size-8 shrink-0 text-primary" />
                 Watchly
