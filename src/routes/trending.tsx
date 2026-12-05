@@ -7,6 +7,7 @@ import { LabeledSelect } from '@/components/labeled-select';
 import { LabeledSwitch } from '@/components/labeled-switch';
 import { MixedMediaCard } from '@/components/mixed-media-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
+import { FieldGroup } from '@/components/ui/field';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
@@ -72,7 +73,7 @@ function Trending() {
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
       <PageTitle className="sr-only">Trending</PageTitle>
-      <div className="flex flex-wrap gap-4 sm:max-w-md">
+      <FieldGroup className="flex-row flex-wrap gap-4 sm:max-w-md">
         <LabeledSelect
           className="min-w-32 flex-1"
           label="Media"
@@ -95,7 +96,7 @@ function Trending() {
           className="self-end sm:h-8"
           onCheckedChange={(showNames) => void navigate({ search: { showNames } })}
         />
-      </div>
+      </FieldGroup>
 
       <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
         <Await key={`${media}:${timeWindow}`} promise={resultsReady} fallback={<DiscoveryGridPending />}>

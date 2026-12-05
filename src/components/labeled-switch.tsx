@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 
@@ -14,11 +14,11 @@ export function LabeledSwitch({ label, checked, className, onCheckedChange }: Pr
   const id = useId();
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <Field orientation="horizontal" className={cn('w-auto', className)}>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-      <Label htmlFor={id} className="whitespace-nowrap">
+      <FieldLabel htmlFor={id} className="whitespace-nowrap">
         {label}
-      </Label>
-    </div>
+      </FieldLabel>
+    </Field>
   );
 }

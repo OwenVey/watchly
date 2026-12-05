@@ -15,7 +15,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/components/ui/combobox';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
 import { companyLookupQueryOptions, keywordLookupQueryOptions } from '@/query-options';
 import type { Option } from '@/types';
@@ -81,9 +81,9 @@ export default function MultiCombobox({
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <Field>
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={id}>{label}</Label>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
         {labelAction}
       </div>
       <Combobox
@@ -128,6 +128,6 @@ export default function MultiCombobox({
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-    </div>
+    </Field>
   );
 }

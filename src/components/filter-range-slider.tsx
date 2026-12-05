@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Field, FieldTitle } from '@/components/ui/field';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 
@@ -69,11 +70,11 @@ export function FilterRangeSlider({
   const scaleMax = toValue(sliderMax);
   const isUnset = selected[0] === scaleMin && selected[1] === scaleMax;
 
-  // Thumbs carry their own accessible names, so the visible label is presentational.
+  const labelId = useId();
   return (
-    <div className="flex flex-col gap-3">
+    <Field aria-labelledby={labelId}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-sm leading-none font-medium">{label}</span>
+        <FieldTitle id={labelId}>{label}</FieldTitle>
         <output className={cn('text-sm leading-none tabular-nums', isUnset && 'text-muted-foreground')}>
           {summarizeRange(selected, scaleMin, scaleMax, formatValue)}
         </output>
@@ -92,6 +93,6 @@ export function FilterRangeSlider({
         step={sliderStep}
         minStepsBetweenValues={minimumGap}
       />
-    </div>
+    </Field>
   );
 }

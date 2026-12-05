@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Field, FieldGroup, FieldTitle } from '@/components/ui/field';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -210,7 +211,7 @@ function DatePresetsMenu({
         className={buttonVariants({ variant: 'ghost', size: 'xs', className: '-my-1 px-1 text-muted-foreground' })}
       >
         Presets
-        <ChevronDownIcon className="size-3 transition-transform duration-150 ease-[var(--ease-out)] in-data-popup-open:rotate-180 motion-reduce:transition-none" />
+        <ChevronDownIcon className="size-3 transition-transform duration-150 ease-out in-data-popup-open:rotate-180 motion-reduce:transition-none" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" positionMethod="fixed" className="w-40">
         <DropdownMenuGroup>
@@ -238,11 +239,11 @@ export function DiscoveryDateRange({
   onBeforeChange,
   onRangeChange,
 }: DateRangeProps) {
-  // Each date button has its own accessible name (e.g. "Released after"), so the label is visual only.
+  const labelId = useId();
   return (
-    <div className="flex flex-col gap-2">
+    <Field aria-labelledby={labelId}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm leading-none font-medium">{label}</span>
+        <FieldTitle id={labelId}>{label}</FieldTitle>
         <DatePresetsMenu label={label} onSelect={onRangeChange} />
       </div>
       <div className="flex gap-2">
@@ -259,7 +260,7 @@ export function DiscoveryDateRange({
           onChange={onBeforeChange}
         />
       </div>
-    </div>
+    </Field>
   );
 }
 
@@ -274,7 +275,7 @@ function FilterSection({ title, action, children }: { title: string; action?: Re
         </h3>
         {action}
       </div>
-      {children}
+      <FieldGroup className="gap-4">{children}</FieldGroup>
     </section>
   );
 }
@@ -680,7 +681,7 @@ function WatchProviderFilter({
                         search={{ watchProviders: toggleItemInArray(selected, provider_id) }}
                         aria-label={isSelected ? `Remove ${provider_name}` : provider_name}
                         className={cn(
-                          'relative aspect-square rounded-lg p-0.5 ring-2 transition-[scale,box-shadow] duration-150 ease-[var(--ease-out)] outline-none focus-visible:ring-ring active:scale-[0.95] motion-reduce:transition-shadow motion-reduce:active:scale-100',
+                          'relative aspect-square rounded-lg p-0.5 ring-2 transition-[scale,box-shadow] duration-150 ease-out outline-none focus-visible:ring-ring active:scale-[0.95] motion-reduce:transition-shadow motion-reduce:active:scale-100',
                           isSelected ? 'ring-primary' : 'ring-transparent hover:ring-border',
                         )}
                       >

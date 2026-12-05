@@ -2,6 +2,7 @@ import { CheckIcon, Columns2Icon, Columns3Icon, Columns4Icon, Settings2Icon } fr
 import { useId } from 'react';
 import { groupLabelClassName } from '@/components/headings';
 import { Button } from '@/components/ui/button';
+import { Field, FieldGroup, FieldTitle } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { CardSize } from '@/lib/constants';
@@ -65,63 +66,65 @@ export function CardViewOptions({
       <PopoverContent align="end" positionMethod="fixed" className="w-76 gap-4 p-4">
         <PopoverTitle className={groupLabelClassName}>Display</PopoverTitle>
 
-        <div className="flex flex-col gap-2">
-          <span id={`${id}-size`} className="text-sm leading-none font-medium select-none">
-            Card size
-          </span>
-          <ToggleGroup
-            aria-labelledby={`${id}-size`}
-            className="w-full"
-            spacing={0}
-            size="default"
-            variant="outline"
-            value={[cardSize]}
-            onValueChange={(values) => {
-              const nextCardSize = values.at(-1);
-              if (nextCardSize && isCardSize(nextCardSize)) {
-                onCardSizeChange(nextCardSize);
-              }
-            }}
-          >
-            {CARD_SIZE_OPTIONS.map(({ icon: Icon, label, value }) => (
-              <ToggleGroupItem key={value} value={value} className="flex-1 gap-1.5">
-                <Icon />
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span id={`${id}-details`} className="text-sm leading-none font-medium select-none">
-            Show on cards
-          </span>
-          <ToggleGroup
-            aria-labelledby={`${id}-details`}
-            multiple
-            className="w-full"
-            spacing={0}
-            size="default"
-            variant="outline"
-            value={shownDetails}
-            onValueChange={(values) => {
-              // Only notify the detail that flipped, so one click triggers one navigation.
-              for (const { value } of CARD_DETAIL_OPTIONS) {
-                const isShown = values.includes(value);
-                if (isShown !== detailState[value].checked) {
-                  detailState[value].onChange(isShown);
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldTitle id={`${id}-size`} className="select-none">
+              Card size
+            </FieldTitle>
+            <ToggleGroup
+              aria-labelledby={`${id}-size`}
+              className="w-full"
+              spacing={0}
+              size="default"
+              variant="outline"
+              value={[cardSize]}
+              onValueChange={(values) => {
+                const nextCardSize = values.at(-1);
+                if (nextCardSize && isCardSize(nextCardSize)) {
+                  onCardSizeChange(nextCardSize);
                 }
-              }
-            }}
-          >
-            {CARD_DETAIL_OPTIONS.map(({ label, value }) => (
-              <ToggleGroupItem key={value} value={value} className="group/detail flex-1 gap-1.5">
-                <CheckIcon className="hidden group-data-pressed/detail:block" />
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
+              }}
+            >
+              {CARD_SIZE_OPTIONS.map(({ icon: Icon, label, value }) => (
+                <ToggleGroupItem key={value} value={value} className="flex-1 gap-1.5">
+                  <Icon />
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </Field>
+
+          <Field>
+            <FieldTitle id={`${id}-details`} className="select-none">
+              Show on cards
+            </FieldTitle>
+            <ToggleGroup
+              aria-labelledby={`${id}-details`}
+              multiple
+              className="w-full"
+              spacing={0}
+              size="default"
+              variant="outline"
+              value={shownDetails}
+              onValueChange={(values) => {
+                // Only notify the detail that flipped, so one click triggers one navigation.
+                for (const { value } of CARD_DETAIL_OPTIONS) {
+                  const isShown = values.includes(value);
+                  if (isShown !== detailState[value].checked) {
+                    detailState[value].onChange(isShown);
+                  }
+                }
+              }}
+            >
+              {CARD_DETAIL_OPTIONS.map(({ label, value }) => (
+                <ToggleGroupItem key={value} value={value} className="group/detail flex-1 gap-1.5">
+                  <CheckIcon className="hidden group-data-pressed/detail:block" />
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </Field>
+        </FieldGroup>
       </PopoverContent>
     </Popover>
   );

@@ -1,7 +1,6 @@
 import { useId, type ComponentProps } from 'react';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 
 type Props<Value extends string> = {
   label: string;
@@ -26,8 +25,8 @@ export function LabeledSelect<Value extends string>({
   const id = useId();
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <Label htmlFor={id}>{label}</Label>
+    <Field className={className}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select items={items} value={value} onValueChange={onChange}>
         <SelectTrigger id={id} className="w-full">
           <SelectValue placeholder={placeholder} />
@@ -42,6 +41,6 @@ export function LabeledSelect<Value extends string>({
           </SelectGroup>
         </SelectContent>
       </Select>
-    </div>
+    </Field>
   );
 }

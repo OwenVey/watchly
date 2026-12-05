@@ -10,7 +10,7 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from '@/components/ui/combobox';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { LANGUAGES_MAP } from '@/lib/constants';
 
 type LanguageCode = keyof typeof LANGUAGES_MAP;
@@ -58,8 +58,8 @@ export function LanguageCombobox({
   const id = useId();
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Combobox
         autoHighlight
         items={LANGUAGE_GROUPS}
@@ -87,6 +87,6 @@ export function LanguageCombobox({
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-    </div>
+    </Field>
   );
 }
