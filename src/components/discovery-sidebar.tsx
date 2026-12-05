@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -502,7 +503,7 @@ export function DiscoverySidebar<Sort extends string>({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain">
+      <ScrollArea className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] *:data-[slot=scroll-area-viewport]:scroll-fade-y *:data-[slot=scroll-area-viewport]:overscroll-contain *:data-[slot=scroll-area-viewport]:[--scroll-fade-mask:linear-gradient(to_bottom,transparent_0,#000_var(--scroll-fade-t,0px),#000_calc(100%-var(--scroll-fade-b,0px)),transparent_calc(100%-min(4px,var(--scroll-fade-b,0px)/2)),transparent_100%)] *:data-[slot=scroll-area-viewport]:scroll-fade-8">
         <FilterSection title="Sort">
           <SortControl
             to={to}
@@ -623,7 +624,7 @@ export function DiscoverySidebar<Sort extends string>({
             onCheckedChange={(adult) => updateSearch({ adult })}
           />
         </FilterSection>
-      </div>
+      </ScrollArea>
     </>
   );
 }
