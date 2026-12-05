@@ -515,20 +515,6 @@ export function DiscoverySidebar<Sort extends string>({
         </FilterSection>
 
         <FilterSection
-          title="Where to watch"
-          action={
-            <SectionClearLink
-              to={to}
-              search={search}
-              defaults={{ watchProviders: defaults.watchProviders }}
-              label="streaming services"
-            />
-          }
-        >
-          <WatchProviderFilter to={to} selected={watchProviders} options={providerOptions} />
-        </FilterSection>
-
-        <FilterSection
           title="Content"
           action={
             <SectionClearLink to={to} search={search} defaults={CONTENT_FILTER_DEFAULTS} label="content filters" />
@@ -623,6 +609,20 @@ export function DiscoverySidebar<Sort extends string>({
             className="flex-row-reverse justify-between gap-4"
             onCheckedChange={(adult) => updateSearch({ adult })}
           />
+        </FilterSection>
+
+        <FilterSection
+          title="Where to watch"
+          action={
+            <SectionClearLink
+              to={to}
+              search={search}
+              defaults={{ watchProviders: defaults.watchProviders }}
+              label="streaming services"
+            />
+          }
+        >
+          <WatchProviderFilter to={to} selected={watchProviders} options={providerOptions} />
         </FilterSection>
       </ScrollArea>
     </>
