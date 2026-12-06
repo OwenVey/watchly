@@ -240,7 +240,7 @@ function Person() {
         </aside>
       </div>
 
-      {(cast.length > 0 || crew.length > 0) && <Filmography key={person.id} cast={cast} crew={crew} />}
+      {(cast.length > 0 || crew.length > 0) && <Filmography key={`filmography-${person.id}`} cast={cast} crew={crew} />}
     </PaddedLayout>
   );
 }

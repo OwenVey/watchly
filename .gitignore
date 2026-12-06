@@ -1,14 +1,9 @@
 node_modules
 .DS_Store
 dist
-dist-ssr
 *.local
 .env*
 .dev.vars*
 .tanstack
 .cloudflare/
-.wrangler
-__unconfig*
-todos.json
 *.tsbuildinfo
-.bun-verify

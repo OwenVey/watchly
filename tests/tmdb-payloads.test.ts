@@ -1,12 +1,11 @@
-import { deepStrictEqual } from 'node:assert/strict';
-import { test } from 'node:test';
 import type {
   MovieDetailsWithAppends,
   PersonDetailsWithAppends,
   TVDetailsWithAppends,
   WatchProviderListResponse,
 } from '@lorenzopant/tmdb';
-import { MAX_CAROUSEL_ITEMS } from '../src/lib/constants.ts';
+import { expect, test } from 'vite-plus/test';
+import { MAX_CAROUSEL_ITEMS } from '../src/lib/constants';
 import {
   pickTrailer,
   trimCredits,
@@ -14,7 +13,7 @@ import {
   trimPersonDetails,
   trimSeriesDetails,
   trimWatchProviders,
-} from '../src/lib/tmdb-payloads.ts';
+} from '../src/lib/tmdb-payloads';
 
 type MovieDetails = MovieDetailsWithAppends<
   ['recommendations', 'similar', 'credits', 'release_dates', 'keywords', 'external_ids', 'videos']
@@ -76,14 +75,14 @@ const credits = {
   })),
 };
 
-void test('full credit projections keep credits beyond the carousel cap in order', () => {
-  deepStrictEqual(trimCredits(fixture<Parameters<typeof trimCredits>[0]>(credits)), {
+test('full credit projections keep credits beyond the carousel cap in order', () => {
+  expect(trimCredits(fixture<Parameters<typeof trimCredits>[0]>(credits))).toStrictEqual({
     cast: [...previewCast, extraCastMember],
     crew: [...previewCrew, extraCrewMember],
   });
 });
 
-void test('trimWatchProviders keeps US providers in US priority order without mutating input', () => {
+test('trimWatchProviders keeps US providers in US priority order without mutating input', () => {
   const input = fixture<WatchProviderListResponse>({
     results: [
       {
@@ -110,19 +109,16 @@ void test('trimWatchProviders keeps US providers in US priority order without mu
     ],
   });
 
-  deepStrictEqual(trimWatchProviders(input), {
+  expect(trimWatchProviders(input)).toStrictEqual({
     results: [
       { provider_id: 8, provider_name: 'Netflix', logo_path: '/f.jpg', selectionOnly: false },
       { provider_id: 9, provider_name: 'Prime', logo_path: '/p.jpg', selectionOnly: false },
     ],
   });
-  deepStrictEqual(
-    input.results.map(({ provider_id }) => provider_id),
-    [9, 39, 8],
-  );
+  expect(input.results.map(({ provider_id }) => provider_id)).toStrictEqual([9, 39, 8]);
 });
 
-void test('trimMovieDetails derives US release dates and projects credits and cards', () => {
+test('trimMovieDetails derives US release dates and projects credits and cards', () => {
   const trimmed = trimMovieDetails(
     fixture<MovieDetails>({
       ...UNUSED,
@@ -176,7 +172,7 @@ void test('trimMovieDetails derives US release dates and projects credits and ca
     }),
   );
 
-  deepStrictEqual(trimmed, {
+  expect(trimmed).toStrictEqual({
     id: 27205,
     imdb_id: 'tt1375666',
     title: 'Inception',
@@ -210,7 +206,7 @@ void test('trimMovieDetails derives US release dates and projects credits and ca
   });
 });
 
-void test('trimMovieDetails returns no release dates when TMDB has no US entry', () => {
+test('trimMovieDetails returns no release dates when TMDB has no US entry', () => {
   const trimmed = trimMovieDetails(
     fixture<MovieDetails>({
       genres: [],
@@ -228,11 +224,11 @@ void test('trimMovieDetails returns no release dates when TMDB has no US entry',
     }),
   );
 
-  deepStrictEqual(trimmed.us_release_dates, []);
-  deepStrictEqual(trimmed.trailer, undefined);
+  expect(trimmed.us_release_dates).toStrictEqual([]);
+  expect(trimmed.trailer).toStrictEqual(undefined);
 });
 
-void test('trimSeriesDetails derives US content rating and flattens single-use nested fields', () => {
+test('trimSeriesDetails derives US content rating and flattens single-use nested fields', () => {
   const series = fixture<SeriesDetails>({
     ...UNUSED,
     id: 1396,
@@ -283,7 +279,7 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
   });
   const trimmed = trimSeriesDetails(series);
 
-  deepStrictEqual(trimmed, {
+  expect(trimmed).toStrictEqual({
     id: 1396,
     name: 'Breaking Bad',
     overview: 'Chemistry',
@@ -341,10 +337,10 @@ void test('trimSeriesDetails derives US content rating and flattens single-use n
     }),
   );
 
-  deepStrictEqual(upcoming.next_episode_to_air, nextEpisode);
+  expect(upcoming.next_episode_to_air).toStrictEqual(nextEpisode);
 });
 
-void test('pickTrailer prefers official YouTube trailers over unofficial ones and teasers', () => {
+test('pickTrailer prefers official YouTube trailers over unofficial ones and teasers', () => {
   const video = (key: string, type: string, official: boolean, site = 'YouTube') => ({
     key,
     name: key,
@@ -355,7 +351,7 @@ void test('pickTrailer prefers official YouTube trailers over unofficial ones an
   const pickFrom = (...results: ReturnType<typeof video>[]) =>
     pickTrailer(fixture<Parameters<typeof pickTrailer>[0]>({ results }));
 
-  deepStrictEqual(
+  expect(
     pickFrom(
       video('teaser', 'Teaser', true),
       video('fan', 'Trailer', false),
@@ -363,16 +359,15 @@ void test('pickTrailer prefers official YouTube trailers over unofficial ones an
       video('clip', 'Clip', true),
       video('official', 'Trailer', true),
     ),
-    { key: 'official', name: 'official' },
-  );
-  deepStrictEqual(pickFrom(video('teaser', 'Teaser', true), video('clip', 'Clip', true)), {
+  ).toStrictEqual({ key: 'official', name: 'official' });
+  expect(pickFrom(video('teaser', 'Teaser', true), video('clip', 'Clip', true))).toStrictEqual({
     key: 'teaser',
     name: 'teaser',
   });
-  deepStrictEqual(pickFrom(video('clip', 'Clip', true)), undefined);
+  expect(pickFrom(video('clip', 'Clip', true))).toStrictEqual(undefined);
 });
 
-void test('trimPersonDetails projects combined credits to card fields plus role', () => {
+test('trimPersonDetails projects combined credits to card fields plus role', () => {
   const trimmed = trimPersonDetails(
     fixture<PersonDetails>({
       ...UNUSED,
@@ -423,7 +418,7 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
     }),
   );
 
-  deepStrictEqual(trimmed, {
+  expect(trimmed).toStrictEqual({
     id: 6193,
     name: 'Leonardo DiCaprio',
     profile_path: '/l.jpg',
@@ -459,7 +454,7 @@ void test('trimPersonDetails projects combined credits to card fields plus role'
   });
 });
 
-void test('trimWatchProviders marks storefronts and resold channels for existing selections only', () => {
+test('trimWatchProviders marks storefronts and resold channels for existing selections only', () => {
   const provider = (provider_id: number, provider_name: string) => ({
     provider_id,
     provider_name,
@@ -483,12 +478,10 @@ void test('trimWatchProviders marks storefronts and resold channels for existing
   });
 
   const { results } = trimWatchProviders(input);
-  deepStrictEqual(
-    results.filter((provider) => !provider.selectionOnly).map((provider) => provider.provider_id),
-    [8, 9, 350],
-  );
-  deepStrictEqual(
-    results.filter((provider) => provider.selectionOnly).map((provider) => provider.provider_id),
-    [2, 3, 10, 633, 1854, 1899, 2242],
-  );
+  expect(results.filter((provider) => !provider.selectionOnly).map((provider) => provider.provider_id)).toStrictEqual([
+    8, 9, 350,
+  ]);
+  expect(results.filter((provider) => provider.selectionOnly).map((provider) => provider.provider_id)).toStrictEqual([
+    2, 3, 10, 633, 1854, 1899, 2242,
+  ]);
 });

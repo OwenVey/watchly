@@ -1,36 +1,34 @@
-import { strictEqual } from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vite-plus/test';
 import {
   buildTmdbPosterSrcSet,
   DETAIL_POSTER_SRCSET_WIDTHS,
   extractTmdbPosterPath,
   SEASON_POSTER_SRCSET_WIDTHS,
-} from '../src/lib/tmdb-images.ts';
+} from '../src/lib/tmdb-images';
 
-void test('extractTmdbPosterPath extracts file paths from TMDB poster URLs and raw paths', () => {
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/abc123.jpg'), '/abc123.jpg');
-  strictEqual(extractTmdbPosterPath('http://image.tmdb.org/t/p/w500/abc123.jpg'), '/abc123.jpg');
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/original/abc123.png'), '/abc123.png');
-  strictEqual(extractTmdbPosterPath('/abc123.jpg'), '/abc123.jpg');
+test('extractTmdbPosterPath extracts file paths from TMDB poster URLs and raw paths', () => {
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/abc123.jpg')).toBe('/abc123.jpg');
+  expect(extractTmdbPosterPath('http://image.tmdb.org/t/p/w500/abc123.jpg')).toBe('/abc123.jpg');
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/original/abc123.png')).toBe('/abc123.png');
+  expect(extractTmdbPosterPath('/abc123.jpg')).toBe('/abc123.jpg');
 });
 
-void test('extractTmdbPosterPath returns undefined for non-poster sizes, non-TMDB URLs, and invalid paths', () => {
-  strictEqual(extractTmdbPosterPath(undefined), undefined);
-  strictEqual(extractTmdbPosterPath(null), undefined);
-  strictEqual(extractTmdbPosterPath(''), undefined);
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/h632/profile.jpg'), undefined);
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/w1280/backdrop.jpg'), undefined);
-  strictEqual(extractTmdbPosterPath('https://example.com/t/p/w342/abc123.jpg'), undefined);
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/'), undefined);
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/nested/abc123.jpg'), undefined);
-  strictEqual(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/abc123.jpg?foo=1'), undefined);
-  strictEqual(extractTmdbPosterPath('/assets/fallback.png'), undefined);
-  strictEqual(extractTmdbPosterPath('abc123.jpg'), undefined);
+test('extractTmdbPosterPath returns undefined for non-poster sizes, non-TMDB URLs, and invalid paths', () => {
+  expect(extractTmdbPosterPath(undefined)).toBe(undefined);
+  expect(extractTmdbPosterPath(null)).toBe(undefined);
+  expect(extractTmdbPosterPath('')).toBe(undefined);
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/h632/profile.jpg')).toBe(undefined);
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/w1280/backdrop.jpg')).toBe(undefined);
+  expect(extractTmdbPosterPath('https://example.com/t/p/w342/abc123.jpg')).toBe(undefined);
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/')).toBe(undefined);
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/nested/abc123.jpg')).toBe(undefined);
+  expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/abc123.jpg?foo=1')).toBe(undefined);
+  expect(extractTmdbPosterPath('/assets/fallback.png')).toBe(undefined);
+  expect(extractTmdbPosterPath('abc123.jpg')).toBe(undefined);
 });
 
-void test('buildTmdbPosterSrcSet generates default w185/w342/w500 candidates from TMDB poster URLs', () => {
-  strictEqual(
-    buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg'),
+test('buildTmdbPosterSrcSet generates default w185/w342/w500 candidates from TMDB poster URLs', () => {
+  expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg')).toBe(
     [
       'https://image.tmdb.org/t/p/w185/poster.jpg 185w',
       'https://image.tmdb.org/t/p/w342/poster.jpg 342w',
@@ -39,20 +37,19 @@ void test('buildTmdbPosterSrcSet generates default w185/w342/w500 candidates fro
   );
 });
 
-void test('buildTmdbPosterSrcSet normalizes raw paths and HTTP TMDB URLs to HTTPS', () => {
+test('buildTmdbPosterSrcSet normalizes raw paths and HTTP TMDB URLs to HTTPS', () => {
   const expected = [
     'https://image.tmdb.org/t/p/w185/poster.jpg 185w',
     'https://image.tmdb.org/t/p/w342/poster.jpg 342w',
     'https://image.tmdb.org/t/p/w500/poster.jpg 500w',
   ].join(', ');
 
-  strictEqual(buildTmdbPosterSrcSet('/poster.jpg'), expected);
-  strictEqual(buildTmdbPosterSrcSet('http://image.tmdb.org/t/p/w342/poster.jpg'), expected);
+  expect(buildTmdbPosterSrcSet('/poster.jpg')).toBe(expected);
+  expect(buildTmdbPosterSrcSet('http://image.tmdb.org/t/p/w342/poster.jpg')).toBe(expected);
 });
 
-void test('buildTmdbPosterSrcSet supports custom poster width sets for detail pages and season thumbnails', () => {
-  strictEqual(
-    buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/detail.jpg', DETAIL_POSTER_SRCSET_WIDTHS),
+test('buildTmdbPosterSrcSet supports custom poster width sets for detail pages and season thumbnails', () => {
+  expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/detail.jpg', DETAIL_POSTER_SRCSET_WIDTHS)).toBe(
     [
       'https://image.tmdb.org/t/p/w342/detail.jpg 342w',
       'https://image.tmdb.org/t/p/w500/detail.jpg 500w',
@@ -60,8 +57,7 @@ void test('buildTmdbPosterSrcSet supports custom poster width sets for detail pa
     ].join(', '),
   );
 
-  strictEqual(
-    buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/season.jpg', SEASON_POSTER_SRCSET_WIDTHS),
+  expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/season.jpg', SEASON_POSTER_SRCSET_WIDTHS)).toBe(
     [
       'https://image.tmdb.org/t/p/w92/season.jpg 92w',
       'https://image.tmdb.org/t/p/w154/season.jpg 154w',
@@ -70,12 +66,11 @@ void test('buildTmdbPosterSrcSet supports custom poster width sets for detail pa
   );
 });
 
-void test('buildTmdbPosterSrcSet falls back cleanly to undefined when input or widths are unusable', () => {
-  strictEqual(buildTmdbPosterSrcSet(undefined), undefined);
-  strictEqual(buildTmdbPosterSrcSet('https://example.com/poster.jpg'), undefined);
-  strictEqual(
-    buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/h632/profile.jpg', DETAIL_POSTER_SRCSET_WIDTHS),
+test('buildTmdbPosterSrcSet falls back cleanly to undefined when input or widths are unusable', () => {
+  expect(buildTmdbPosterSrcSet(undefined)).toBe(undefined);
+  expect(buildTmdbPosterSrcSet('https://example.com/poster.jpg')).toBe(undefined);
+  expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/h632/profile.jpg', DETAIL_POSTER_SRCSET_WIDTHS)).toBe(
     undefined,
   );
-  strictEqual(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg', []), undefined);
+  expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg', [])).toBe(undefined);
 });

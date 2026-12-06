@@ -1,4 +1,6 @@
 {
+  "npm.scriptRunner": "vp",
+
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
   },
@@ -9,6 +11,7 @@
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnPaste": true,
   "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
 
   // typescript
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
@@ -34,9 +37,23 @@
   },
   "search.exclude": {
     "**/routeTree.gen.ts": true,
-    "**/bun.lock": true
+    "**/pnpm-lock.yaml": true
   },
   "files.readonlyInclude": {
     "**/routeTree.gen.ts": true
-  }
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "oxc.disableNestedConfig": true,
+  "oxc.fmt.disableNestedConfig": true
 }
