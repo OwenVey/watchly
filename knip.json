@@ -5,6 +5,5 @@
   "ignoreDependencies": ["@tanstack/intent"],
   "ignoreIssues": {
     "src/components/ui/**": ["exports", "types"]
-  },
-  "tags": ["-lintignore"]
+  }
 }

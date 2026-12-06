@@ -1,5 +1,4 @@
-import { deepStrictEqual, rejects, strictEqual } from 'node:assert';
-import { test } from 'node:test';
+import { expect, test } from 'vite-plus/test';
 import { fetchTmdbPageBatch, getTmdbIdKey, TMDB_MAX_PAGE } from '../src/lib/tmdb-pagination.ts';
 
 const paginationCases = [
@@ -12,7 +11,7 @@ const paginationCases = [
 ];
 
 for (const { startPage, totalPages, expectedPages, nextPage } of paginationCases) {
-  void test(`fetches the available pages from ${startPage} of ${totalPages}`, async () => {
+  test(`fetches the available pages from ${startPage} of ${totalPages}`, async () => {
     const requestedPages: number[] = [];
     const batchRequest = fetchTmdbPageBatch(
       startPage,
@@ -31,20 +30,19 @@ for (const { startPage, totalPages, expectedPages, nextPage } of paginationCases
     );
 
     const lastRequestPage = Math.min(startPage + 2, TMDB_MAX_PAGE);
-    deepStrictEqual(
-      requestedPages,
+    expect(requestedPages).toStrictEqual(
       Array.from({ length: lastRequestPage - startPage + 1 }, (_, i) => startPage + i),
     );
 
     const batch = await batchRequest;
-    deepStrictEqual(batch.results, totalPages > 0 ? expectedPages : []);
-    strictEqual(batch.page, expectedPages.at(-1));
-    strictEqual(batch.nextPage, nextPage);
-    strictEqual(batch.totalResults, totalPages);
+    expect(batch.results).toStrictEqual(totalPages > 0 ? expectedPages : []);
+    expect(batch.page).toBe(expectedPages.at(-1));
+    expect(batch.nextPage).toBe(nextPage);
+    expect(batch.totalResults).toBe(totalPages);
   });
 }
 
-void test('deduplicates results across pages while keeping the first occurrence', async () => {
+test('deduplicates results across pages while keeping the first occurrence', async () => {
   const pages = new Map([
     [
       1,
@@ -79,7 +77,7 @@ void test('deduplicates results across pages while keeping the first occurrence'
     getTmdbIdKey,
   );
 
-  deepStrictEqual(batch.results, [
+  expect(batch.results).toStrictEqual([
     { id: 1, label: 'page-1-a' },
     { id: 2, label: 'page-1-b' },
     { id: 3, label: 'page-2-c' },
@@ -87,8 +85,8 @@ void test('deduplicates results across pages while keeping the first occurrence'
   ]);
 });
 
-void test('rejects the batch when a page within the result set fails', async () => {
-  await rejects(
+test('rejects the batch when a page within the result set fails', async () => {
+  await expect(
     fetchTmdbPageBatch(
       1,
       async (page) => {
@@ -99,12 +97,11 @@ void test('rejects the batch when a page within the result set fails', async () 
       },
       (result) => result,
     ),
-    /TMDB request failed/,
-  );
+  ).rejects.toThrow(/TMDB request failed/);
 });
 
-void test('rejects with the first page error without unhandled rejections from extra pages', async () => {
-  await rejects(
+test('rejects with the first page error without unhandled rejections from extra pages', async () => {
+  await expect(
     fetchTmdbPageBatch(
       1,
       async (page) => {
@@ -112,12 +109,11 @@ void test('rejects with the first page error without unhandled rejections from e
       },
       getTmdbIdKey,
     ),
-    /Page 1 failed/,
-  );
+  ).rejects.toThrow(/Page 1 failed/);
 });
 
-void test('rejects as soon as an in-range page fails without waiting for the rest of the batch', async () => {
-  await rejects(
+test('rejects as soon as an in-range page fails without waiting for the rest of the batch', async () => {
+  await expect(
     fetchTmdbPageBatch(
       1,
       async (page) => {
@@ -132,6 +128,5 @@ void test('rejects as soon as an in-range page fails without waiting for the res
       },
       (result) => result,
     ),
-    /Page 2 failed/,
-  );
+  ).rejects.toThrow(/Page 2 failed/);
 });

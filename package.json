@@ -4,19 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun run typecheck && cf build",
-    "cf:types": "cf workers types",
+    "build": "vp check && cf build",
     "deploy": "cf deploy",
     "deploy:preview": "cf previews deploy",
-    "dev": "vite",
-    "format": "oxfmt",
+    "dev": "vp dev",
     "knip": "knip",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "prepare": "lefthook install && bun run cf:types",
-    "preview": "vite preview",
-    "test": "bun test",
-    "typecheck": "bun run cf:types && tsc --noEmit"
+    "prepare": "vp config && cf workers types",
+    "preview": "vp preview"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -50,37 +44,26 @@
     "@tanstack/react-devtools": "^0.10.15",
     "@tanstack/react-query-devtools": "^5.108.5",
     "@tanstack/react-router-devtools": "^1.167.4",
-    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "cf": "1.0.0-rc.7",
     "fontless": "^1.4.0",
     "knip": "^6.52.0",
-    "lefthook": "^2.3.1",
     "oxc-transform-react": "^0.158.0",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite-plus": "catalog:"
   },
   "devEngines": {
     "packageManager": {
-      "name": "bun",
-      "version": "^1.4.5",
-      "onFail": "warn"
+      "name": "pnpm",
+      "version": "12.27.0",
+      "onFail": "download"
     }
   },
-  "packageManager": "bun@1.4.5",
   "intent": {
     "skills": [
       "*"
     ]
-  },
-  "trustedDependencies": [
-    "esbuild",
-    "lefthook",
-    "workerd"
-  ]
+  }
 }

@@ -1,6 +1,5 @@
-import { strictEqual } from 'node:assert';
-import { test } from 'node:test';
 import * as v from 'valibot';
+import { expect, test } from 'vite-plus/test';
 import {
   normalizeSearchQuery,
   SEARCH_QUERY_MAX_LENGTH,
@@ -8,27 +7,27 @@ import {
   SearchQuerySchema,
 } from '../src/lib/search-query.ts';
 
-void test('trims search terms before enforcing the 200-character limit', () => {
+test('trims search terms before enforcing the 200-character limit', () => {
   const maxLengthTerm = 'a'.repeat(200);
   for (const term of ['Star Wars', maxLengthTerm]) {
     const paddedTerm = ` \t${term}\n `;
-    strictEqual(normalizeSearchQuery(paddedTerm), normalizeSearchQuery(term));
-    strictEqual(v.parse(SearchParamsSchema, { query: paddedTerm }).query, term);
-    strictEqual(v.parse(SearchQuerySchema, paddedTerm), term);
+    expect(normalizeSearchQuery(paddedTerm)).toBe(normalizeSearchQuery(term));
+    expect(v.parse(SearchParamsSchema, { query: paddedTerm }).query).toBe(term);
+    expect(v.parse(SearchQuerySchema, paddedTerm)).toBe(term);
   }
 });
 
-void test('falls back to empty search on the client and rejects invalid server input', () => {
+test('falls back to empty search on the client and rejects invalid server input', () => {
   for (const query of [undefined, '', ' \t\n ', 'a'.repeat(201), 42, ['Star Wars']]) {
-    strictEqual(normalizeSearchQuery(query), '');
-    strictEqual(v.parse(SearchParamsSchema, { query }).query, '');
-    strictEqual(v.safeParse(SearchQuerySchema, query).success, false);
+    expect(normalizeSearchQuery(query)).toBe('');
+    expect(v.parse(SearchParamsSchema, { query }).query).toBe('');
+    expect(v.safeParse(SearchQuerySchema, query).success).toBe(false);
   }
-  strictEqual(v.parse(SearchParamsSchema, {}).query, '');
+  expect(v.parse(SearchParamsSchema, {}).query).toBe('');
 });
 
-void test('caps search terms at the shared maximum length', () => {
-  strictEqual(SEARCH_QUERY_MAX_LENGTH, 200);
-  strictEqual(normalizeSearchQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH)).length, SEARCH_QUERY_MAX_LENGTH);
-  strictEqual(normalizeSearchQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH + 1)), '');
+test('caps search terms at the shared maximum length', () => {
+  expect(SEARCH_QUERY_MAX_LENGTH).toBe(200);
+  expect(normalizeSearchQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH)).length).toBe(SEARCH_QUERY_MAX_LENGTH);
+  expect(normalizeSearchQuery('a'.repeat(SEARCH_QUERY_MAX_LENGTH + 1))).toBe('');
 });

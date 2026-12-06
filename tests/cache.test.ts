@@ -1,34 +1,32 @@
-import { deepStrictEqual, strictEqual } from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vite-plus/test';
 import { applyResponseCachePolicy, routeCacheHeaders } from '../src/lib/cache.ts';
 
 const discoveryHeaders = routeCacheHeaders('discovery')({ match: { status: 'success' } });
 
-void test('sets separate browser and edge policies for successful page matches', () => {
-  deepStrictEqual(discoveryHeaders, {
+test('sets separate browser and edge policies for successful page matches', () => {
+  expect(discoveryHeaders).toStrictEqual({
     'Cache-Control': 'public, max-age=0',
     'Cloudflare-CDN-Cache-Control': 'public, max-age=600, stale-while-revalidate=3600, stale-if-error=0',
   });
-  strictEqual(
-    routeCacheHeaders('entityDetails')({ match: { status: 'success' } })['Cloudflare-CDN-Cache-Control'],
+  expect(routeCacheHeaders('entityDetails')({ match: { status: 'success' } })['Cloudflare-CDN-Cache-Control']).toBe(
     'public, max-age=3600, stale-while-revalidate=86400, stale-if-error=0',
   );
-  deepStrictEqual(routeCacheHeaders('entityDetails')({ match: { status: 'error' } }), {
+  expect(routeCacheHeaders('entityDetails')({ match: { status: 'error' } })).toStrictEqual({
     'Cache-Control': 'no-store',
   });
-  deepStrictEqual(routeCacheHeaders('discovery')({ match: { status: 'notFound' } }), {
+  expect(routeCacheHeaders('discovery')({ match: { status: 'notFound' } })).toStrictEqual({
     'Cache-Control': 'no-store',
   });
 });
 
-void test('passes through explicitly cacheable successful HTML responses', () => {
+test('passes through explicitly cacheable successful HTML responses', () => {
   const response = new Response('<html></html>', {
     headers: { 'Content-Type': 'text/html; charset=utf-8', ...discoveryHeaders },
   });
-  strictEqual(applyResponseCachePolicy(response), response);
+  expect(applyResponseCachePolicy(response)).toBe(response);
 });
 
-void test('opts RPC, unmarked HTML, cookie-setting HTML, redirects and errors out of heuristic caching', () => {
+test('opts RPC, unmarked HTML, cookie-setting HTML, redirects and errors out of heuristic caching', () => {
   const responses = [
     Response.json({ result: [] }, { headers: discoveryHeaders }),
     new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }),
@@ -42,10 +40,10 @@ void test('opts RPC, unmarked HTML, cookie-setting HTML, redirects and errors ou
 
   for (const response of responses) {
     const uncached = applyResponseCachePolicy(response);
-    strictEqual(uncached.status, response.status);
-    strictEqual(uncached.body, response.body);
-    strictEqual(uncached.headers.get('Location'), response.headers.get('Location'));
-    strictEqual(uncached.headers.get('Cache-Control'), 'no-store');
-    strictEqual(uncached.headers.has('Cloudflare-CDN-Cache-Control'), false);
+    expect(uncached.status).toBe(response.status);
+    expect(uncached.body).toBe(response.body);
+    expect(uncached.headers.get('Location')).toBe(response.headers.get('Location'));
+    expect(uncached.headers.get('Cache-Control')).toBe('no-store');
+    expect(uncached.headers.has('Cloudflare-CDN-Cache-Control')).toBe(false);
   }
 });
