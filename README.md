@@ -1,4 +1,10 @@
-# Watchly
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/banner-light.svg" />
+    <img alt="Watchly — Explore movies, TV series, people, and collections" src=".github/banner-dark.svg" width="100%" />
+  </picture>
+</p>
 
 Watchly is a React 19 + TypeScript app for exploring movies, TV series, people, and collections using TMDB data, with supplemental ratings pulled from OMDb.
 
