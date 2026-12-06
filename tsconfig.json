@@ -9,7 +9,6 @@
     "types": ["vite-plus/client"],
 
     /* Bundler mode */
-    "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
 

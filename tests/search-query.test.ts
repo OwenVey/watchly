@@ -5,7 +5,7 @@ import {
   SEARCH_QUERY_MAX_LENGTH,
   SearchParamsSchema,
   SearchQuerySchema,
-} from '../src/lib/search-query.ts';
+} from '../src/lib/search-query';
 
 test('trims search terms before enforcing the 200-character limit', () => {
   const maxLengthTerm = 'a'.repeat(200);

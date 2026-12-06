@@ -5,9 +5,9 @@ import {
   DEFAULT_SERIES_SEARCH,
   MOVIE_FILTER_DEFAULTS,
   SERIES_FILTER_DEFAULTS,
-} from '../src/lib/constants.ts';
-import { countActiveFilters } from '../src/lib/utils.ts';
-import { MovieSearchSchema, SeriesSearchSchema } from '../src/schemas.ts';
+} from '../src/lib/constants';
+import { countActiveFilters } from '../src/lib/utils';
+import { MovieSearchSchema, SeriesSearchSchema } from '../src/schemas';
 
 test('countActiveFilters compares arrays by length and items', () => {
   const defaults = { genres: [28, 35], keywords: [] };

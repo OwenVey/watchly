@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { applyResponseCachePolicy, routeCacheHeaders } from '../src/lib/cache.ts';
+import { applyResponseCachePolicy, routeCacheHeaders } from '../src/lib/cache';
 
 const discoveryHeaders = routeCacheHeaders('discovery')({ match: { status: 'success' } });
 

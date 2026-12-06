@@ -1,8 +1,8 @@
 import { isNotFound } from '@tanstack/react-router';
 import * as v from 'valibot';
 import { expect, test } from 'vite-plus/test';
-import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '../src/lib/constants.ts';
-import { movieIdParams, MovieSearchSchema, SeriesSearchSchema } from '../src/schemas.ts';
+import { DEFAULT_CARD_VIEW, DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '../src/lib/constants';
+import { movieIdParams, MovieSearchSchema, SeriesSearchSchema } from '../src/schemas';
 
 test('normalizes legacy timestamp search parameters to calendar dates', () => {
   const movieSearch = v.parse(MovieSearchSchema, { releasedAfter: '2026-08-09T05:00:00.000Z' });

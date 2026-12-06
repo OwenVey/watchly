@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { buildExternalLinks } from '../src/lib/external-links.ts';
+import { buildExternalLinks } from '../src/lib/external-links';
 
 test('builds profile links in display order and skips missing IDs', () => {
   expect(

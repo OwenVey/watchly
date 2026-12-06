@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { formatPosterRating } from '../src/lib/utils.ts';
+import { formatPosterRating } from '../src/lib/utils';
 
 test('formatPosterRating formats score with localized singular and plural vote counts', () => {
   expect(formatPosterRating(8.2, 1)).toStrictEqual({ score: '82%', votes: '1 vote' });

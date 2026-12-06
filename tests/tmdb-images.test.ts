@@ -4,7 +4,7 @@ import {
   DETAIL_POSTER_SRCSET_WIDTHS,
   extractTmdbPosterPath,
   SEASON_POSTER_SRCSET_WIDTHS,
-} from '../src/lib/tmdb-images.ts';
+} from '../src/lib/tmdb-images';
 
 test('extractTmdbPosterPath extracts file paths from TMDB poster URLs and raw paths', () => {
   expect(extractTmdbPosterPath('https://image.tmdb.org/t/p/w342/abc123.jpg')).toBe('/abc123.jpg');

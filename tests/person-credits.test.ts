@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { getActiveYears, groupPersonCredits, isIncidentalRole, rankPersonCredits } from '../src/lib/person-credits.ts';
+import { getActiveYears, groupPersonCredits, isIncidentalRole, rankPersonCredits } from '../src/lib/person-credits';
 
 test('keeps movie and TV credits with the same ID in separate groups', () => {
   const movie = { id: 42, media_type: 'movie', character: 'Detective' };

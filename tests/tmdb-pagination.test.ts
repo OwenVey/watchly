@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { fetchTmdbPageBatch, getTmdbIdKey, TMDB_MAX_PAGE } from '../src/lib/tmdb-pagination.ts';
+import { fetchTmdbPageBatch, getTmdbIdKey, TMDB_MAX_PAGE } from '../src/lib/tmdb-pagination';
 
 const paginationCases = [
   { startPage: 1, totalPages: 0, expectedPages: [1], nextPage: undefined },

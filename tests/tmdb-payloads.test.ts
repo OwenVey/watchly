@@ -5,7 +5,7 @@ import type {
   WatchProviderListResponse,
 } from '@lorenzopant/tmdb';
 import { expect, test } from 'vite-plus/test';
-import { MAX_CAROUSEL_ITEMS } from '../src/lib/constants.ts';
+import { MAX_CAROUSEL_ITEMS } from '../src/lib/constants';
 import {
   pickTrailer,
   trimCredits,
@@ -13,7 +13,7 @@ import {
   trimPersonDetails,
   trimSeriesDetails,
   trimWatchProviders,
-} from '../src/lib/tmdb-payloads.ts';
+} from '../src/lib/tmdb-payloads';
 
 type MovieDetails = MovieDetailsWithAppends<
   ['recommendations', 'similar', 'credits', 'release_dates', 'keywords', 'external_ids', 'videos']

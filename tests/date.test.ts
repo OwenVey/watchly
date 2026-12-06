@@ -9,7 +9,7 @@ import {
   formatNumericCalendarDate,
   formatYearRange,
   parseCalendarYear,
-} from '../src/lib/date.ts';
+} from '../src/lib/date';
 
 test('formats the calendar portion of an ISO timestamp', () => {
   const timestamp = '1992-11-12T00:00:00.000Z';
