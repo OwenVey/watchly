@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, ImageIcon, RotateCwIcon } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { SectionTitle } from '@/components/headings';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +44,12 @@ function pickDefaultSeason(seasons: SeriesSeason[], nextEpisodeSeason: number | 
   const regular = seasons.filter(
     (season) => season.season_number !== SPECIALS_SEASON_NUMBER && season.episode_count > 0,
   );
-  const latest = regular.filter((season) => season.air_date).at(-1) ?? regular.at(-1) ?? seasons[0];
+  const today = getTodayCalendarDate();
+  const latest =
+    regular.filter((season) => season.air_date && season.air_date <= today).at(-1) ??
+    regular.filter((season) => !season.air_date).at(-1) ??
+    regular[0] ??
+    seasons[0];
   return latest?.season_number;
 }
 
@@ -307,6 +312,13 @@ type SeasonEpisodesProps = {
 
 function SeasonEpisodes({ episodes, episodeCount, isPending, isError, isFetching, onRetry }: SeasonEpisodesProps) {
   const [showAll, setShowAll] = useState(false);
+  const firstRevealedHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (showAll) {
+      firstRevealedHeading.current?.focus();
+    }
+  }, [showAll]);
 
   if (isPending) {
     return (
@@ -363,8 +375,14 @@ function SeasonEpisodes({ episodes, episodeCount, isPending, isError, isFetching
         </p>
       )}
       <ul className="divide-y">
-        {visibleEpisodes.map((episode) => (
-          <EpisodeRow key={episode.id} episode={episode} today={today} showAirDate={!sharedAirDate} />
+        {visibleEpisodes.map((episode, index) => (
+          <EpisodeRow
+            key={episode.id}
+            episode={episode}
+            today={today}
+            showAirDate={!sharedAirDate}
+            headingRef={showAll && index === EPISODE_PREVIEW_COUNT ? firstRevealedHeading : undefined}
+          />
         ))}
       </ul>
       {hiddenCount > 0 && (
@@ -384,9 +402,10 @@ type EpisodeRowProps = {
   episode: SeasonEpisode;
   today: string;
   showAirDate: boolean;
+  headingRef?: Ref<HTMLHeadingElement>;
 };
 
-function EpisodeRow({ episode, today, showAirDate }: EpisodeRowProps) {
+function EpisodeRow({ episode, today, showAirDate, headingRef }: EpisodeRowProps) {
   const isUpcoming = !episode.air_date || episode.air_date > today;
   const stillSrcSet = buildTmdbStillSrcSet(episode.still_path);
   const airDate = showAirDate && episode.air_date && (
@@ -438,7 +457,11 @@ function EpisodeRow({ episode, today, showAirDate }: EpisodeRowProps) {
         </div>
       )}
       <div className="min-w-0 self-center sm:self-start">
-        <h4 className="max-w-[70ch] leading-snug font-medium wrap-anywhere text-foreground lg:text-base">
+        <h4
+          ref={headingRef}
+          tabIndex={headingRef ? -1 : undefined}
+          className="max-w-[70ch] leading-snug font-medium wrap-anywhere text-foreground lg:text-base"
+        >
           <span className="text-muted-foreground tabular-nums">{episode.episode_number}.</span> {episode.name}
         </h4>
         <MetaList items={meta} className="mt-0.5" />
