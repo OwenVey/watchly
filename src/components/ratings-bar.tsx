@@ -152,7 +152,7 @@ function RatingsRow({
         </Tooltip>
       ))}
       {Array.from({ length: pendingSlots }, (_, index) => (
-        <Skeleton key={index} aria-hidden="true" className="h-5 w-14" />
+        <Skeleton key={index} aria-hidden="true" className="h-4 w-14" />
       ))}
     </div>
   );
