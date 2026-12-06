@@ -1,6 +1,8 @@
 import { expect, test } from 'vite-plus/test';
 import {
   buildTmdbPosterSrcSet,
+  buildTmdbStillSrcSet,
+  buildTmdbStillUrl,
   DETAIL_POSTER_SRCSET_WIDTHS,
   extractTmdbPosterPath,
   SEASON_POSTER_SRCSET_WIDTHS,
@@ -59,9 +61,9 @@ test('buildTmdbPosterSrcSet supports custom poster width sets for detail pages a
 
   expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/season.jpg', SEASON_POSTER_SRCSET_WIDTHS)).toBe(
     [
-      'https://image.tmdb.org/t/p/w92/season.jpg 92w',
       'https://image.tmdb.org/t/p/w154/season.jpg 154w',
       'https://image.tmdb.org/t/p/w185/season.jpg 185w',
+      'https://image.tmdb.org/t/p/w342/season.jpg 342w',
     ].join(', '),
   );
 });
@@ -73,4 +75,27 @@ test('buildTmdbPosterSrcSet falls back cleanly to undefined when input or widths
     undefined,
   );
   expect(buildTmdbPosterSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg', [])).toBe(undefined);
+});
+
+test('buildTmdbStillSrcSet generates w185/w300 candidates from TMDB still URLs', () => {
+  expect(buildTmdbStillSrcSet('https://image.tmdb.org/t/p/w300/still.jpg')).toBe(
+    ['https://image.tmdb.org/t/p/w185/still.jpg 185w', 'https://image.tmdb.org/t/p/w300/still.jpg 300w'].join(', '),
+  );
+  expect(buildTmdbStillSrcSet('/still.jpg', ['w92'])).toBe('https://image.tmdb.org/t/p/w92/still.jpg 92w');
+});
+
+test('buildTmdbStillSrcSet returns undefined for missing, non-still, or non-TMDB images', () => {
+  expect(buildTmdbStillSrcSet(undefined)).toBe(undefined);
+  expect(buildTmdbStillSrcSet('https://image.tmdb.org/t/p/w342/poster.jpg')).toBe(undefined);
+  expect(buildTmdbStillSrcSet('https://example.com/t/p/w300/still.jpg')).toBe(undefined);
+  expect(buildTmdbStillSrcSet('/still.jpg', [])).toBe(undefined);
+});
+
+test('buildTmdbStillUrl re-sizes TMDB still URLs and paths', () => {
+  expect(buildTmdbStillUrl('https://image.tmdb.org/t/p/w300/still.jpg', 'original')).toBe(
+    'https://image.tmdb.org/t/p/original/still.jpg',
+  );
+  expect(buildTmdbStillUrl('/still.jpg', 'w185')).toBe('https://image.tmdb.org/t/p/w185/still.jpg');
+  expect(buildTmdbStillUrl(null, 'original')).toBe(undefined);
+  expect(buildTmdbStillUrl('https://example.com/t/p/w300/still.jpg', 'original')).toBe(undefined);
 });
