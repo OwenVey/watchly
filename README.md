@@ -22,8 +22,8 @@ The app centers on filter-heavy discovery flows, infinite lists, detailed title 
 - React 19
 - TypeScript in strict mode
 - Vite+ (Vite 8, Vitest, Oxlint, Oxfmt) for dev, bundling, testing, linting, formatting, and type-checking
-- TanStack React Router with generated route tree
-- TanStack React Query for data loading and caching
+- TanStack Start, Router (with generated route tree), and React Query for SSR, routing, and data caching
+- Cloudflare Workers for hosting and edge caching
 - `@better-fetch/fetch` with Valibot schemas for API validation
 - Tailwind CSS v4 with Base UI-based primitives in `src/components/ui`
 - `lucide-react` icons
@@ -48,13 +48,9 @@ The app centers on filter-heavy discovery flows, infinite lists, detailed title 
 
 ## Getting Started
 
-### Prerequisites
-
-- [Vite+](https://viteplus.dev/guide/) (`vp`), which installs Node.js 26 (pinned in `.node-version`) and pnpm
-
 ### Install
 
-Install the [Vite+](https://viteplus.dev/guide/) CLI (`vp`). It uses the Node.js version pinned in `.node-version` and the pnpm version pinned in `package.json#devEngines`, downloading them if needed.
+Install the [Vite+](https://viteplus.dev/guide/) CLI (`vp`). It automatically uses the Node.js version pinned in `.node-version` and the pnpm version pinned in `package.json#devEngines`, downloading them if needed.
 
 ```bash
 vp install
@@ -107,7 +103,7 @@ Worker binding and runtime types (`.cloudflare/types`) are generated from `cloud
 
 ## Cloudflare Workers Builds
 
-When switching the Worker to this configuration, use these commands in Cloudflare:
+Configure Cloudflare Workers Builds with:
 
 | Setting                                         | Command                   |
 | ----------------------------------------------- | ------------------------- |
