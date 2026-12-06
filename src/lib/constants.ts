@@ -7,6 +7,23 @@ export const MAX_CAROUSEL_ITEMS = 20;
 /** Eager card budget for above-the-fold list grids (covers two desktop rows). */
 export const EAGER_LIST_ITEMS = 12;
 
+/** Rating score bands (percent) that pick the score color: high is green, below low is red. */
+export const HIGH_SCORE_THRESHOLD = 75;
+export const SOLID_SCORE_THRESHOLD = 60;
+export const LOW_SCORE_THRESHOLD = 40;
+
+/** Share of the visible tab row that the season tab arrow buttons scroll by. */
+export const SEASON_TAB_SCROLL_FRACTION = 0.7;
+
+/** Episodes shown before a season's list collapses behind a "Show all" button. */
+export const EPISODE_PREVIEW_COUNT = 10;
+
+/** Upper bound on skeleton rows while a season's episodes load. */
+export const MAX_SKELETON_EPISODES = 4;
+
+/** TMDB numbers the "Specials" pseudo-season 0. */
+export const SPECIALS_SEASON_NUMBER = 0;
+
 /** Prefetch infinite-scroll pages before the user reaches the bottom of the list. */
 export const INFINITE_SCROLL_ROOT_MARGIN = '800px 0px';
 

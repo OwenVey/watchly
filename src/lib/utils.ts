@@ -1,4 +1,5 @@
 export { cn } from 'cn';
+import { HIGH_SCORE_THRESHOLD, LOW_SCORE_THRESHOLD, SOLID_SCORE_THRESHOLD } from '@/lib/constants';
 
 const MINUTES_PER_HOUR = 60;
 
@@ -68,4 +69,30 @@ export function countActiveFilters(search: Record<string, unknown>, defaults: Re
   }
 
   return activeFilters.size;
+}
+
+export function formatTmdbScoreLabel(voteCount?: number): string {
+  if (voteCount != null && voteCount > 0) {
+    return `TMDb User Score (${VOTE_COUNT_FORMATTER.format(voteCount)} ${voteCount === 1 ? 'vote' : 'votes'})`;
+  }
+  return 'TMDb User Score';
+}
+
+/** Text color for a rating score ("72%" or "7.2"): green when high, amber or red when low. */
+export function getScoreToneClass(score: string): string {
+  const numeric = Number.parseFloat(score);
+  if (!Number.isFinite(numeric)) {
+    return 'text-foreground';
+  }
+  const normalized = score.includes('%') ? numeric : numeric * 10;
+  if (normalized >= HIGH_SCORE_THRESHOLD) {
+    return 'text-emerald-600 dark:text-emerald-400';
+  }
+  if (normalized >= SOLID_SCORE_THRESHOLD) {
+    return 'text-foreground';
+  }
+  if (normalized >= LOW_SCORE_THRESHOLD) {
+    return 'text-amber-600 dark:text-amber-400';
+  }
+  return 'text-red-600 dark:text-red-400';
 }

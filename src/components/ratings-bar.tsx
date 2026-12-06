@@ -6,7 +6,7 @@ import { RottenTomatoesLogo } from '@/components/logos/rotten-tomatoes-logo';
 import { TmdbLogo } from '@/components/logos/tmdb-logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn, voteAverageToPercentage } from '@/lib/utils';
+import { cn, formatTmdbScoreLabel, getScoreToneClass, voteAverageToPercentage } from '@/lib/utils';
 import { omdbQueryOptions, type OmdbRatings } from '@/query-options';
 
 type Rating = {
@@ -38,17 +38,12 @@ function buildRatings(
   omdb: OmdbRatings | null,
   includeMetacritic: boolean,
 ): Rating[] {
-  const tmdbTooltip =
-    voteCount != null && voteCount > 0
-      ? `TMDb User Score (${voteCount.toLocaleString('en-US')} ${voteCount === 1 ? 'vote' : 'votes'})`
-      : 'TMDb User Score';
-
   const ratings: Rating[] = [
     {
       id: 'tmdb',
       score: voteCount === 0 ? false : voteAverageToPercentage(voteAverage),
       logo: TmdbLogo,
-      tooltip: tmdbTooltip,
+      tooltip: formatTmdbScoreLabel(voteCount),
       logoClass: 'w-7',
     },
     {
@@ -122,28 +117,6 @@ function StreamedRatingsRow({
   return (
     <RatingsRow ratings={buildRatings(voteAverage, voteCount, ratings, includeMetacritic)} className={className} />
   );
-}
-
-const HIGH_SCORE_THRESHOLD = 75;
-const SOLID_SCORE_THRESHOLD = 60;
-const LOW_SCORE_THRESHOLD = 40;
-
-function getScoreToneClass(score: string): string {
-  const numeric = Number.parseFloat(score);
-  if (!Number.isFinite(numeric)) {
-    return 'text-foreground';
-  }
-  const normalized = score.includes('%') ? numeric : numeric * 10;
-  if (normalized >= HIGH_SCORE_THRESHOLD) {
-    return 'text-emerald-600 dark:text-emerald-400';
-  }
-  if (normalized >= SOLID_SCORE_THRESHOLD) {
-    return 'text-foreground';
-  }
-  if (normalized >= LOW_SCORE_THRESHOLD) {
-    return 'text-amber-600 dark:text-amber-400';
-  }
-  return 'text-red-600 dark:text-red-400';
 }
 
 function RatingsRow({
