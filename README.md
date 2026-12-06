@@ -21,8 +21,7 @@ The app centers on filter-heavy discovery flows, infinite lists, detailed title 
 
 - React 19
 - TypeScript in strict mode
-- Vite+ (Vite 8, Vitest, Oxlint, Oxfmt) for dev, bundling, testing, linting, and formatting
-- `tsgo` for type-checking during builds
+- Vite+ (Vite 8, Vitest, Oxlint, Oxfmt) for dev, bundling, testing, linting, formatting, and type-checking
 - TanStack React Router with generated route tree
 - TanStack React Query for data loading and caching
 - `@better-fetch/fetch` with Valibot schemas for API validation
