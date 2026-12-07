@@ -58,9 +58,9 @@ function Search() {
 }
 
 function TrendingPreview() {
-  const { data, isPending, isError } = useInfiniteQuery(trendingQueryOptions(TRENDING_PREVIEW));
+  const { data, isPending } = useInfiniteQuery(trendingQueryOptions(TRENDING_PREVIEW));
   if (isPending) return <TrendingPreviewPending />;
-  if (isError) return null;
+  if (!data) return null;
 
   const results = data.pages.flatMap((page) => page.results).slice(0, MAX_CAROUSEL_ITEMS);
   if (results.length === 0) return null;
