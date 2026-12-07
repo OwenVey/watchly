@@ -57,7 +57,7 @@ function Card({ page }: { page: OgCardPage }) {
   const isDefault = page === 'default';
 
   return (
-    <div tw="relative flex h-full w-full overflow-hidden bg-background font-sans text-foreground">
+    <div className="dark" tw="relative flex h-full w-full overflow-hidden bg-background font-sans text-foreground">
       <div tw="absolute inset-0" style={{ backgroundImage: BRAND_GLOW }} />
       <div tw="relative flex h-full w-full flex-col justify-between px-16 py-14">
         {isDefault ? <div tw="flex" /> : <Lockup size={64} textClass="text-[44px]" />}
@@ -78,18 +78,8 @@ function Card({ page }: { page: OgCardPage }) {
   );
 }
 
-/** The app stylesheet with its dark tokens applied, so `tw` classes like `bg-background` match the dark theme. */
-async function loadThemeCss(): Promise<string[]> {
-  const appCss = await readFile(STYLES_URL, 'utf8');
-  const darkTokens = /\.dark\s*\{([^}]*)\}/.exec(appCss)?.[1];
-  if (!darkTokens) {
-    throw new Error('OG cards need the `.dark { … }` token block in src/styles.css.');
-  }
-  return [appCss, `:root {${darkTokens}}`];
-}
-
 const [css, fonts] = await Promise.all([
-  loadThemeCss(),
+  readFile(STYLES_URL, 'utf8'),
   googleFonts([
     { name: 'Inter', weight: [400, 700] },
     { name: 'Bricolage Grotesque', weight: 700 },
