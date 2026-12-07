@@ -1,5 +1,5 @@
-import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
-import { Await, createFileRoute, stripSearchParams } from '@tanstack/react-router';
+import { useInfiniteQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import { CardCarousel, CAROUSEL_POSTER_SIZES } from '@/components/card-carousel';
 import { DiscoveryResults } from '@/components/discovery-results';
 import { PageHeader } from '@/components/headings';
@@ -30,17 +30,13 @@ export const Route = createFileRoute('/search')({
   loader: async ({ context, deps }) => {
     if (deps.query.length > 0) {
       await context.queryClient.infiniteQuery(searchQueryOptions(deps.query));
-      return { trendingReady: undefined };
+      return;
     }
 
-    // The trending preview is optional, so a failure hides it instead of failing the page.
-    const trendingReady = context.queryClient
-      .infiniteQuery(trendingQueryOptions(TRENDING_PREVIEW))
-      .then(() => true)
-      .catch(() => false);
+    // The trending preview is optional, so prefetchInfiniteQuery swallows errors instead of failing the page.
+    const prefetch = context.queryClient.prefetchInfiniteQuery(trendingQueryOptions(TRENDING_PREVIEW));
     // Resolve on the server so the cached HTML includes the preview.
-    if (typeof window === 'undefined') await trendingReady;
-    return { trendingReady };
+    if (typeof window === 'undefined') await prefetch;
   },
   headers: routeCacheHeaders('discovery'),
   head: ({ match }) =>
@@ -49,38 +45,23 @@ export const Route = createFileRoute('/search')({
       'Search movies, TV series, and people on Watchly.',
     ),
   pendingMs: 0,
-  pendingComponent: SearchPending,
+  pendingComponent: () => <FullPageGridPending title={PAGE_TITLE} />,
   component: Search,
 });
 
-function SearchPending() {
-  const { query } = Route.useSearch();
-  if (query.length === 0) return <SearchEmptyState trending={<TrendingPreviewPending />} />;
-  return <FullPageGridPending title={PAGE_TITLE} />;
-}
-
 function Search() {
   const { query } = Route.useSearch();
-  const { trendingReady } = Route.useLoaderData();
 
   if (query.length > 0) return <SearchResults query={query} />;
 
-  return (
-    <SearchEmptyState
-      trending={
-        trendingReady && (
-          <Await promise={trendingReady} fallback={<TrendingPreviewPending />}>
-            {(ready) => (ready ? <TrendingPreview /> : null)}
-          </Await>
-        )
-      }
-    />
-  );
+  return <SearchEmptyState trending={<TrendingPreview />} />;
 }
 
 function TrendingPreview() {
-  // The loader only renders this once the feed is cached, so it never suspends or throws here.
-  const { data } = useSuspenseInfiniteQuery(trendingQueryOptions(TRENDING_PREVIEW));
+  const { data, isPending, isError } = useInfiniteQuery(trendingQueryOptions(TRENDING_PREVIEW));
+  if (isPending) return <TrendingPreviewPending />;
+  if (isError) return null;
+
   const results = data.pages.flatMap((page) => page.results).slice(0, MAX_CAROUSEL_ITEMS);
   if (results.length === 0) return null;
 

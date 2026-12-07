@@ -326,5 +326,5 @@ export const NAVBAR_SEARCH_INPUT_ID = 'navbar-search';
 /** Pressing this key outside a text field focuses the navbar search. */
 export const SEARCH_FOCUS_SHORTCUT = '/';
 
-/** Skeleton slides shown while a carousel loads (the most a wide carousel shows at once). */
-export const CAROUSEL_SKELETON_ITEMS = 6;
+/** Skeleton slides shown while a carousel loads (covers 6.5 visible slots on wide screens). */
+export const CAROUSEL_SKELETON_ITEMS = 7;

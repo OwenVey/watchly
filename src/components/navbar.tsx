@@ -1,6 +1,7 @@
 import { Accordion } from '@base-ui/react/accordion';
 import { Link } from '@tanstack/react-router';
 import { FilmIcon, MenuIcon, TrendingUpIcon, TvIcon, UsersIcon, XIcon } from 'lucide-react';
+import { useState } from 'react';
 import { WatchlyLogo } from '@/components/logos/watchly-logo';
 import { NavbarSearch } from '@/components/navbar-search';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -34,9 +35,15 @@ export const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const [menuValue, setMenuValue] = useState<string[]>([]);
+
   return (
-    <Accordion.Root className="group sticky top-0 z-10 px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-0">
-      <Accordion.Item>
+    <Accordion.Root
+      value={menuValue}
+      onValueChange={setMenuValue}
+      className="group sticky top-0 z-10 px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-0"
+    >
+      <Accordion.Item value="menu">
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background from-[1rem]" />
         <Card className="bg-card/80 px-4 py-3 shadow-sm">
           {/* On small screens an open search takes over the row, hiding the logo and menu button. */}
@@ -73,7 +80,7 @@ export function Navbar() {
             </div>
 
             <div className="flex flex-1 justify-end gap-2">
-              <NavbarSearch />
+              <NavbarSearch onOpen={() => setMenuValue([])} />
 
               <div className="hidden md:block">
                 <ThemeToggle />

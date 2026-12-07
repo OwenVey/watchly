@@ -1,12 +1,12 @@
 import { trimPathRight, useRouter, type ParsedLocation } from '@tanstack/react-router';
 import { SearchIcon, XIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { Kbd } from '@/components/ui/kbd';
 import { NAVBAR_SEARCH_INPUT_ID, SEARCH_FOCUS_SHORTCUT } from '@/lib/constants';
 import { normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
-import { isEditableTarget } from '@/lib/utils';
+import { cn, isEditableTarget } from '@/lib/utils';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_PATH = '/search';
@@ -14,15 +14,24 @@ const SEARCH_PATH = '/search';
 const readQuery = ({ pathname, search }: ParsedLocation<Record<string, unknown>>) =>
   trimPathRight(pathname).toLowerCase() === SEARCH_PATH ? normalizeSearchQuery(search.query) : undefined;
 
-export function NavbarSearch() {
+interface NavbarSearchProps {
+  onOpen?: () => void;
+}
+
+export function NavbarSearch({ onOpen }: NavbarSearchProps) {
   const router = useRouter();
   const [value, setValue] = useState(() => readQuery(router.state.location) ?? '');
   // Small screens collapse the field to an icon; it expands while focused or while it holds a search.
   const [open, setOpen] = useState(() => value.length > 0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const onOpenRef = useRef(onOpen);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingQueryRef = useRef<string | null>(null);
   const hasLiveEntryRef = useRef(false);
+
+  useEffect(() => {
+    onOpenRef.current = onOpen;
+  }, [onOpen]);
 
   const cancelPendingNavigation = () => {
     clearTimeout(timerRef.current);
@@ -40,7 +49,9 @@ export function NavbarSearch() {
       if (isOwnSearch) return;
       hasLiveEntryRef.current = false;
       setValue(query ?? '');
-      setOpen(Boolean(query));
+      const nextOpen = Boolean(query);
+      setOpen(nextOpen);
+      if (nextOpen) onOpenRef.current?.();
     });
 
     return () => {
@@ -101,16 +112,17 @@ export function NavbarSearch() {
       data-search={open ? 'open' : 'closed'}
       className="group/search flex min-w-0 items-center gap-2 data-[search=open]:w-full md:mr-0 md:ml-2 md:w-full md:max-w-52"
     >
-      {/* Focusing the field (still mounted, only visually hidden) opens it within the tap, so iOS shows the keyboard. */}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="Open search"
-        className="text-muted-foreground group-data-[search=open]/search:hidden hover:text-foreground md:hidden"
-        onClick={() => inputRef.current?.focus()}
+      {/* Label focuses the still-mounted input natively within the tap (so iOS opens the keyboard) without adding a duplicate tab stop. */}
+      <label
+        htmlFor={NAVBAR_SEARCH_INPUT_ID}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'cursor-pointer text-muted-foreground group-data-[search=open]/search:hidden hover:text-foreground md:hidden',
+        )}
       >
         <SearchIcon aria-hidden="true" className="size-6" />
-      </Button>
+        <span className="sr-only">Open search</span>
+      </label>
       <form
         className="min-w-0 flex-1 group-data-[search=closed]/search:max-md:sr-only motion-safe:group-data-[search=open]/search:max-md:animate-in motion-safe:group-data-[search=open]/search:max-md:fade-in-0 motion-safe:group-data-[search=open]/search:max-md:slide-in-from-right-4"
         onSubmit={(event) => {
@@ -132,6 +144,7 @@ export function NavbarSearch() {
             onFocus={() => {
               hasLiveEntryRef.current = false;
               setOpen(true);
+              onOpen?.();
             }}
             onBlur={(event) => {
               if (event.target.value.trim().length === 0) setOpen(false);

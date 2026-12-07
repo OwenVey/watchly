@@ -63,15 +63,14 @@ function CarouselTrack({ children }: { children: React.ReactNode }) {
   const { canScrollPrev, canScrollNext } = useCarousel();
   const fadeStart = canScrollPrev ? EDGE_FADE : '0px';
   const fadeEnd = canScrollNext ? EDGE_FADE : '0px';
+  const maskImage =
+    canScrollPrev || canScrollNext
+      ? `linear-gradient(to right, transparent, black ${fadeStart}, black calc(100% - ${fadeEnd}), transparent)`
+      : undefined;
 
   return (
     // The negative margin cancels PaddedLayout's padding so slides slide off the screen edge, not the page margin.
-    <div
-      className="mt-3 max-md:-mx-4"
-      style={{
-        maskImage: `linear-gradient(to right, transparent, black ${fadeStart}, black calc(100% - ${fadeEnd}), transparent)`,
-      }}
-    >
+    <div className="mt-3 max-md:-mx-4" style={maskImage ? { maskImage } : undefined}>
       {/* Without the track's negative margin, each slide's 1rem gutter lines the first card up with the title; the last
       slide's margin adds the same gutter after it. */}
       {/* --slides is how many slides fit at each width; the extra half is the peek. Keep CAROUSEL_POSTER_SIZES in sync. */}
