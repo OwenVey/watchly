@@ -15,34 +15,26 @@ const OUTPUT_DIR = new URL('../public/og/', import.meta.url);
 const STYLES_URL = new URL('../src/styles.css', import.meta.url);
 const JPEG_QUALITY = 85;
 
-const CARDS: Record<OgCardPage, { eyebrow: string; title: string; subtitle: string }> = {
-  default: {
-    eyebrow: 'DISCOVER CINEMA & TV',
-    title: 'Watchly',
-    subtitle: 'Discover movies, TV series, and the people behind them.',
-  },
+const DEFAULT_TAGLINE = 'Discover movies, TV series, and the people behind them.';
+
+const CARDS: Record<Exclude<OgCardPage, 'default'>, { title: string; subtitle: string }> = {
   trending: {
-    eyebrow: 'TRENDING NOW',
     title: 'Trending on Watchly',
     subtitle: 'See the movies, TV series, and people everyone is watching right now.',
   },
   movies: {
-    eyebrow: 'MOVIES',
     title: 'Discover Movies',
     subtitle: 'Filter films by genre, rating, release date, runtime, and where to stream.',
   },
   series: {
-    eyebrow: 'TV SERIES',
     title: 'Discover TV Series',
     subtitle: 'Filter shows by genre, network, status, rating, and streaming providers.',
   },
   people: {
-    eyebrow: 'PEOPLE',
     title: 'Popular People',
     subtitle: 'Explore actors, directors, writers, and crew across film and television.',
   },
   search: {
-    eyebrow: 'SEARCH',
     title: 'Search Watchly',
     subtitle: 'Find movies, TV series, people, and collections in one place.',
   },
@@ -52,26 +44,39 @@ const CARDS: Record<OgCardPage, { eyebrow: string; title: string; subtitle: stri
 const BRAND_GLOW =
   'radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--primary) 28%, transparent) 0%, color-mix(in oklab, var(--primary) 6%, transparent) 38%, transparent 70%)';
 
+/** The logo and wordmark, sized by `size` (the logo's height in px). */
+function Lockup({ size, textClass }: { size: number; textClass: string }) {
+  return (
+    <div tw="flex items-center gap-[0.25em] text-primary" style={{ fontSize: size }}>
+      <WatchlyLogo width={size} height={size} />
+      <span tw={`font-heading leading-none font-bold tracking-tight text-foreground ${textClass}`}>Watchly</span>
+    </div>
+  );
+}
+
+/**
+ * Shared layout: the logo row at the top, then a title and subtitle, then the domain. The default card puts a large
+ * lockup in the title's place instead, so "Watchly" appears once.
+ */
 function Card({ page }: { page: OgCardPage }) {
-  const card = CARDS[page];
+  const isDefault = page === 'default';
 
   return (
     <div tw="relative flex h-full w-full overflow-hidden bg-background font-sans text-foreground">
       <div tw="absolute inset-0" style={{ backgroundImage: BRAND_GLOW }} />
       <div tw="relative flex h-full w-full flex-col justify-between px-16 py-14">
-        <div tw="flex items-center gap-4">
-          <div tw="flex items-center gap-3 text-primary">
-            <WatchlyLogo width={40} height={40} />
-            <span tw="font-heading text-[26px] font-bold tracking-tight text-foreground">Watchly</span>
+        {isDefault ? <div tw="flex" /> : <Lockup size={64} textClass="text-[44px]" />}
+        {isDefault ? (
+          <div tw="flex flex-col gap-6">
+            <Lockup size={104} textClass="text-[104px]" />
+            <div tw="max-w-[920px] text-[32px] leading-[1.4] text-foreground/85">{DEFAULT_TAGLINE}</div>
           </div>
-          <span tw="rounded-full border border-primary/45 bg-primary/20 px-3.5 py-1.5 text-[15px] font-bold tracking-[0.12em] text-primary-foreground">
-            {card.eyebrow}
-          </span>
-        </div>
-        <div tw="flex flex-col gap-5">
-          <div tw="font-heading text-[76px] leading-[1.05] font-bold tracking-tight">{card.title}</div>
-          <div tw="max-w-[920px] text-[30px] leading-[1.4] text-foreground/85">{card.subtitle}</div>
-        </div>
+        ) : (
+          <div tw="flex flex-col gap-5">
+            <div tw="font-heading text-[76px] leading-[1.05] font-bold tracking-tight">{CARDS[page].title}</div>
+            <div tw="max-w-[920px] text-[30px] leading-[1.4] text-foreground/85">{CARDS[page].subtitle}</div>
+          </div>
+        )}
         <span tw="text-[19px] text-muted-foreground">{SITE_DOMAIN}</span>
       </div>
     </div>
