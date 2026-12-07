@@ -106,8 +106,8 @@ export function Navbar() {
             </Accordion.Header>
           </div>
 
-          <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0 motion-reduce:transition-opacity md:hidden">
-            <div className="space-y-1 pt-3">
+          <Accordion.Panel className="-mx-2 h-(--accordion-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0 motion-reduce:transition-opacity md:hidden">
+            <div className="mt-3 space-y-1 border-t border-border/60 pt-2">
               {NAV_LINKS.map((link) => (
                 <Accordion.Trigger
                   key={link.to}
@@ -115,7 +115,7 @@ export function Navbar() {
                     <Link
                       to={link.to}
                       search={link.search}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium"
+                      className="flex items-center gap-3.5 rounded-lg px-3 py-2 text-base font-medium"
                       inactiveProps={{
                         className: 'text-muted-foreground hover:bg-muted hover:text-foreground',
                       }}
@@ -130,6 +130,10 @@ export function Navbar() {
                   }
                 ></Accordion.Trigger>
               ))}
+            </div>
+            <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2.5 pr-2 pl-3 text-sm font-medium text-muted-foreground">
+              <span>Theme</span>
+              <ThemeToggle />
             </div>
           </Accordion.Panel>
         </Card>
