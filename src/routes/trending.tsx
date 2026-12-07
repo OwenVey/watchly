@@ -1,13 +1,21 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { Await, createFileRoute, retainSearchParams, stripSearchParams, useNavigate } from '@tanstack/react-router';
+import {
+  CalendarDaysIcon,
+  ClockIcon,
+  FilmIcon,
+  LayoutGridIcon,
+  TvIcon,
+  UsersIcon,
+  type LucideIcon,
+} from 'lucide-react';
 import * as v from 'valibot';
+import { CardViewOptions } from '@/components/card-view-options';
 import { DiscoveryResults } from '@/components/discovery-results';
-import { PageTitle } from '@/components/headings';
-import { LabeledSelect } from '@/components/labeled-select';
-import { LabeledSwitch } from '@/components/labeled-switch';
+import { PageHeader } from '@/components/headings';
 import { MixedMediaCard } from '@/components/mixed-media-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
-import { FieldGroup } from '@/components/ui/field';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
 import { pageHead } from '@/lib/head';
@@ -21,17 +29,58 @@ import type { TrendingMediaType } from '@/types';
 const TimeWindowSchema = v.picklist(['day', 'week']);
 type TimeWindow = v.InferOutput<typeof TimeWindowSchema>;
 
+type SegmentItem<T extends string> = { icon: LucideIcon; label: string; value: T };
+
 const MEDIA_ITEMS = [
-  { label: 'All', value: 'all' },
-  { label: 'Movies', value: 'movies' },
-  { label: 'Series', value: 'tv' },
-  { label: 'People', value: 'people' },
-] satisfies { label: string; value: TrendingMediaType }[];
+  { icon: LayoutGridIcon, label: 'All', value: 'all' },
+  { icon: FilmIcon, label: 'Movies', value: 'movies' },
+  { icon: TvIcon, label: 'Series', value: 'tv' },
+  { icon: UsersIcon, label: 'People', value: 'people' },
+] satisfies SegmentItem<TrendingMediaType>[];
 
 const TIME_WINDOW_ITEMS = [
-  { label: 'Day', value: 'day' },
-  { label: 'Week', value: 'week' },
-] satisfies { label: string; value: TimeWindow }[];
+  { icon: ClockIcon, label: 'Today', value: 'day' },
+  { icon: CalendarDaysIcon, label: 'This week', value: 'week' },
+] satisfies SegmentItem<TimeWindow>[];
+
+/** Single-select segmented control: every option stays visible and switches in one click. */
+function SegmentedControl<T extends string>({
+  label,
+  items,
+  value,
+  isValue,
+  onChange,
+}: {
+  label: string;
+  items: SegmentItem<T>[];
+  value: T;
+  isValue: (value: unknown) => value is T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <ToggleGroup
+      aria-label={label}
+      spacing={0}
+      size="sm"
+      variant="outline"
+      value={[value]}
+      onValueChange={(values) => {
+        const next = values.at(-1);
+        if (isValue(next)) onChange(next);
+      }}
+    >
+      {items.map(({ icon: Icon, label, value }) => (
+        <ToggleGroupItem key={value} value={value} className="gap-1.5 px-3">
+          <Icon className="max-sm:hidden" />
+          {label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
+}
+
+const isMediaType = (value: unknown) => v.is(TrendingMediaTypeSchema, value);
+const isTimeWindow = (value: unknown) => v.is(TimeWindowSchema, value);
 
 const DEFAULT_TRENDING_SEARCH = {
   ...DEFAULT_CARD_VIEW,
@@ -66,37 +115,32 @@ export const Route = createFileRoute('/trending')({
 });
 
 function Trending() {
-  const { cardSize, media, timeWindow, showNames } = Route.useSearch();
+  const search = Route.useSearch();
+  const { cardSize, media, timeWindow } = search;
   const { resultsReady } = Route.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
 
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
-      <PageTitle className="sr-only">Trending</PageTitle>
-      <FieldGroup className="flex-row flex-wrap gap-4 sm:max-w-md">
-        <LabeledSelect
-          className="min-w-32 flex-1"
-          label="Media"
-          items={MEDIA_ITEMS}
-          value={media}
-          placeholder="Select media"
-          onChange={(value) => void navigate({ search: { media: value ?? undefined } })}
-        />
-        <LabeledSelect
-          className="min-w-32 flex-1"
-          label="Time Window"
-          items={TIME_WINDOW_ITEMS}
-          value={timeWindow}
-          placeholder="Select time window"
-          onChange={(value) => void navigate({ search: { timeWindow: value ?? undefined } })}
-        />
-        <LabeledSwitch
-          label="Show names"
-          checked={showNames}
-          className="self-end sm:h-8"
-          onCheckedChange={(showNames) => void navigate({ search: { showNames } })}
-        />
-      </FieldGroup>
+      <PageHeader title="Trending">
+        <div className="order-last flex w-full flex-wrap items-center gap-2 md:order-0 md:w-auto">
+          <SegmentedControl
+            label="Media"
+            items={MEDIA_ITEMS}
+            value={media}
+            isValue={isMediaType}
+            onChange={(value) => void navigate({ search: { media: value } })}
+          />
+          <SegmentedControl
+            label="Time window"
+            items={TIME_WINDOW_ITEMS}
+            value={timeWindow}
+            isValue={isTimeWindow}
+            onChange={(value) => void navigate({ search: { timeWindow: value } })}
+          />
+        </div>
+        <CardViewOptions value={search} onChange={(patch) => void navigate({ search: patch })} />
+      </PageHeader>
 
       <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES[cardSize])}>
         <Await key={`${media}:${timeWindow}`} promise={resultsReady} fallback={<DiscoveryGridPending />}>

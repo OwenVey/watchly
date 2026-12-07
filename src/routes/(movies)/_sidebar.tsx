@@ -45,15 +45,19 @@ function MoviesLayout() {
   const search = MoviesRoute.useSearch();
   const activeFilterCount = countActiveFilters(search, MOVIE_FILTER_DEFAULTS);
   const resultCount = useMovieResultCount(search);
+  const navigate = useNavigate({ from: '/movies' });
+  const updateSearch = (patch: Partial<MovieSearchParams>) =>
+    void navigate({ to: '/movies', search: (current) => ({ ...current, ...patch }) });
 
   return (
     <DiscoveryLayout
       title="Movies"
-      cardSize={search.cardSize}
+      cardView={search}
+      onCardViewChange={updateSearch}
       activeFilterCount={activeFilterCount}
       resultCount={resultCount}
       resultNoun={RESULT_NOUN}
-      sidebar={<MovieFilters search={search} activeFilterCount={activeFilterCount} resultCount={resultCount} />}
+      sidebar={<MovieFilters search={search} updateSearch={updateSearch} activeFilterCount={activeFilterCount} />}
     >
       <Outlet />
     </DiscoveryLayout>
@@ -62,17 +66,13 @@ function MoviesLayout() {
 
 function MovieFilters({
   search,
+  updateSearch,
   activeFilterCount,
-  resultCount,
 }: {
   search: MovieSearchParams;
+  updateSearch: (patch: Partial<MovieSearchParams>) => void;
   activeFilterCount: number;
-  resultCount: number | undefined;
 }) {
-  const navigate = useNavigate({ from: '/movies' });
-  const updateSearch = (patch: Partial<MovieSearchParams>) =>
-    void navigate({ to: '/movies', search: (current) => ({ ...current, ...patch }) });
-
   return (
     <DiscoverySidebar
       to="/movies"
@@ -83,8 +83,6 @@ function MovieFilters({
       providerOptions={movieWatchProvidersQueryOptions}
       activeFilterCount={activeFilterCount}
       resetSearch={MOVIE_FILTER_DEFAULTS}
-      resultCount={resultCount}
-      resultNoun={RESULT_NOUN}
       releaseDefaults={RELEASE_FILTER_DEFAULTS}
       releaseFilters={
         <>

@@ -1,7 +1,7 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import { DiscoveryResults } from '@/components/discovery-results';
-import { PageTitle } from '@/components/headings';
+import { PageHeader } from '@/components/headings';
 import { MixedMediaCard } from '@/components/mixed-media-card';
 import { FullPageGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
@@ -11,6 +11,9 @@ import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
 import { searchQueryOptions } from '@/query-options';
+
+/** Shared by the pending and loaded states so the heading doesn't change once results arrive. */
+const PAGE_TITLE = 'Search Results';
 
 export const Route = createFileRoute('/search')({
   validateSearch: SearchParamsSchema,
@@ -22,7 +25,7 @@ export const Route = createFileRoute('/search')({
   headers: routeCacheHeaders('discovery'),
   head: ({ match }) => pageHead(match.search.query ? `Search: ${match.search.query}` : 'Search'),
   pendingMs: 0,
-  pendingComponent: () => <FullPageGridPending title="Search Results" />,
+  pendingComponent: () => <FullPageGridPending title={PAGE_TITLE} />,
   component: Search,
 });
 
@@ -37,7 +40,7 @@ function Search() {
 
   return (
     <div className="w-full">
-      <PageTitle className="px-4 pt-4">Search results</PageTitle>
+      <PageHeader className="mx-4 mt-4" title={PAGE_TITLE} />
       <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES.medium)}>
         <DiscoveryResults
           query={resultsQuery}
