@@ -15,6 +15,7 @@ const HTTP_NOT_FOUND = 404;
 const MAX_ENTITY_DESCRIPTION_LENGTH = 170;
 const MAX_GENRES = 2;
 const OG_BACKDROP_SIZE = 'w1280';
+const OG_IMAGE_JPEG_QUALITY = 85;
 const LONG_TITLE_LENGTH = 34;
 const MEDIUM_TITLE_LENGTH = 22;
 
@@ -210,7 +211,8 @@ function renderOgImage(element: ReactElement): Response {
   return new ImageResponse(element, {
     width: OG_IMAGE_WIDTH,
     height: OG_IMAGE_HEIGHT,
-    format: 'png',
+    format: 'jpeg',
+    quality: OG_IMAGE_JPEG_QUALITY,
     images: { throwOnError: false },
     headers: OG_IMAGE_CACHE_HEADERS,
   });

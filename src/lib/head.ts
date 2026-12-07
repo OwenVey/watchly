@@ -47,7 +47,7 @@ export function pageHead(
     { property: 'og:title', content: fullTitle },
     { property: 'og:description', content: fullDescription },
     { property: 'og:image', content: imageUrl },
-    { property: 'og:image:type', content: 'image/png' },
+    { property: 'og:image:type', content: 'image/jpeg' },
     { property: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
     { property: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
     { property: 'og:image:alt', content: fullTitle },
