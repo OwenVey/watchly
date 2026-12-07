@@ -147,25 +147,25 @@ export const getMovieDetails = createServerFn({ method: 'GET' })
 export const getMovieCredits = createServerFn({ method: 'GET' })
   .validator(v.object({ movieId: IdSchema }))
   .handler(async ({ data: { movieId } }) => {
-    const { title, backdrop_path, credits } = await withNotFoundOn404(
+    const { title, credits } = await withNotFoundOn404(
       getTmdbApi().movies.details({
         movie_id: movieId,
         append_to_response: ['credits'],
       }),
     );
-    return { title, backdrop_path, credits: trimCredits(credits) };
+    return { title, credits: trimCredits(credits) };
   });
 
 export const getSeriesCredits = createServerFn({ method: 'GET' })
   .validator(v.object({ seriesId: IdSchema }))
   .handler(async ({ data: { seriesId } }) => {
-    const { name, backdrop_path, credits } = await withNotFoundOn404(
+    const { name, credits } = await withNotFoundOn404(
       getTmdbApi().tv_series.details({
         series_id: seriesId,
         append_to_response: ['credits'],
       }),
     );
-    return { name, backdrop_path, credits: trimCredits(credits) };
+    return { name, credits: trimCredits(credits) };
   });
 
 export const getCollectionDetails = createServerFn({ method: 'GET' })

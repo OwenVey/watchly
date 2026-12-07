@@ -4,24 +4,19 @@ import { DetailGrid } from '@/components/detail-grid';
 import { MovieCard } from '@/components/movie-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { entityOg, pageHead } from '@/lib/head';
+import { pageHead } from '@/lib/head';
 import { movieIdQueryOptions } from '@/query-options';
 import { movieIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId_/recommendations')({
   params: movieIdParams,
-  ssr: 'data-only',
+  ssr: false,
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.query(movieIdQueryOptions(params.movieId));
-    return { title: movie.title, backdrop: movie.backdrop_path };
+    return { title: movie.title };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) =>
-    pageHead(
-      loaderData ? `${loaderData.title} Recommendations` : 'Recommendations',
-      undefined,
-      entityOg('movie', loaderData?.backdrop),
-    ),
+  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.title} Recommendations` : 'Recommendations'),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Recommendations,

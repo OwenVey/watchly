@@ -4,24 +4,19 @@ import { DetailGrid } from '@/components/detail-grid';
 import { GridPending } from '@/components/route-pending';
 import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
-import { entityOg, pageHead } from '@/lib/head';
+import { pageHead } from '@/lib/head';
 import { seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId_/similar')({
   params: seriesIdParams,
-  ssr: 'data-only',
+  ssr: false,
   loader: async ({ context, params }) => {
     const series = await context.queryClient.query(seriesIdQueryOptions(params.seriesId));
-    return { name: series.name, backdrop: series.backdrop_path };
+    return { name: series.name };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) =>
-    pageHead(
-      loaderData ? `Similar to ${loaderData.name}` : 'Similar Titles',
-      undefined,
-      entityOg('series', loaderData?.backdrop),
-    ),
+  head: ({ loaderData }) => pageHead(loaderData ? `Similar to ${loaderData.name}` : 'Similar Titles'),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Similar,

@@ -97,15 +97,6 @@ export function getScoreToneClass(score: string): string {
   return 'text-red-600 dark:text-red-400';
 }
 
-/** Collapses whitespace and truncates to `maxLength` characters with an ellipsis; `undefined` when empty. */
-export function truncate(text: string | null | undefined, maxLength: number): string | undefined {
-  const normalized = text?.replace(/\s+/g, ' ').trim();
-  if (!normalized) {
-    return undefined;
-  }
-  return normalized.length > maxLength ? `${normalized.slice(0, maxLength - 1).trimEnd()}…` : normalized;
-}
-
 /** Whether a keyboard event target is somewhere the user is typing, so global shortcuts should stay out of the way. */
 export function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;

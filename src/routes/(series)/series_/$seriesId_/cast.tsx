@@ -4,20 +4,19 @@ import { DetailGrid } from '@/components/detail-grid';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { entityOg, pageHead } from '@/lib/head';
+import { pageHead } from '@/lib/head';
 import { seriesCreditsQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId_/cast')({
   params: seriesIdParams,
-  ssr: 'data-only',
+  ssr: false,
   loader: async ({ context, params }) => {
     const series = await context.queryClient.query(seriesCreditsQueryOptions(params.seriesId));
-    return { name: series.name, backdrop: series.backdrop_path };
+    return { name: series.name };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) =>
-    pageHead(loaderData ? `${loaderData.name} Cast` : 'Cast', undefined, entityOg('series', loaderData?.backdrop)),
+  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.name} Cast` : 'Cast'),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Cast,

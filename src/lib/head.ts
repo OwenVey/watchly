@@ -1,9 +1,8 @@
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_ORIGIN } from '@/lib/constants';
 import { buildTmdbBackdropUrl } from '@/lib/tmdb-images';
-import { truncate } from '@/lib/utils';
 
 const APP_NAME = 'Watchly';
-const DEFAULT_DESCRIPTION = 'Discover movies, TV series, and the people behind them.';
+export const DEFAULT_DESCRIPTION = 'Discover movies, TV series, and the people behind them.';
 const MAX_DESCRIPTION_LENGTH = 160;
 // TMDB backdrops are 16:9, so the `w1280` size is always 1280×720.
 const TMDB_OG_BACKDROP_SIZE = 'w1280';
@@ -14,7 +13,7 @@ const TMDB_PROFILE_WIDTH = 421;
 const TMDB_PROFILE_HEIGHT = 632;
 
 /** Site pages with a pre-rendered card in `public/og/<page>.jpg` (see `scripts/generate-og-cards.tsx`). */
-export const OG_CARD_PAGES = ['default', 'trending', 'movies', 'series', 'people', 'search'] as const;
+export const OG_CARD_PAGES = ['default', 'trending', 'movies', 'series', 'people'] as const;
 export type OgCardPage = (typeof OG_CARD_PAGES)[number];
 
 type OgType = 'website' | 'video.movie' | 'video.tv_show' | 'profile';
@@ -50,9 +49,9 @@ export function ogCard(page: OgCardPage): OgImage {
 }
 
 /**
- * Open Graph options for a page about a single TMDB entity (or one of its sub-pages). Titles and collections use their
- * TMDB backdrop. People use their portrait as a small thumbnail, since a wide crop would cut through their face.
- * Without an image, the page falls back to the default card.
+ * Open Graph options for a page about a single TMDB entity. Titles and collections use their TMDB backdrop. People use
+ * their portrait as a small thumbnail, since a wide crop would cut through their face. Without an image, the page falls
+ * back to the default card.
  */
 export function entityOg(type: keyof typeof ENTITY_OG_TYPES, image: string | null | undefined): PageHeadOptions {
   const ogType = ENTITY_OG_TYPES[type];
@@ -73,6 +72,16 @@ export function entityOg(type: keyof typeof ENTITY_OG_TYPES, image: string | nul
     : { ogType };
 }
 
+function formatDescription(text: string | null | undefined): string {
+  const normalized = text?.replace(/\s+/g, ' ').trim();
+  if (!normalized) {
+    return DEFAULT_DESCRIPTION;
+  }
+  return normalized.length > MAX_DESCRIPTION_LENGTH
+    ? `${normalized.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…`
+    : normalized;
+}
+
 /** Title, description, Open Graph and Twitter card tags. The root route uses it with no arguments for site defaults. */
 export function pageHead(
   title?: string,
@@ -80,7 +89,7 @@ export function pageHead(
   { ogImage = ogCard('default'), ogType = 'website', twitterCard = 'summary_large_image' }: PageHeadOptions = {},
 ) {
   const fullTitle = title ? `${title} — ${APP_NAME}` : APP_NAME;
-  const fullDescription = truncate(description, MAX_DESCRIPTION_LENGTH) ?? DEFAULT_DESCRIPTION;
+  const fullDescription = formatDescription(description);
 
   const meta: MetaEntry[] = [
     { title: fullTitle },

@@ -9,13 +9,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { ImageResponse } from 'takumi-js/response';
 import { WatchlyLogo } from '../src/components/logos/watchly-logo';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_DOMAIN } from '../src/lib/constants';
-import { OG_CARD_PAGES, type OgCardPage } from '../src/lib/head';
+import { DEFAULT_DESCRIPTION, OG_CARD_PAGES, type OgCardPage } from '../src/lib/head';
 
 const OUTPUT_DIR = new URL('../public/og/', import.meta.url);
 const STYLES_URL = new URL('../src/styles.css', import.meta.url);
 const JPEG_QUALITY = 85;
-
-const DEFAULT_TAGLINE = 'Discover movies, TV series, and the people behind them.';
 
 const CARDS: Record<Exclude<OgCardPage, 'default'>, { title: string; subtitle: string }> = {
   trending: {
@@ -33,10 +31,6 @@ const CARDS: Record<Exclude<OgCardPage, 'default'>, { title: string; subtitle: s
   people: {
     title: 'Popular People',
     subtitle: 'Explore actors, directors, writers, and crew across film and television.',
-  },
-  search: {
-    title: 'Search Watchly',
-    subtitle: 'Find movies, TV series, people, and collections in one place.',
   },
 };
 
@@ -69,7 +63,7 @@ function Card({ page }: { page: OgCardPage }) {
         {isDefault ? (
           <div tw="flex flex-col gap-6">
             <Lockup size={104} textClass="text-[104px]" />
-            <div tw="max-w-[920px] text-[32px] leading-[1.4] text-foreground/85">{DEFAULT_TAGLINE}</div>
+            <div tw="max-w-[920px] text-[32px] leading-[1.4] text-foreground/85">{DEFAULT_DESCRIPTION}</div>
           </div>
         ) : (
           <div tw="flex flex-col gap-5">
