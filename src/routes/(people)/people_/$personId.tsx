@@ -28,7 +28,7 @@ import {
   parseCalendarYear,
 } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { getActiveYears, groupPersonCredits, rankPersonCredits } from '@/lib/person-credits';
 import { cn } from '@/lib/utils';
 import { personIdQueryOptions } from '@/query-options';
@@ -43,10 +43,7 @@ export const Route = createFileRoute('/(people)/people_/$personId')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData?.name, loaderData?.biography, {
-      ogImage: `/og/person/${params.personId}`,
-      ogType: 'profile',
-    }),
+    pageHead(loaderData?.name, loaderData?.biography, entityOg('person', params.personId)),
   component: Person,
 });
 

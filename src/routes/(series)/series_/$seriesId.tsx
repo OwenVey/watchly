@@ -31,7 +31,7 @@ import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatYearRange, parseCalendarYear } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { omdbQueryOptions, seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
@@ -48,10 +48,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData?.name, loaderData?.overview, {
-      ogImage: `/og/series/${params.seriesId}`,
-      ogType: 'video.tv_show',
-    }),
+    pageHead(loaderData?.name, loaderData?.overview, entityOg('series', params.seriesId)),
   component: Series,
 });
 

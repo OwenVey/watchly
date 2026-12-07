@@ -4,7 +4,7 @@ import { DetailGrid } from '@/components/detail-grid';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { seriesCreditsQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/crew')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData ? `${loaderData.name} Crew` : 'Crew', undefined, { ogImage: `/og/series/${params.seriesId}` }),
+    pageHead(loaderData ? `${loaderData.name} Crew` : 'Crew', undefined, entityOg('series', params.seriesId)),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Crew,

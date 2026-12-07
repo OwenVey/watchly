@@ -30,68 +30,39 @@ test('detects social link-preview bots while ignoring browsers and search crawle
   }
 });
 
-test('matches client-only detail and search routes and ignores discovery or invalid paths', () => {
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/movies/550'))).toStrictEqual({
-    kind: 'entity',
-    type: 'movie',
-    id: 550,
-  });
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/movies/550/cast'))).toStrictEqual({
-    kind: 'entity',
-    type: 'movie',
-    id: 550,
-    subpage: 'cast',
-  });
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/series/1396/recommendations'))).toStrictEqual({
-    kind: 'entity',
-    type: 'series',
-    id: 1396,
-    subpage: 'recommendations',
-  });
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/people/287'))).toStrictEqual({
-    kind: 'entity',
-    type: 'person',
-    id: 287,
-  });
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/collections/10'))).toStrictEqual({
-    kind: 'entity',
-    type: 'collection',
-    id: 10,
-  });
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/search?query=dune'))).toStrictEqual({
-    kind: 'search',
-    query: 'dune',
-  });
-  expect(matchUnfurlTarget(new URL('https://watchly.owenvey.com/search'))).toStrictEqual({
-    kind: 'search',
-    query: undefined,
-  });
+test('matches client-only detail routes and ignores discovery or invalid paths', () => {
+  expect(matchUnfurlTarget('/movies/550')).toStrictEqual({ type: 'movie', id: 550 });
+  expect(matchUnfurlTarget('/movies/550/cast')).toStrictEqual({ type: 'movie', id: 550 });
+  expect(matchUnfurlTarget('/series/1396/recommendations/')).toStrictEqual({ type: 'series', id: 1396 });
+  expect(matchUnfurlTarget('/people/287')).toStrictEqual({ type: 'person', id: 287 });
+  expect(matchUnfurlTarget('/collections/10')).toStrictEqual({ type: 'collection', id: 10 });
 
-  const ignoredUrls = [
-    'https://watchly.owenvey.com/',
-    'https://watchly.owenvey.com/trending',
-    'https://watchly.owenvey.com/movies',
-    'https://watchly.owenvey.com/series',
-    'https://watchly.owenvey.com/people',
-    'https://watchly.owenvey.com/movies/abc',
-    'https://watchly.owenvey.com/movies/0',
-    'https://watchly.owenvey.com/movies/550/unknown',
-    'https://watchly.owenvey.com/people/287/cast',
-    'https://watchly.owenvey.com/og/movie/550',
+  const ignoredPaths = [
+    '/',
+    '/trending',
+    '/search',
+    '/movies',
+    '/movies/abc',
+    '/movies/0',
+    '/movies/0550',
+    '/movies/550/unknown',
+    '/movies/550/cast/extra',
+    '/people/287/cast',
+    '/constructor/1',
+    '/og/movie/550',
   ];
 
-  for (const url of ignoredUrls) {
-    expect(matchUnfurlTarget(new URL(url))).toBeNull();
+  for (const path of ignoredPaths) {
+    expect(matchUnfurlTarget(path)).toBeNull();
   }
 });
 
 test('renders escaped Open Graph and Twitter metadata HTML', () => {
   const html = renderUnfurlHtml({
+    target: { type: 'movie', id: 550 },
     title: 'Tom & Jerry: "The Movie"',
     description: 'A <classic> rivalry.',
-    ogImage: '/og/movie/550',
-    ogType: 'video.movie',
-    canonicalPath: '/movies/550',
+    pathname: '/movies/550',
   });
 
   expect(html).toContain('<title>Tom &amp; Jerry: &quot;The Movie&quot; — Watchly</title>');
@@ -102,4 +73,5 @@ test('renders escaped Open Graph and Twitter metadata HTML', () => {
   expect(html).toContain('<meta property="og:description" content="A &lt;classic&gt; rivalry." />');
   expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
   expect(html).toContain('<meta name="twitter:image" content="https://watchly.owenvey.com/og/movie/550" />');
+  expect(html.match(/og:image:width/g)).toHaveLength(1);
 });

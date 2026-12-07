@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { applyResponseCachePolicy, ogImageCacheHeaders, routeCacheHeaders } from '../src/lib/cache';
+import { applyResponseCachePolicy, OG_IMAGE_CACHE_HEADERS, routeCacheHeaders } from '../src/lib/cache';
 
 const discoveryHeaders = routeCacheHeaders('discovery')({ match: { status: 'success' } });
 
@@ -26,7 +26,7 @@ test('passes through explicitly cacheable successful HTML and image responses', 
   expect(applyResponseCachePolicy(htmlResponse)).toBe(htmlResponse);
 
   const imageResponse = new Response(new Uint8Array([137, 80, 78, 71]), {
-    headers: { 'Content-Type': 'image/png', ...ogImageCacheHeaders() },
+    headers: { 'Content-Type': 'image/png', ...OG_IMAGE_CACHE_HEADERS },
   });
   expect(applyResponseCachePolicy(imageResponse)).toBe(imageResponse);
 });

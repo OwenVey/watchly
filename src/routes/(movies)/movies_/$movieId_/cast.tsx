@@ -4,7 +4,7 @@ import { DetailGrid } from '@/components/detail-grid';
 import { PersonCard } from '@/components/person-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { movieCreditsQueryOptions } from '@/query-options';
 import { movieIdParams } from '@/schemas';
 
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/cast')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData ? `${loaderData.title} Cast` : 'Cast', undefined, { ogImage: `/og/movie/${params.movieId}` }),
+    pageHead(loaderData ? `${loaderData.title} Cast` : 'Cast', undefined, entityOg('movie', params.movieId)),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Cast,

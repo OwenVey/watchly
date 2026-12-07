@@ -45,7 +45,7 @@ import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { cn, formatCurrency, formatMinutesToHHMM } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
 import { Route as CollectionIdRoute } from '@/routes/collections/$collectionId';
@@ -75,10 +75,7 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData?.title, loaderData?.overview, {
-      ogImage: `/og/movie/${params.movieId}`,
-      ogType: 'video.movie',
-    }),
+    pageHead(loaderData?.title, loaderData?.overview, entityOg('movie', params.movieId)),
   component: Movie,
 });
 

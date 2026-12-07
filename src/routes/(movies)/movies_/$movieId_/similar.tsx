@@ -4,7 +4,7 @@ import { DetailGrid } from '@/components/detail-grid';
 import { MovieCard } from '@/components/movie-card';
 import { GridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { movieIdQueryOptions } from '@/query-options';
 import { movieIdParams } from '@/schemas';
 
@@ -17,9 +17,11 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/similar')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData ? `Similar to ${loaderData.title}` : 'Similar Titles', undefined, {
-      ogImage: `/og/movie/${params.movieId}`,
-    }),
+    pageHead(
+      loaderData ? `Similar to ${loaderData.title}` : 'Similar Titles',
+      undefined,
+      entityOg('movie', params.movieId),
+    ),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Similar,

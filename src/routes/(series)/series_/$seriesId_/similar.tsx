@@ -4,7 +4,7 @@ import { DetailGrid } from '@/components/detail-grid';
 import { GridPending } from '@/components/route-pending';
 import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
@@ -17,9 +17,11 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/similar')({
   },
   headers: routeCacheHeaders('entityDetails'),
   head: ({ loaderData, params }) =>
-    pageHead(loaderData ? `Similar to ${loaderData.name}` : 'Similar Titles', undefined, {
-      ogImage: `/og/series/${params.seriesId}`,
-    }),
+    pageHead(
+      loaderData ? `Similar to ${loaderData.name}` : 'Similar Titles',
+      undefined,
+      entityOg('series', params.seriesId),
+    ),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Similar,

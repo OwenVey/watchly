@@ -3,22 +3,18 @@ import { TMDBError } from '@lorenzopant/tmdb';
 import type { ReactElement } from 'react';
 import { ImageResponse } from 'takumi-js/response';
 import { getTmdbApi } from '@/lib/api.server';
-import { ogImageCacheHeaders } from '@/lib/cache';
-import {
-  HIGH_SCORE_THRESHOLD,
-  LOW_SCORE_THRESHOLD,
-  OG_IMAGE_HEIGHT,
-  OG_IMAGE_WIDTH,
-  SITE_DOMAIN,
-  SOLID_SCORE_THRESHOLD,
-} from '@/lib/constants';
+import { OG_IMAGE_CACHE_HEADERS } from '@/lib/cache';
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_DOMAIN } from '@/lib/constants';
 import { formatYearRange, parseCalendarYear } from '@/lib/date';
-import { formatMinutesToHHMM, voteAverageToPercentage } from '@/lib/utils';
+import { buildTmdbBackdropUrl } from '@/lib/tmdb-images';
+import { formatMinutesToHHMM, getScoreTone, type ScoreTone, truncate, voteAverageToPercentage } from '@/lib/utils';
+import { type OgEntityType, parseOgEntityType, parsePositiveIntegerParam } from '@/schemas';
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
 const MAX_ENTITY_DESCRIPTION_LENGTH = 170;
 const MAX_GENRES = 2;
+const OG_BACKDROP_SIZE = 'w1280';
 const LONG_TITLE_LENGTH = 34;
 const MEDIUM_TITLE_LENGTH = 22;
 
@@ -63,10 +59,14 @@ const PAGE_CARDS = {
   },
 } as const;
 
-export type OgPageKey = keyof typeof PAGE_CARDS;
-type OgEntityType = 'movie' | 'series' | 'person' | 'collection';
+type OgPageKey = keyof typeof PAGE_CARDS;
 
-const VALID_ENTITY_TYPES = new Set<string>(['movie', 'series', 'person', 'collection']);
+const SCORE_TONE_COLORS: Record<ScoreTone, string> = {
+  high: '#34d399',
+  solid: TEXT_PRIMARY,
+  low: '#fbbf24',
+  poor: '#f87171',
+};
 
 interface EntityCardData {
   category: string;
@@ -78,17 +78,6 @@ interface EntityCardData {
   posterUrl?: string | null;
 }
 
-function truncateText(text: string | null | undefined, maxLength: number): string | undefined {
-  const normalized = text?.replace(/\s+/g, ' ').trim();
-  if (!normalized) {
-    return undefined;
-  }
-  if (normalized.length <= maxLength) {
-    return normalized;
-  }
-  return `${normalized.slice(0, maxLength - 1).trimEnd()}…`;
-}
-
 function getTitleFontSize(title: string): number {
   if (title.length > LONG_TITLE_LENGTH) {
     return 46;
@@ -97,20 +86,6 @@ function getTitleFontSize(title: string): number {
     return 54;
   }
   return 64;
-}
-
-function getScoreBadgeColor(voteAverage: number): string {
-  const percent = Math.round(voteAverage * 10);
-  if (percent >= HIGH_SCORE_THRESHOLD) {
-    return '#34d399';
-  }
-  if (percent >= SOLID_SCORE_THRESHOLD) {
-    return TEXT_PRIMARY;
-  }
-  if (percent >= LOW_SCORE_THRESHOLD) {
-    return '#fbbf24';
-  }
-  return '#f87171';
 }
 
 function BrandMark({ size = 40 }: { size?: number }) {
@@ -390,8 +365,23 @@ function renderOgImage(element: ReactElement): Response {
     height: OG_IMAGE_HEIGHT,
     format: 'png',
     images: { throwOnError: false },
-    headers: ogImageCacheHeaders(),
+    headers: OG_IMAGE_CACHE_HEADERS,
   });
+}
+
+function scoreBadge(voteAverage: number, voteCount: number): EntityCardData['rating'] {
+  if (voteCount === 0) {
+    return undefined;
+  }
+  return {
+    score: voteAverageToPercentage(voteAverage),
+    color: SCORE_TONE_COLORS[getScoreTone(Math.round(voteAverage * 10))],
+  };
+}
+
+function genreLabel(genres: { name: string }[]): string[] {
+  const names = genres.slice(0, MAX_GENRES).map((genre) => genre.name);
+  return names.length > 0 ? [names.join(' · ')] : [];
 }
 
 async function fetchEntityCardData(type: OgEntityType, id: number): Promise<EntityCardData> {
@@ -407,24 +397,15 @@ async function fetchEntityCardData(type: OgEntityType, id: number): Promise<Enti
     if (movie.runtime && movie.runtime > 0) {
       meta.push(formatMinutesToHHMM(movie.runtime));
     }
-    const genres = movie.genres.slice(0, MAX_GENRES).map((genre) => genre.name);
-    if (genres.length > 0) {
-      meta.push(genres.join(' · '));
-    }
+    meta.push(...genreLabel(movie.genres));
 
     return {
       category: 'MOVIE',
       title: movie.title,
-      subtitle: truncateText(movie.tagline || movie.overview, MAX_ENTITY_DESCRIPTION_LENGTH),
+      subtitle: truncate(movie.tagline || movie.overview, MAX_ENTITY_DESCRIPTION_LENGTH),
       meta,
-      rating:
-        movie.vote_count > 0
-          ? {
-              score: voteAverageToPercentage(movie.vote_average),
-              color: getScoreBadgeColor(movie.vote_average),
-            }
-          : undefined,
-      backdropUrl: movie.backdrop_path,
+      rating: scoreBadge(movie.vote_average, movie.vote_count),
+      backdropUrl: buildTmdbBackdropUrl(movie.backdrop_path, OG_BACKDROP_SIZE),
       posterUrl: movie.poster_path,
     };
   }
@@ -440,24 +421,15 @@ async function fetchEntityCardData(type: OgEntityType, id: number): Promise<Enti
     if (series.number_of_seasons > 0) {
       meta.push(`${series.number_of_seasons} ${series.number_of_seasons === 1 ? 'Season' : 'Seasons'}`);
     }
-    const genres = series.genres.slice(0, MAX_GENRES).map((genre) => genre.name);
-    if (genres.length > 0) {
-      meta.push(genres.join(' · '));
-    }
+    meta.push(...genreLabel(series.genres));
 
     return {
       category: 'TV SERIES',
       title: series.name,
-      subtitle: truncateText(series.tagline || series.overview, MAX_ENTITY_DESCRIPTION_LENGTH),
+      subtitle: truncate(series.tagline || series.overview, MAX_ENTITY_DESCRIPTION_LENGTH),
       meta,
-      rating:
-        series.vote_count > 0
-          ? {
-              score: voteAverageToPercentage(series.vote_average),
-              color: getScoreBadgeColor(series.vote_average),
-            }
-          : undefined,
-      backdropUrl: series.backdrop_path,
+      rating: scoreBadge(series.vote_average, series.vote_count),
+      backdropUrl: buildTmdbBackdropUrl(series.backdrop_path, OG_BACKDROP_SIZE),
       posterUrl: series.poster_path,
     };
   }
@@ -477,7 +449,7 @@ async function fetchEntityCardData(type: OgEntityType, id: number): Promise<Enti
     return {
       category: 'PERSON',
       title: person.name,
-      subtitle: truncateText(person.biography || person.place_of_birth, MAX_ENTITY_DESCRIPTION_LENGTH),
+      subtitle: truncate(person.biography || person.place_of_birth, MAX_ENTITY_DESCRIPTION_LENGTH),
       meta,
       posterUrl: person.profile_path,
     };
@@ -490,9 +462,9 @@ async function fetchEntityCardData(type: OgEntityType, id: number): Promise<Enti
   return {
     category: 'COLLECTION',
     title: collection.name,
-    subtitle: truncateText(collection.overview, MAX_ENTITY_DESCRIPTION_LENGTH),
+    subtitle: truncate(collection.overview, MAX_ENTITY_DESCRIPTION_LENGTH),
     meta,
-    backdropUrl: collection.backdrop_path,
+    backdropUrl: buildTmdbBackdropUrl(collection.backdrop_path, OG_BACKDROP_SIZE),
     posterUrl: collection.poster_path,
   };
 }
@@ -509,17 +481,14 @@ export function createPageOgResponse(page: OgPageKey): Response {
 }
 
 export async function createEntityOgResponse(rawType: string, rawId: string): Promise<Response> {
-  if (!VALID_ENTITY_TYPES.has(rawType)) {
-    return new Response('Invalid OG image type.', { status: HTTP_BAD_REQUEST });
-  }
-
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id < 1 || String(id) !== rawId) {
-    return new Response('Invalid OG image id.', { status: HTTP_BAD_REQUEST });
+  const type = parseOgEntityType(rawType);
+  const id = parsePositiveIntegerParam(rawId);
+  if (!type || id === undefined) {
+    return new Response('Invalid OG image type or id.', { status: HTTP_BAD_REQUEST });
   }
 
   try {
-    const data = await fetchEntityCardData(rawType as OgEntityType, id);
+    const data = await fetchEntityCardData(type, id);
     return renderOgImage(<EntityCard data={data} />);
   } catch (error) {
     if (error instanceof TMDBError && error.http_status_code === HTTP_NOT_FOUND) {
