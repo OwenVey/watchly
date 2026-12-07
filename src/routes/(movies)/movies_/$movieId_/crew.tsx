@@ -16,7 +16,8 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/crew')({
     return { title: movie.title };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.title} Crew` : 'Crew'),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData ? `${loaderData.title} Crew` : 'Crew', undefined, { ogImage: `/og/movie/${params.movieId}` }),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Crew,

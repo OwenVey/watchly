@@ -42,7 +42,11 @@ export const Route = createFileRoute('/(people)/people_/$personId')({
     return { today: getTodayCalendarDate(), name: person.name, biography: person.biography };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.biography),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData?.name, loaderData?.biography, {
+      ogImage: `/og/person/${params.personId}`,
+      ogType: 'profile',
+    }),
   component: Person,
 });
 

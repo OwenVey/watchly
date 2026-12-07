@@ -9,6 +9,7 @@ import { Navbar } from '@/components/navbar';
 import { StatusPage } from '@/components/status-page';
 import { THEME_COLORS, ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { rootSocialMeta } from '@/lib/head';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -48,6 +49,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         title: 'Watchly',
       },
+      ...rootSocialMeta(),
     ],
   }),
 });

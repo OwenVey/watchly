@@ -74,7 +74,11 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId')({
     return { title: movie.title, overview: movie.overview };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData?.title, loaderData?.overview),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData?.title, loaderData?.overview, {
+      ogImage: `/og/movie/${params.movieId}`,
+      ogType: 'video.movie',
+    }),
   component: Movie,
 });
 

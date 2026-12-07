@@ -110,7 +110,8 @@ export const Route = createFileRoute('/trending')({
     return { resultsReady };
   },
   headers: routeCacheHeaders('discovery'),
-  head: () => pageHead('Trending', 'See trending movies, TV series, and people on Watchly.'),
+  head: () =>
+    pageHead('Trending', 'See trending movies, TV series, and people on Watchly.', { ogImage: '/og?page=trending' }),
   component: Trending,
 });
 

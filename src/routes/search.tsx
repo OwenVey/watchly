@@ -44,6 +44,7 @@ export const Route = createFileRoute('/search')({
     pageHead(
       match.search.query ? `Search: ${match.search.query}` : 'Search',
       'Search movies, TV series, and people on Watchly.',
+      { ogImage: '/og?page=search' },
     ),
   pendingMs: 0,
   pendingComponent: () => <FullPageGridPending title={PAGE_TITLE} />,

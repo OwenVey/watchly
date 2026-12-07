@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { applyResponseCachePolicy, routeCacheHeaders } from '../src/lib/cache';
+import { applyResponseCachePolicy, ogImageCacheHeaders, routeCacheHeaders } from '../src/lib/cache';
 
 const discoveryHeaders = routeCacheHeaders('discovery')({ match: { status: 'success' } });
 
@@ -19,17 +19,23 @@ test('sets separate browser and edge policies for successful page matches', () =
   });
 });
 
-test('passes through explicitly cacheable successful HTML responses', () => {
-  const response = new Response('<html></html>', {
+test('passes through explicitly cacheable successful HTML and image responses', () => {
+  const htmlResponse = new Response('<html></html>', {
     headers: { 'Content-Type': 'text/html; charset=utf-8', ...discoveryHeaders },
   });
-  expect(applyResponseCachePolicy(response)).toBe(response);
+  expect(applyResponseCachePolicy(htmlResponse)).toBe(htmlResponse);
+
+  const imageResponse = new Response(new Uint8Array([137, 80, 78, 71]), {
+    headers: { 'Content-Type': 'image/png', ...ogImageCacheHeaders() },
+  });
+  expect(applyResponseCachePolicy(imageResponse)).toBe(imageResponse);
 });
 
-test('opts RPC, unmarked HTML, cookie-setting HTML, redirects and errors out of heuristic caching', () => {
+test('opts RPC, unmarked HTML/images, cookie-setting HTML, redirects and errors out of heuristic caching', () => {
   const responses = [
     Response.json({ result: [] }, { headers: discoveryHeaders }),
     new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }),
+    new Response(new Uint8Array([137, 80, 78, 71]), { headers: { 'Content-Type': 'image/png' } }),
     new Response('<html></html>', {
       headers: { 'Content-Type': 'text/html', 'Set-Cookie': 'session=1', ...discoveryHeaders },
     }),

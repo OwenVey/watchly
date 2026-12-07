@@ -14,7 +14,8 @@ import { peopleQueryOptions } from '@/query-options';
 export const Route = createFileRoute('/(people)/people')({
   loader: ({ context }) => context.queryClient.infiniteQuery(peopleQueryOptions),
   headers: routeCacheHeaders('discovery'),
-  head: () => pageHead('People', 'Explore popular actors, directors, and crew on Watchly.'),
+  head: () =>
+    pageHead('People', 'Explore popular actors, directors, and crew on Watchly.', { ogImage: '/og?page=people' }),
   pendingMs: 0,
   pendingComponent: PeoplePending,
   component: People,

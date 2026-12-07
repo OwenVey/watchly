@@ -16,7 +16,8 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/cast')({
     return { name: series.name };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.name} Cast` : 'Cast'),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData ? `${loaderData.name} Cast` : 'Cast', undefined, { ogImage: `/og/series/${params.seriesId}` }),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Cast,

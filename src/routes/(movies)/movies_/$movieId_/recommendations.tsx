@@ -16,7 +16,10 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/recommendation
     return { title: movie.title };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.title} Recommendations` : 'Recommendations'),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData ? `${loaderData.title} Recommendations` : 'Recommendations', undefined, {
+      ogImage: `/og/movie/${params.movieId}`,
+    }),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Recommendations,

@@ -325,3 +325,8 @@ export const SEARCH_FOCUS_SHORTCUT = '/';
 
 /** Skeleton slides shown while a carousel loads (covers 6.5 visible slots on wide screens). */
 export const CAROUSEL_SKELETON_ITEMS = 7;
+
+export const SITE_DOMAIN = 'watchly.owenvey.com';
+export const SITE_ORIGIN = `https://${SITE_DOMAIN}`;
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;

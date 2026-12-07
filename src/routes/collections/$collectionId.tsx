@@ -21,7 +21,10 @@ export const Route = createFileRoute('/collections/$collectionId')({
     return { name: collection.name, overview: collection.overview };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.overview),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData?.name, loaderData?.overview, {
+      ogImage: `/og/collection/${params.collectionId}`,
+    }),
   component: Collection,
 });
 

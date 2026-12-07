@@ -16,7 +16,10 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/similar')({
     return { name: series.name };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData ? `Similar to ${loaderData.name}` : 'Similar Titles'),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData ? `Similar to ${loaderData.name}` : 'Similar Titles', undefined, {
+      ogImage: `/og/series/${params.seriesId}`,
+    }),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Similar,

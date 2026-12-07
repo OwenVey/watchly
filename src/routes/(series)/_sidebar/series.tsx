@@ -25,7 +25,7 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
   loaderDeps: ({ search }) => omitCardView(search),
   loader: ({ context, deps }) => context.queryClient.infiniteQuery(seriesQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
-  head: () => pageHead('Series', 'Discover and filter TV series on Watchly.'),
+  head: () => pageHead('Series', 'Discover and filter TV series on Watchly.', { ogImage: '/og?page=series' }),
   pendingMs: 200,
   pendingMinMs: 150,
   pendingComponent: DiscoveryGridPending,

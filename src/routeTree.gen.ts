@@ -16,11 +16,13 @@ import { Route as moviesSidebarRouteImport } from './routes/(movies)/_sidebar'
 import { Route as peoplePeopleRouteImport } from './routes/(people)/people'
 import { Route as seriesSidebarRouteImport } from './routes/(series)/_sidebar'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
+import { Route as OgIndexRouteImport } from './routes/og/index'
 import { Route as moviesSidebarMoviesRouteImport } from './routes/(movies)/_sidebar/movies'
 import { Route as moviesMoviesMovieIdRouteImport } from './routes/(movies)/movies_/$movieId'
 import { Route as peoplePeoplePersonIdRouteImport } from './routes/(people)/people_/$personId'
 import { Route as seriesSidebarSeriesRouteImport } from './routes/(series)/_sidebar/series'
 import { Route as seriesSeriesSeriesIdRouteImport } from './routes/(series)/series_/$seriesId'
+import { Route as OgTypeIdRouteImport } from './routes/og/$type/$id'
 import { Route as moviesMoviesMovieIdCastRouteImport } from './routes/(movies)/movies_/$movieId_/cast'
 import { Route as moviesMoviesMovieIdCrewRouteImport } from './routes/(movies)/movies_/$movieId_/crew'
 import { Route as moviesMoviesMovieIdRecommendationsRouteImport } from './routes/(movies)/movies_/$movieId_/recommendations'
@@ -63,6 +65,11 @@ const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   path: '/collections/$collectionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgIndexRoute = OgIndexRouteImport.update({
+  id: '/og/',
+  path: '/og/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const moviesSidebarMoviesRoute = moviesSidebarMoviesRouteImport.update({
   id: '/movies',
   path: '/movies',
@@ -86,6 +93,11 @@ const seriesSidebarSeriesRoute = seriesSidebarSeriesRouteImport.update({
 const seriesSeriesSeriesIdRoute = seriesSeriesSeriesIdRouteImport.update({
   id: '/(series)/series_/$seriesId',
   path: '/series/$seriesId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OgTypeIdRoute = OgTypeIdRouteImport.update({
+  id: '/og/$type/$id',
+  path: '/og/$type/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const moviesMoviesMovieIdCastRoute = moviesMoviesMovieIdCastRouteImport.update({
@@ -141,11 +153,13 @@ export interface FileRoutesByFullPath {
   '/trending': typeof TrendingRoute
   '/people': typeof peoplePeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/og/': typeof OgIndexRoute
   '/movies': typeof moviesSidebarMoviesRoute
   '/movies/$movieId': typeof moviesMoviesMovieIdRoute
   '/people/$personId': typeof peoplePeoplePersonIdRoute
   '/series': typeof seriesSidebarSeriesRoute
   '/series/$seriesId': typeof seriesSeriesSeriesIdRoute
+  '/og/$type/$id': typeof OgTypeIdRoute
   '/movies/$movieId/cast': typeof moviesMoviesMovieIdCastRoute
   '/movies/$movieId/crew': typeof moviesMoviesMovieIdCrewRoute
   '/movies/$movieId/recommendations': typeof moviesMoviesMovieIdRecommendationsRoute
@@ -161,11 +175,13 @@ export interface FileRoutesByTo {
   '/trending': typeof TrendingRoute
   '/people': typeof peoplePeopleRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/og': typeof OgIndexRoute
   '/movies': typeof moviesSidebarMoviesRoute
   '/movies/$movieId': typeof moviesMoviesMovieIdRoute
   '/people/$personId': typeof peoplePeoplePersonIdRoute
   '/series': typeof seriesSidebarSeriesRoute
   '/series/$seriesId': typeof seriesSeriesSeriesIdRoute
+  '/og/$type/$id': typeof OgTypeIdRoute
   '/movies/$movieId/cast': typeof moviesMoviesMovieIdCastRoute
   '/movies/$movieId/crew': typeof moviesMoviesMovieIdCrewRoute
   '/movies/$movieId/recommendations': typeof moviesMoviesMovieIdRecommendationsRoute
@@ -184,11 +200,13 @@ export interface FileRoutesById {
   '/(people)/people': typeof peoplePeopleRoute
   '/(series)/_sidebar': typeof seriesSidebarRouteWithChildren
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/og/': typeof OgIndexRoute
   '/(movies)/_sidebar/movies': typeof moviesSidebarMoviesRoute
   '/(movies)/movies_/$movieId': typeof moviesMoviesMovieIdRoute
   '/(people)/people_/$personId': typeof peoplePeoplePersonIdRoute
   '/(series)/_sidebar/series': typeof seriesSidebarSeriesRoute
   '/(series)/series_/$seriesId': typeof seriesSeriesSeriesIdRoute
+  '/og/$type/$id': typeof OgTypeIdRoute
   '/(movies)/movies_/$movieId_/cast': typeof moviesMoviesMovieIdCastRoute
   '/(movies)/movies_/$movieId_/crew': typeof moviesMoviesMovieIdCrewRoute
   '/(movies)/movies_/$movieId_/recommendations': typeof moviesMoviesMovieIdRecommendationsRoute
@@ -206,11 +224,13 @@ export interface FileRouteTypes {
     | '/trending'
     | '/people'
     | '/collections/$collectionId'
+    | '/og/'
     | '/movies'
     | '/movies/$movieId'
     | '/people/$personId'
     | '/series'
     | '/series/$seriesId'
+    | '/og/$type/$id'
     | '/movies/$movieId/cast'
     | '/movies/$movieId/crew'
     | '/movies/$movieId/recommendations'
@@ -226,11 +246,13 @@ export interface FileRouteTypes {
     | '/trending'
     | '/people'
     | '/collections/$collectionId'
+    | '/og'
     | '/movies'
     | '/movies/$movieId'
     | '/people/$personId'
     | '/series'
     | '/series/$seriesId'
+    | '/og/$type/$id'
     | '/movies/$movieId/cast'
     | '/movies/$movieId/crew'
     | '/movies/$movieId/recommendations'
@@ -248,11 +270,13 @@ export interface FileRouteTypes {
     | '/(people)/people'
     | '/(series)/_sidebar'
     | '/collections/$collectionId'
+    | '/og/'
     | '/(movies)/_sidebar/movies'
     | '/(movies)/movies_/$movieId'
     | '/(people)/people_/$personId'
     | '/(series)/_sidebar/series'
     | '/(series)/series_/$seriesId'
+    | '/og/$type/$id'
     | '/(movies)/movies_/$movieId_/cast'
     | '/(movies)/movies_/$movieId_/crew'
     | '/(movies)/movies_/$movieId_/recommendations'
@@ -271,9 +295,11 @@ export interface RootRouteChildren {
   peoplePeopleRoute: typeof peoplePeopleRoute
   seriesSidebarRoute: typeof seriesSidebarRouteWithChildren
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
+  OgIndexRoute: typeof OgIndexRoute
   moviesMoviesMovieIdRoute: typeof moviesMoviesMovieIdRoute
   peoplePeoplePersonIdRoute: typeof peoplePeoplePersonIdRoute
   seriesSeriesSeriesIdRoute: typeof seriesSeriesSeriesIdRoute
+  OgTypeIdRoute: typeof OgTypeIdRoute
   moviesMoviesMovieIdCastRoute: typeof moviesMoviesMovieIdCastRoute
   moviesMoviesMovieIdCrewRoute: typeof moviesMoviesMovieIdCrewRoute
   moviesMoviesMovieIdRecommendationsRoute: typeof moviesMoviesMovieIdRecommendationsRoute
@@ -335,6 +361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsCollectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/': {
+      id: '/og/'
+      path: '/og'
+      fullPath: '/og/'
+      preLoaderRoute: typeof OgIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(movies)/_sidebar/movies': {
       id: '/(movies)/_sidebar/movies'
       path: '/movies'
@@ -368,6 +401,13 @@ declare module '@tanstack/react-router' {
       path: '/series/$seriesId'
       fullPath: '/series/$seriesId'
       preLoaderRoute: typeof seriesSeriesSeriesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/og/$type/$id': {
+      id: '/og/$type/$id'
+      path: '/og/$type/$id'
+      fullPath: '/og/$type/$id'
+      preLoaderRoute: typeof OgTypeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(movies)/movies_/$movieId_/cast': {
@@ -461,9 +501,11 @@ const rootRouteChildren: RootRouteChildren = {
   peoplePeopleRoute: peoplePeopleRoute,
   seriesSidebarRoute: seriesSidebarRouteWithChildren,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
+  OgIndexRoute: OgIndexRoute,
   moviesMoviesMovieIdRoute: moviesMoviesMovieIdRoute,
   peoplePeoplePersonIdRoute: peoplePeoplePersonIdRoute,
   seriesSeriesSeriesIdRoute: seriesSeriesSeriesIdRoute,
+  OgTypeIdRoute: OgTypeIdRoute,
   moviesMoviesMovieIdCastRoute: moviesMoviesMovieIdCastRoute,
   moviesMoviesMovieIdCrewRoute: moviesMoviesMovieIdCrewRoute,
   moviesMoviesMovieIdRecommendationsRoute:

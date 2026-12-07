@@ -16,7 +16,10 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/similar')({
     return { title: movie.title };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData ? `Similar to ${loaderData.title}` : 'Similar Titles'),
+  head: ({ loaderData, params }) =>
+    pageHead(loaderData ? `Similar to ${loaderData.title}` : 'Similar Titles', undefined, {
+      ogImage: `/og/movie/${params.movieId}`,
+    }),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Similar,
