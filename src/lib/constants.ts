@@ -319,3 +319,12 @@ export const LANGUAGES_MAP = {
   zh: 'Mandarin',
   zu: 'Zulu',
 } satisfies Record<LanguageISO6391, string>;
+
+/** DOM id of the navbar search input, so other UI can move focus to it. */
+export const NAVBAR_SEARCH_INPUT_ID = 'navbar-search';
+
+/** Pressing this key outside a text field focuses the navbar search. */
+export const SEARCH_FOCUS_SHORTCUT = '/';
+
+/** Skeleton slides shown while a carousel loads (the most a wide carousel shows at once). */
+export const CAROUSEL_SKELETON_ITEMS = 6;

@@ -125,10 +125,7 @@ export const searchQueryOptions = (input: string) => {
   const query = normalizeSearchQuery(input);
   return infiniteQueryOptions({
     queryKey: ['search', query],
-    queryFn: ({ pageParam: page }) =>
-      query.length === 0
-        ? { page, nextPage: undefined, results: [], totalResults: 0 }
-        : searchMedia({ data: { query, page } }),
+    queryFn: ({ pageParam: page }) => searchMedia({ data: { query, page } }),
     ...tmdbPaginationOptions,
   });
 };

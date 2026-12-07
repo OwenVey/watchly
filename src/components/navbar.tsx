@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DEFAULT_MOVIE_SEARCH, DEFAULT_SERIES_SEARCH } from '@/lib/constants';
 
-const LINKS = [
+export const NAV_LINKS = [
   {
     icon: FilmIcon,
     label: 'Movies',
@@ -39,8 +39,9 @@ export function Navbar() {
       <Accordion.Item>
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background from-[1rem]" />
         <Card className="bg-card/80 px-4 py-3 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex shrink-0 items-center">
+          {/* On small screens an open search takes over the row, hiding the logo and menu button. */}
+          <div className="group/navbar flex items-center justify-between gap-2">
+            <div className="flex shrink-0 items-center group-has-data-[search=open]/navbar:max-md:hidden">
               <Link
                 to="/"
                 className="-m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1 font-heading text-lg font-bold tracking-[0.02em] text-foreground"
@@ -50,7 +51,7 @@ export function Navbar() {
               </Link>
 
               <div className="ml-8 hidden items-center gap-2 text-sm md:flex">
-                {LINKS.map((link) => (
+                {NAV_LINKS.map((link) => (
                   <Link
                     key={link.to}
                     to={link.to}
@@ -71,7 +72,7 @@ export function Navbar() {
               </div>
             </div>
 
-            <div className="flex flex-1 justify-center gap-2 md:justify-end">
+            <div className="flex flex-1 justify-end gap-2">
               <NavbarSearch />
 
               <div className="hidden md:block">
@@ -79,7 +80,7 @@ export function Navbar() {
               </div>
             </div>
 
-            <Accordion.Header className="md:hidden">
+            <Accordion.Header className="flex group-has-data-[search=open]/navbar:hidden md:hidden">
               <Accordion.Trigger
                 render={
                   <Button
@@ -100,7 +101,7 @@ export function Navbar() {
 
           <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0 motion-reduce:transition-opacity md:hidden">
             <div className="space-y-1 pt-3">
-              {LINKS.map((link) => (
+              {NAV_LINKS.map((link) => (
                 <Accordion.Trigger
                   key={link.to}
                   render={
