@@ -1,13 +1,22 @@
 import '@tanstack/react-start/server-only';
 import { TMDBError } from '@lorenzopant/tmdb';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { ImageResponse } from 'takumi-js/response';
+import { WatchlyLogo } from '@/components/logos/watchly-logo';
 import { getTmdbApi } from '@/lib/api.server';
 import { OG_IMAGE_CACHE_HEADERS } from '@/lib/cache';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_DOMAIN } from '@/lib/constants';
 import { formatYearRange, parseCalendarYear } from '@/lib/date';
+import { getOgThemeOptions } from '@/lib/og-theme.server';
 import { buildTmdbBackdropUrl } from '@/lib/tmdb-images';
-import { formatMinutesToHHMM, getScoreTone, type ScoreTone, truncate, voteAverageToPercentage } from '@/lib/utils';
+import {
+  formatMinutesToHHMM,
+  getScoreTone,
+  SCORE_TONE_CLASSES,
+  type ScoreTone,
+  truncate,
+  voteAverageToPercentage,
+} from '@/lib/utils';
 import { type OgEntityType, parseOgEntityType, parsePositiveIntegerParam } from '@/schemas';
 
 const HTTP_BAD_REQUEST = 400;
@@ -19,7 +28,9 @@ const OG_IMAGE_JPEG_QUALITY = 85;
 const LONG_TITLE_LENGTH = 34;
 const MEDIUM_TITLE_LENGTH = 22;
 
-const BRAND_RED = '#e7000b';
+// Gradients take raw CSS, but their colors still come from the theme tokens.
+const BRAND_GLOW =
+  'radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--primary) 28%, transparent) 0%, color-mix(in oklab, var(--primary) 6%, transparent) 38%, transparent 70%)';
 
 const PAGE_CARDS = {
   default: {
@@ -56,13 +67,6 @@ const PAGE_CARDS = {
 
 type OgPageKey = keyof typeof PAGE_CARDS;
 
-const SCORE_TONE_CLASSES: Record<ScoreTone, string> = {
-  high: 'text-[#34d399]',
-  solid: 'text-[#fafafa]',
-  low: 'text-[#fbbf24]',
-  poor: 'text-[#f87171]',
-};
-
 interface EntityCardData {
   category: string;
   title: string;
@@ -73,7 +77,7 @@ interface EntityCardData {
   posterUrl?: string | null;
 }
 
-function getTitleClass(title: string): string {
+function getTitleSizeClass(title: string): string {
   if (title.length > LONG_TITLE_LENGTH) {
     return 'text-[46px]';
   }
@@ -83,22 +87,63 @@ function getTitleClass(title: string): string {
   return 'text-[64px]';
 }
 
-function BrandMark({ size }: { size: number }) {
+/** Logo and wordmark, styled like the navbar's. */
+function Brand() {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="64" height="64" rx="16" fill={BRAND_RED} />
-      <rect x="11" y="16" width="42" height="32" rx="6" fill="#ffffff" />
-      <rect x="15" y="20" width="5" height="5" rx="1.5" fill={BRAND_RED} />
-      <rect x="15" y="29.5" width="5" height="5" rx="1.5" fill={BRAND_RED} />
-      <rect x="15" y="39" width="5" height="5" rx="1.5" fill={BRAND_RED} />
-      <rect x="44" y="20" width="5" height="5" rx="1.5" fill={BRAND_RED} />
-      <rect x="44" y="29.5" width="5" height="5" rx="1.5" fill={BRAND_RED} />
-      <rect x="44" y="39" width="5" height="5" rx="1.5" fill={BRAND_RED} />
-      <path
-        d="M28.2 25.5C28.2 24.4 29.4 23.7 30.4 24.3L39.2 30.8C39.9 31.3 39.9 32.7 39.2 33.2L30.4 39.7C29.4 40.3 28.2 39.6 28.2 38.5V25.5Z"
-        fill={BRAND_RED}
-      />
-    </svg>
+    <div tw="flex items-center gap-3 text-primary">
+      <WatchlyLogo width={40} height={40} />
+      <span tw="font-heading text-[26px] font-bold tracking-tight text-foreground">Watchly</span>
+    </div>
+  );
+}
+
+/** Theme glow behind cards with no backdrop image. */
+function BrandGlow() {
+  return <div tw="absolute inset-0" style={{ backgroundImage: BRAND_GLOW }} />;
+}
+
+/** Dimmed backdrop with a left-to-right scrim so the text stays readable. */
+function Backdrop({ src }: { src: string }) {
+  return (
+    <>
+      <img src={src} alt="" tw="absolute inset-0 h-full w-full object-cover opacity-45" />
+      <div tw="absolute inset-0 bg-linear-to-r from-background/95 via-background/85 to-background/55" />
+    </>
+  );
+}
+
+/**
+ * Shared layout for every card: background, brand row with a category pill, content, and the site domain, with an
+ * optional image on the right.
+ */
+function CardFrame({
+  category,
+  background,
+  aside,
+  children,
+}: {
+  category: string;
+  background: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div tw="relative flex h-full w-full overflow-hidden bg-background font-sans text-foreground">
+      {background}
+      <div tw="relative flex h-full w-full items-center justify-between gap-12 px-16 py-14">
+        <div tw="flex h-full min-w-0 flex-1 flex-col justify-between">
+          <div tw="flex items-center gap-4">
+            <Brand />
+            <span tw="rounded-full border border-primary/45 bg-primary/20 px-3.5 py-1.5 text-[15px] font-bold tracking-[0.12em] text-primary-foreground">
+              {category}
+            </span>
+          </div>
+          <div tw="flex flex-col gap-5">{children}</div>
+          <span tw="text-[19px] text-muted-foreground">{SITE_DOMAIN}</span>
+        </div>
+        {aside}
+      </div>
+    </div>
   );
 }
 
@@ -106,104 +151,55 @@ function DefaultPageCard({ page }: { page: OgPageKey }) {
   const card = PAGE_CARDS[page];
 
   return (
-    <div
-      tw="flex h-full w-full flex-col justify-between bg-[#0b0b0d] px-[72px] py-16 text-[#fafafa]"
-      style={{
-        backgroundImage:
-          'radial-gradient(circle at 85% 15%, rgba(231, 0, 11, 0.28) 0%, rgba(231, 0, 11, 0.06) 38%, rgba(11, 11, 13, 0) 70%)',
-      }}
-    >
-      <div tw="flex items-center gap-4">
-        <BrandMark size={48} />
-        <span tw="text-[30px] font-bold tracking-[-0.02em]">Watchly</span>
-      </div>
-
-      <div tw="flex max-w-[920px] flex-col gap-5">
-        <span tw="text-lg font-bold tracking-[0.16em] text-[#fb2c36]">{card.eyebrow}</span>
-        <div tw="text-[74px] leading-[1.05] font-extrabold tracking-[-0.03em]">{card.title}</div>
-        <div tw="text-[30px] leading-[1.4] text-[#d4d4d8]">{card.subtitle}</div>
-      </div>
-
-      <div tw="flex items-center justify-between border-t border-white/12 pt-6 text-xl text-[#a1a1aa]">
-        <span>{SITE_DOMAIN}</span>
-        <span>Movies · TV Series · People · Collections</span>
-      </div>
-    </div>
+    <CardFrame category={card.eyebrow} background={<BrandGlow />}>
+      <div tw="font-heading text-[76px] leading-[1.05] font-bold tracking-tight">{card.title}</div>
+      <div tw="max-w-[920px] text-[30px] leading-[1.4] text-foreground/85">{card.subtitle}</div>
+    </CardFrame>
   );
 }
 
 function EntityCard({ data }: { data: EntityCardData }) {
   return (
-    <div tw="relative flex h-full w-full overflow-hidden bg-[#0b0b0d] text-[#fafafa]">
-      {data.backdropUrl ? (
-        <img src={data.backdropUrl} alt="" tw="absolute inset-0 h-full w-full object-cover opacity-45" />
-      ) : null}
-
-      <div
-        tw="absolute inset-0"
-        style={{
-          backgroundImage: data.backdropUrl
-            ? 'linear-gradient(90deg, rgba(11, 11, 13, 0.96) 0%, rgba(11, 11, 13, 0.86) 58%, rgba(11, 11, 13, 0.55) 100%)'
-            : 'radial-gradient(circle at 85% 20%, rgba(231, 0, 11, 0.24) 0%, rgba(11, 11, 13, 0) 65%)',
-        }}
-      />
-
-      <div tw="relative flex h-full w-full items-center justify-between gap-12 px-16 py-14">
-        <div tw="flex h-full min-w-0 flex-1 flex-col justify-between">
-          <div tw="flex items-center gap-4">
-            <div tw="flex items-center gap-3">
-              <BrandMark size={38} />
-              <span tw="text-2xl font-bold tracking-[-0.02em]">Watchly</span>
-            </div>
-            <span tw="rounded-full border border-[rgba(251,44,54,0.45)] bg-[rgba(231,0,11,0.18)] px-3.5 py-1.5 text-[15px] font-bold tracking-[0.12em] text-[#fda4af]">
-              {data.category}
-            </span>
-          </div>
-
-          <div tw="flex flex-col gap-[18px]">
-            <div tw={`line-clamp-2 leading-[1.08] font-extrabold tracking-[-0.03em] ${getTitleClass(data.title)}`}>
-              {data.title}
-            </div>
-
-            {data.rating || data.meta.length > 0 ? (
-              <div tw="flex flex-wrap items-center gap-3.5 text-[22px]">
-                {data.rating ? (
-                  <span
-                    tw={`flex rounded-lg border border-white/14 bg-white/8 px-3 py-1 font-bold ${SCORE_TONE_CLASSES[data.rating.tone]}`}
-                  >
-                    {data.rating.score}
-                  </span>
-                ) : null}
-                {data.meta.map((item) => (
-                  <span key={item} tw="font-medium text-[#d4d4d8]">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-
-            {data.subtitle ? (
-              <div
-                tw={`text-[23px] leading-[1.45] text-[#a1a1aa] ${data.posterUrl ? 'max-w-[700px]' : 'max-w-[960px]'}`}
-              >
-                {data.subtitle}
-              </div>
-            ) : null}
-          </div>
-
-          <div tw="flex text-[19px] text-[#a1a1aa]">{SITE_DOMAIN}</div>
-        </div>
-
-        {data.posterUrl ? (
-          <div
-            tw="flex h-[430px] w-[286px] shrink-0 overflow-hidden rounded-[20px] border border-white/16 bg-[#141418]"
-            style={{ boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)' }}
-          >
+    <CardFrame
+      category={data.category}
+      background={data.backdropUrl ? <Backdrop src={data.backdropUrl} /> : <BrandGlow />}
+      aside={
+        data.posterUrl ? (
+          <div tw="flex h-[430px] w-[286px] shrink-0 overflow-hidden rounded-2xl border border-foreground/15 bg-card shadow-2xl">
             <img src={data.posterUrl} alt="" tw="h-full w-full object-cover" />
           </div>
-        ) : null}
+        ) : undefined
+      }
+    >
+      <div tw={`line-clamp-2 font-heading leading-[1.08] font-bold tracking-tight ${getTitleSizeClass(data.title)}`}>
+        {data.title}
       </div>
-    </div>
+
+      {data.rating || data.meta.length > 0 ? (
+        <div tw="flex flex-wrap items-center gap-3.5 text-[22px]">
+          {data.rating ? (
+            <span
+              tw={`flex rounded-lg border border-border bg-foreground/8 px-3 py-1 font-bold ${SCORE_TONE_CLASSES[data.rating.tone]}`}
+            >
+              {data.rating.score}
+            </span>
+          ) : null}
+          {data.meta.map((item) => (
+            <span key={item} tw="font-medium text-foreground/85">
+              {item}
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      {data.subtitle ? (
+        <div
+          tw={`text-[23px] leading-[1.45] text-muted-foreground ${data.posterUrl ? 'max-w-[700px]' : 'max-w-[960px]'}`}
+        >
+          {data.subtitle}
+        </div>
+      ) : null}
+    </CardFrame>
   );
 }
 
@@ -215,6 +211,7 @@ function renderOgImage(element: ReactElement): Response {
     quality: OG_IMAGE_JPEG_QUALITY,
     images: { throwOnError: false },
     headers: OG_IMAGE_CACHE_HEADERS,
+    ...getOgThemeOptions(),
   });
 }
 

@@ -94,11 +94,12 @@ export function getScoreTone(percent: number): ScoreTone {
   return 'poor';
 }
 
-const SCORE_TONE_CLASSES: Record<ScoreTone, string> = {
-  high: 'text-emerald-600 dark:text-emerald-400',
+/** Text color per score tone, from the `--score-*` theme tokens (also used by the OG image cards). */
+export const SCORE_TONE_CLASSES: Record<ScoreTone, string> = {
+  high: 'text-score-high',
   solid: 'text-foreground',
-  low: 'text-amber-600 dark:text-amber-400',
-  poor: 'text-red-600 dark:text-red-400',
+  low: 'text-score-low',
+  poor: 'text-score-poor',
 };
 
 /** Text color for a rating score ("72%" or "7.2"): green when high, amber or red when low. */
