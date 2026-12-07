@@ -20,9 +20,6 @@ export function SearchEmptyState({ trending }: { trending: ReactNode }) {
     <PaddedLayout className="flex flex-col gap-10 pt-8 sm:gap-12 sm:pt-16">
       <section aria-labelledby="search-empty-title" className="flex flex-col items-center gap-6 text-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="grid size-14 place-items-center rounded-2xl bg-primary/12 text-primary dark:bg-primary/15">
-            <SearchIcon aria-hidden className="size-6" />
-          </div>
           <div className="flex flex-col gap-2">
             <PageTitle id="search-empty-title" className="text-3xl text-balance sm:text-4xl">
               Search Watchly

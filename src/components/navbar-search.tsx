@@ -130,6 +130,8 @@ export function NavbarSearch({ onOpen }: NavbarSearchProps) {
           cancelPendingNavigation();
           search(value);
           hasLiveEntryRef.current = false;
+          // Dismiss the on-screen keyboard so results are visible; onBlur keeps the bar open while text is present.
+          inputRef.current?.blur();
         }}
       >
         <InputGroup>
