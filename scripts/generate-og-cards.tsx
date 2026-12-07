@@ -80,21 +80,20 @@ function Card({ page }: { page: OgCardPage }) {
 
 const [css, fonts] = await Promise.all([
   readFile(STYLES_URL, 'utf8'),
-  googleFonts([
-    { name: 'Inter', weight: [400, 700] },
-    { name: 'Bricolage Grotesque', weight: 700 },
-  ]),
+  googleFonts(['Inter', { name: 'Bricolage Grotesque', weight: 700 }]),
 ]);
 await mkdir(OUTPUT_DIR, { recursive: true });
 
-for (const page of OG_CARD_PAGES) {
-  const image = await render(<Card page={page} />, {
-    width: OG_IMAGE_WIDTH,
-    height: OG_IMAGE_HEIGHT,
-    format: 'jpeg',
-    quality: JPEG_QUALITY,
-    css,
-    fonts,
-  });
-  await writeFile(new URL(`${page}.jpg`, OUTPUT_DIR), image);
-}
+await Promise.all(
+  OG_CARD_PAGES.map(async (page) => {
+    const image = await render(<Card page={page} />, {
+      width: OG_IMAGE_WIDTH,
+      height: OG_IMAGE_HEIGHT,
+      format: 'jpeg',
+      quality: JPEG_QUALITY,
+      css,
+      fonts,
+    });
+    await writeFile(new URL(`${page}.jpg`, OUTPUT_DIR), image);
+  }),
+);
