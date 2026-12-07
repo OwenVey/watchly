@@ -13,11 +13,11 @@ export const Route = createFileRoute('/(series)/series_/$seriesId_/cast')({
   ssr: 'data-only',
   loader: async ({ context, params }) => {
     const series = await context.queryClient.query(seriesCreditsQueryOptions(params.seriesId));
-    return { name: series.name };
+    return { name: series.name, backdrop: series.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData, params }) =>
-    pageHead(loaderData ? `${loaderData.name} Cast` : 'Cast', undefined, entityOg('series', params.seriesId)),
+  head: ({ loaderData }) =>
+    pageHead(loaderData ? `${loaderData.name} Cast` : 'Cast', undefined, entityOg('series', loaderData?.backdrop)),
   pendingMs: 0,
   pendingComponent: GridPending,
   component: Cast,

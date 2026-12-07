@@ -78,37 +78,23 @@ export function formatTmdbScoreLabel(voteCount?: number): string {
   return 'TMDb User Score';
 }
 
-export type ScoreTone = 'high' | 'solid' | 'low' | 'poor';
-
-/** Buckets a 0–100 score into the tones used to color ratings. */
-export function getScoreTone(percent: number): ScoreTone {
-  if (percent >= HIGH_SCORE_THRESHOLD) {
-    return 'high';
-  }
-  if (percent >= SOLID_SCORE_THRESHOLD) {
-    return 'solid';
-  }
-  if (percent >= LOW_SCORE_THRESHOLD) {
-    return 'low';
-  }
-  return 'poor';
-}
-
-/** Text color per score tone, from the `--score-*` theme tokens (also used by the OG image cards). */
-export const SCORE_TONE_CLASSES: Record<ScoreTone, string> = {
-  high: 'text-score-high',
-  solid: 'text-foreground',
-  low: 'text-score-low',
-  poor: 'text-score-poor',
-};
-
 /** Text color for a rating score ("72%" or "7.2"): green when high, amber or red when low. */
 export function getScoreToneClass(score: string): string {
   const numeric = Number.parseFloat(score);
   if (!Number.isFinite(numeric)) {
     return 'text-foreground';
   }
-  return SCORE_TONE_CLASSES[getScoreTone(score.includes('%') ? numeric : numeric * 10)];
+  const normalized = score.includes('%') ? numeric : numeric * 10;
+  if (normalized >= HIGH_SCORE_THRESHOLD) {
+    return 'text-emerald-600 dark:text-emerald-400';
+  }
+  if (normalized >= SOLID_SCORE_THRESHOLD) {
+    return 'text-foreground';
+  }
+  if (normalized >= LOW_SCORE_THRESHOLD) {
+    return 'text-amber-600 dark:text-amber-400';
+  }
+  return 'text-red-600 dark:text-red-400';
 }
 
 /** Collapses whitespace and truncates to `maxLength` characters with an ellipsis; `undefined` when empty. */

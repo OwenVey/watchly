@@ -21,20 +21,6 @@ const MovieIdParamsSchema = v.object({ movieId: PositiveIntegerParamSchema });
 const PersonIdParamsSchema = v.object({ personId: PositiveIntegerParamSchema });
 const SeriesIdParamsSchema = v.object({ seriesId: PositiveIntegerParamSchema });
 
-const OgEntityTypeSchema = v.picklist(['movie', 'series', 'person', 'collection']);
-export type OgEntityType = v.InferOutput<typeof OgEntityTypeSchema>;
-
-/** Parses a positive integer path segment (e.g. a TMDB id), or `undefined` when it isn't one. */
-export function parsePositiveIntegerParam(value: string | undefined): number | undefined {
-  const result = v.safeParse(PositiveIntegerParamSchema, value);
-  return result.success ? result.output : undefined;
-}
-
-export function parseOgEntityType(value: string): OgEntityType | undefined {
-  const result = v.safeParse(OgEntityTypeSchema, value);
-  return result.success ? result.output : undefined;
-}
-
 const parseIdParams = <Schema extends v.GenericSchema>(schema: Schema, params: Record<string, string>) => {
   const result = v.safeParse(schema, params);
   if (!result.success) {

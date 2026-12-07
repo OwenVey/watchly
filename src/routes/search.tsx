@@ -9,7 +9,7 @@ import { SearchEmptyState, TRENDING_PREVIEW_TITLE, TrendingPreviewPending } from
 import { CarouselItem } from '@/components/ui/carousel';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, MAX_CAROUSEL_ITEMS } from '@/lib/constants';
-import { pageHead } from '@/lib/head';
+import { ogCard, pageHead } from '@/lib/head';
 import { SearchParamsSchema } from '@/lib/search-query';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
@@ -44,7 +44,7 @@ export const Route = createFileRoute('/search')({
     pageHead(
       match.search.query ? `Search: ${match.search.query}` : 'Search',
       'Search movies, TV series, and people on Watchly.',
-      { ogImage: '/og?page=search' },
+      { ogImage: ogCard('search') },
     ),
   pendingMs: 0,
   pendingComponent: () => <FullPageGridPending title={PAGE_TITLE} />,

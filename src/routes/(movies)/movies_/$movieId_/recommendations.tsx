@@ -13,14 +13,14 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/recommendation
   ssr: 'data-only',
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.query(movieIdQueryOptions(params.movieId));
-    return { title: movie.title };
+    return { title: movie.title, backdrop: movie.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData, params }) =>
+  head: ({ loaderData }) =>
     pageHead(
       loaderData ? `${loaderData.title} Recommendations` : 'Recommendations',
       undefined,
-      entityOg('movie', params.movieId),
+      entityOg('movie', loaderData?.backdrop),
     ),
   pendingMs: 0,
   pendingComponent: GridPending,

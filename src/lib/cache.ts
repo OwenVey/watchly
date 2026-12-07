@@ -1,7 +1,6 @@
 const CACHE_TIERS = {
   entityDetails: { maxAge: 3_600, staleWhileRevalidate: 86_400 },
   discovery: { maxAge: 600, staleWhileRevalidate: 3_600 },
-  ogImage: { maxAge: 86_400, staleWhileRevalidate: 604_800 },
 } as const;
 
 type CacheTier = keyof typeof CACHE_TIERS;
@@ -23,16 +22,11 @@ export const routeCacheHeaders =
         }
       : { 'Cache-Control': 'no-store' };
 
-export const OG_IMAGE_CACHE_HEADERS: Record<string, string> = {
-  'Cache-Control': 'public, max-age=3600',
-  [EDGE_CACHE_HEADER]: edgeCacheControl('ogImage'),
-};
-
 export function applyResponseCachePolicy(response: Response): Response {
   const contentType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
   const isCacheable =
     response.status === 200 &&
-    (contentType === 'text/html' || contentType?.startsWith('image/') === true) &&
+    contentType === 'text/html' &&
     response.headers.has(EDGE_CACHE_HEADER) &&
     !response.headers.has('Set-Cookie');
   if (isCacheable) return response;

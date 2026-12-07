@@ -6,7 +6,7 @@ import { DiscoveryGridPending } from '@/components/route-pending';
 import { SeriesCard } from '@/components/series-card';
 import { routeCacheHeaders } from '@/lib/cache';
 import { DEFAULT_CARD_VIEW, DEFAULT_SERIES_SEARCH, SERIES_FILTER_DEFAULTS } from '@/lib/constants';
-import { pageHead } from '@/lib/head';
+import { ogCard, pageHead } from '@/lib/head';
 import { DISCOVERY_POSTER_SIZES } from '@/lib/poster-sizes';
 import { seriesQueryOptions } from '@/query-options';
 import { SeriesSearchSchema, omitCardView } from '@/schemas';
@@ -25,7 +25,7 @@ export const Route = createFileRoute('/(series)/_sidebar/series')({
   loaderDeps: ({ search }) => omitCardView(search),
   loader: ({ context, deps }) => context.queryClient.infiniteQuery(seriesQueryOptions(deps)),
   headers: routeCacheHeaders('discovery'),
-  head: () => pageHead('Series', 'Discover and filter TV series on Watchly.', { ogImage: '/og?page=series' }),
+  head: () => pageHead('Series', 'Discover and filter TV series on Watchly.', { ogImage: ogCard('series') }),
   pendingMs: 200,
   pendingMinMs: 150,
   pendingComponent: DiscoveryGridPending,

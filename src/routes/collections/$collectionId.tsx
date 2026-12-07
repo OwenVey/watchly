@@ -18,11 +18,11 @@ export const Route = createFileRoute('/collections/$collectionId')({
   ssr: 'data-only',
   loader: async ({ context, params }) => {
     const collection = await context.queryClient.query(collectionIdQueryOptions(params.collectionId));
-    return { name: collection.name, overview: collection.overview };
+    return { name: collection.name, overview: collection.overview, backdrop: collection.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData, params }) =>
-    pageHead(loaderData?.name, loaderData?.overview, entityOg('collection', params.collectionId)),
+  head: ({ loaderData }) =>
+    pageHead(loaderData?.name, loaderData?.overview, entityOg('collection', loaderData?.backdrop)),
   component: Collection,
 });
 

@@ -7,7 +7,7 @@ import { PersonCard } from '@/components/person-card';
 import { DiscoveryGridPending } from '@/components/route-pending';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
-import { pageHead } from '@/lib/head';
+import { ogCard, pageHead } from '@/lib/head';
 import { cn } from '@/lib/utils';
 import { peopleQueryOptions } from '@/query-options';
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/(people)/people')({
   loader: ({ context }) => context.queryClient.infiniteQuery(peopleQueryOptions),
   headers: routeCacheHeaders('discovery'),
   head: () =>
-    pageHead('People', 'Explore popular actors, directors, and crew on Watchly.', { ogImage: '/og?page=people' }),
+    pageHead('People', 'Explore popular actors, directors, and crew on Watchly.', { ogImage: ogCard('people') }),
   pendingMs: 0,
   pendingComponent: PeoplePending,
   component: People,

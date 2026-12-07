@@ -44,11 +44,10 @@ export const Route = createFileRoute('/(series)/series_/$seriesId')({
       // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
       void context.queryClient.query(omdbQueryOptions(series.imdb_id)).catch(() => undefined);
     }
-    return { name: series.name, overview: series.overview };
+    return { name: series.name, overview: series.overview, backdrop: series.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData, params }) =>
-    pageHead(loaderData?.name, loaderData?.overview, entityOg('series', params.seriesId)),
+  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.overview, entityOg('series', loaderData?.backdrop)),
   component: Series,
 });
 

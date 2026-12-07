@@ -13,14 +13,14 @@ export const Route = createFileRoute('/(movies)/movies_/$movieId_/similar')({
   ssr: 'data-only',
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.query(movieIdQueryOptions(params.movieId));
-    return { title: movie.title };
+    return { title: movie.title, backdrop: movie.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData, params }) =>
+  head: ({ loaderData }) =>
     pageHead(
       loaderData ? `Similar to ${loaderData.title}` : 'Similar Titles',
       undefined,
-      entityOg('movie', params.movieId),
+      entityOg('movie', loaderData?.backdrop),
     ),
   pendingMs: 0,
   pendingComponent: GridPending,
