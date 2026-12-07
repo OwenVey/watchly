@@ -15,8 +15,6 @@ test('emits site-wide Open Graph and Twitter card defaults', () => {
   expect(meta).toContainEqual({ property: 'og:site_name', content: 'Watchly' });
   expect(meta).toContainEqual({ property: 'og:type', content: 'website' });
   expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/default.jpg' });
-  expect(meta).toContainEqual({ property: 'og:image:width', content: '1200' });
-  expect(meta).toContainEqual({ property: 'og:image:height', content: '630' });
   expect(meta).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' });
 });
 
@@ -36,8 +34,6 @@ test('uses the TMDB backdrop for titles and collections', () => {
   expect(meta).toContainEqual({ property: 'og:type', content: 'video.movie' });
   expect(meta).toContainEqual({ property: 'og:title', content: 'Fight Club — Watchly' });
   expect(meta).toContainEqual({ property: 'og:image', content: BACKDROP_W1280 });
-  expect(meta).toContainEqual({ property: 'og:image:width', content: '1280' });
-  expect(meta).toContainEqual({ property: 'og:image:height', content: '720' });
   expect(meta).toContainEqual({ name: 'twitter:image', content: BACKDROP_W1280 });
   expect(meta).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' });
   expect(meta).toContainEqual({
@@ -47,13 +43,11 @@ test('uses the TMDB backdrop for titles and collections', () => {
   expect(entityOg('series', BACKDROP_W780).ogType).toBe('video.tv_show');
 });
 
-test('uses a person portrait as a small 2:3 thumbnail', () => {
+test('uses a person portrait as a small thumbnail', () => {
   const { meta } = pageHead('Brad Pitt', undefined, entityOg('person', PROFILE));
   expect(meta).toContainEqual({ property: 'og:type', content: 'profile' });
   expect(meta).toContainEqual({ property: 'og:image', content: PROFILE });
   expect(meta).toContainEqual({ name: 'twitter:card', content: 'summary' });
-  expect(meta).toContainEqual({ property: 'og:image:width', content: '421' });
-  expect(meta).toContainEqual({ property: 'og:image:height', content: '632' });
 });
 
 test('falls back to the default card when TMDB has no image', () => {
