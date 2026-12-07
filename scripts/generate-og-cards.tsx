@@ -6,6 +6,7 @@
  */
 /// <reference types="node" />
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { googleFonts } from 'takumi-js/helpers';
 import { ImageResponse } from 'takumi-js/response';
 import { WatchlyLogo } from '../src/components/logos/watchly-logo';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_DOMAIN } from '../src/lib/constants';
@@ -87,19 +88,13 @@ async function loadThemeCss(): Promise<string[]> {
   return [appCss, `:root {${darkTokens}}`];
 }
 
-/** The app's fonts (`font-sans`, `font-heading`). The cards' copy is ASCII, so the latin subsets cover it. */
-async function loadFonts() {
-  const font = async (name: string, file: string) => ({ name, data: await readFile(new URL(file)) });
-  return Promise.all([
-    font('Inter', import.meta.resolve('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')),
-    font(
-      'Bricolage Grotesque',
-      import.meta.resolve('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2'),
-    ),
-  ]);
-}
-
-const [css, fonts] = await Promise.all([loadThemeCss(), loadFonts()]);
+const [css, fonts] = await Promise.all([
+  loadThemeCss(),
+  googleFonts([
+    { name: 'Inter', weight: [400, 700] },
+    { name: 'Bricolage Grotesque', weight: 700 },
+  ]),
+]);
 await mkdir(OUTPUT_DIR, { recursive: true });
 
 for (const page of OG_CARD_PAGES) {
