@@ -1,10 +1,10 @@
 import { trimPathRight, useRouter, type ParsedLocation } from '@tanstack/react-router';
 import { SearchIcon, XIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { Kbd } from '@/components/ui/kbd';
-import { NAVBAR_SEARCH_INPUT_ID, SEARCH_FOCUS_SHORTCUT } from '@/lib/constants';
+import { SEARCH_FOCUS_SHORTCUT } from '@/lib/constants';
 import { normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from '@/lib/search-query';
 import { cn, isEditableTarget } from '@/lib/utils';
 
@@ -19,6 +19,7 @@ interface NavbarSearchProps {
 }
 
 export function NavbarSearch({ onOpen }: NavbarSearchProps) {
+  const inputId = useId();
   const router = useRouter();
   const [value, setValue] = useState(() => readQuery(router.state.location) ?? '');
   // Small screens collapse the field to an icon; it expands while focused or while it holds a search.
@@ -114,7 +115,7 @@ export function NavbarSearch({ onOpen }: NavbarSearchProps) {
     >
       {/* Label focuses the still-mounted input natively within the tap (so iOS opens the keyboard) without adding a duplicate tab stop. */}
       <label
-        htmlFor={NAVBAR_SEARCH_INPUT_ID}
+        htmlFor={inputId}
         className={cn(
           buttonVariants({ variant: 'ghost', size: 'icon' }),
           'cursor-pointer text-muted-foreground group-data-[search=open]/search:hidden hover:text-foreground md:hidden',
@@ -137,7 +138,7 @@ export function NavbarSearch({ onOpen }: NavbarSearchProps) {
         <InputGroup>
           <InputGroupInput
             ref={inputRef}
-            id={NAVBAR_SEARCH_INPUT_ID}
+            id={inputId}
             type="search"
             enterKeyHint="search"
             value={value}

@@ -320,9 +320,6 @@ export const LANGUAGES_MAP = {
   zu: 'Zulu',
 } satisfies Record<LanguageISO6391, string>;
 
-/** DOM id of the navbar search input, so other UI can move focus to it. */
-export const NAVBAR_SEARCH_INPUT_ID = 'navbar-search';
-
 /** Pressing this key outside a text field focuses the navbar search. */
 export const SEARCH_FOCUS_SHORTCUT = '/';
 

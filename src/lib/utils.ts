@@ -102,11 +102,3 @@ export function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || target.closest('input, textarea, select, [contenteditable]') !== null;
 }
-
-/** Moves focus to an input by id, returning whether one was found. */
-export function focusInputById(id: string) {
-  const input = document.getElementById(id);
-  if (!(input instanceof HTMLInputElement)) return false;
-  input.focus();
-  return true;
-}
