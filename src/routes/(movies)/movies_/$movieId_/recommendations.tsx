@@ -10,6 +10,7 @@ import { movieIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId_/recommendations')({
   params: movieIdParams,
+  ssr: false,
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.query(movieIdQueryOptions(params.movieId));
     return { title: movie.title };

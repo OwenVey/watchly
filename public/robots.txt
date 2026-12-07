@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /movies/
+Disallow: /series/
+Disallow: /people/
+Disallow: /collections/
+Disallow: /search
+Disallow: /_serverFn/
