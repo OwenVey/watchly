@@ -6,8 +6,8 @@
  */
 /// <reference types="node" />
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { render } from 'takumi-js';
 import { googleFonts } from 'takumi-js/helpers';
-import { ImageResponse } from 'takumi-js/response';
 import { WatchlyLogo } from '../src/components/logos/watchly-logo';
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_DOMAIN } from '../src/lib/constants';
 import { DEFAULT_DESCRIPTION, OG_CARD_PAGES, type OgCardPage } from '../src/lib/head';
@@ -98,7 +98,7 @@ const [css, fonts] = await Promise.all([
 await mkdir(OUTPUT_DIR, { recursive: true });
 
 for (const page of OG_CARD_PAGES) {
-  const response = new ImageResponse(<Card page={page} />, {
+  const image = await render(<Card page={page} />, {
     width: OG_IMAGE_WIDTH,
     height: OG_IMAGE_HEIGHT,
     format: 'jpeg',
@@ -106,5 +106,5 @@ for (const page of OG_CARD_PAGES) {
     css,
     fonts,
   });
-  await writeFile(new URL(`${page}.jpg`, OUTPUT_DIR), new Uint8Array(await response.arrayBuffer()));
+  await writeFile(new URL(`${page}.jpg`, OUTPUT_DIR), image);
 }
