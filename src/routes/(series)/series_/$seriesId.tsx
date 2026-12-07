@@ -37,6 +37,7 @@ import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
   params: seriesIdParams,
+  ssr: false,
   loader: async ({ context, params }) => {
     const series = await context.queryClient.query(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {

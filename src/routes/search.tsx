@@ -26,6 +26,7 @@ export const Route = createFileRoute('/search')({
   search: {
     middlewares: [stripSearchParams({ query: '' })],
   },
+  ssr: false,
   loaderDeps: ({ search: { query } }) => ({ query }),
   loader: async ({ context, deps }) => {
     if (deps.query.length > 0) {
