@@ -48,15 +48,19 @@ function SeriesLayout() {
   const search = SeriesRoute.useSearch();
   const activeFilterCount = countActiveFilters(search, SERIES_FILTER_DEFAULTS);
   const resultCount = useSeriesResultCount(search);
+  const navigate = useNavigate({ from: '/series' });
+  const updateSearch = (patch: Partial<SeriesSearchParams>) =>
+    void navigate({ to: '/series', search: (current) => ({ ...current, ...patch }) });
 
   return (
     <DiscoveryLayout
       title="Series"
-      cardSize={search.cardSize}
+      cardView={search}
+      onCardViewChange={updateSearch}
       activeFilterCount={activeFilterCount}
       resultCount={resultCount}
       resultNoun={RESULT_NOUN}
-      sidebar={<SeriesFilters search={search} activeFilterCount={activeFilterCount} resultCount={resultCount} />}
+      sidebar={<SeriesFilters search={search} updateSearch={updateSearch} activeFilterCount={activeFilterCount} />}
     >
       <Outlet />
     </DiscoveryLayout>
@@ -65,17 +69,13 @@ function SeriesLayout() {
 
 function SeriesFilters({
   search,
+  updateSearch,
   activeFilterCount,
-  resultCount,
 }: {
   search: SeriesSearchParams;
+  updateSearch: (patch: Partial<SeriesSearchParams>) => void;
   activeFilterCount: number;
-  resultCount: number | undefined;
 }) {
-  const navigate = useNavigate({ from: '/series' });
-  const updateSearch = (patch: Partial<SeriesSearchParams>) =>
-    void navigate({ to: '/series', search: (current) => ({ ...current, ...patch }) });
-
   return (
     <DiscoverySidebar
       to="/series"
@@ -86,8 +86,6 @@ function SeriesFilters({
       providerOptions={seriesWatchProvidersQueryOptions}
       activeFilterCount={activeFilterCount}
       resetSearch={SERIES_FILTER_DEFAULTS}
-      resultCount={resultCount}
-      resultNoun={RESULT_NOUN}
       releaseDefaults={RELEASE_FILTER_DEFAULTS}
       productionDefaults={PRODUCTION_FILTER_DEFAULTS}
       releaseFilters={

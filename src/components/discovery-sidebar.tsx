@@ -3,10 +3,10 @@ import { Link } from '@tanstack/react-router';
 import { useToggle } from '@uidotdev/usehooks';
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, ChevronDownIcon, FilterIcon, RotateCcwIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
-import { CardViewOptions } from '@/components/card-view-options';
+import { CardViewOptions, type CardViewSettings } from '@/components/card-view-options';
 import { DateFilterPopover } from '@/components/date-filter-popover';
 import { FilterRangeSlider } from '@/components/filter-range-slider';
-import { groupLabelClassName, PageTitle } from '@/components/headings';
+import { groupLabelClassName, PageHeader } from '@/components/headings';
 import { LabeledSwitch } from '@/components/labeled-switch';
 import { LanguageCombobox } from '@/components/language-combobox';
 import MultiCombobox from '@/components/multi-combobox';
@@ -28,7 +28,7 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/s
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { CARD_GRID_SIZE_CLASSES, DEFAULT_DISCOVERY_SEARCH, type CardSize } from '@/lib/constants';
+import { CARD_GRID_SIZE_CLASSES, DEFAULT_DISCOVERY_SEARCH } from '@/lib/constants';
 import { cn, countActiveFilters, toggleItemInArray } from '@/lib/utils';
 import type { movieWatchProvidersQueryOptions } from '@/query-options';
 import { GENRE_MATCH_THRESHOLD, RATING_STEP, type MovieSearchParams, type SeriesSearchParams } from '@/schemas';
@@ -96,9 +96,32 @@ function formatResultCount(count: number, noun: ResultNoun) {
   return `${count.toLocaleString('en-US')} ${count === 1 ? noun.one : noun.other}`;
 }
 
+/** Result count beside the page title; turns accent-colored while filters narrow the results. */
+function ResultCountBadge({ count, noun, filtered }: { count: ResultCount; noun: ResultNoun; filtered: boolean }) {
+  return (
+    <div aria-live="polite" className="flex">
+      {count === undefined ? (
+        <Skeleton className="h-5 w-14 rounded-4xl" />
+      ) : (
+        <Badge
+          variant={filtered ? 'accent' : 'secondary'}
+          className={cn('font-mono tabular-nums', !filtered && 'text-muted-foreground')}
+        >
+          {filtered && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
+          {count.toLocaleString('en-US')}
+          <span className="sr-only">
+            {` ${count === 1 ? noun.one : noun.other}${filtered ? ' matching your filters' : ''}`}
+          </span>
+        </Badge>
+      )}
+    </div>
+  );
+}
+
 export function DiscoveryLayout({
   title,
-  cardSize,
+  cardView,
+  onCardViewChange,
   activeFilterCount,
   resultCount,
   resultNoun,
@@ -106,7 +129,8 @@ export function DiscoveryLayout({
   children,
 }: {
   title: string;
-  cardSize: CardSize;
+  cardView: CardViewSettings;
+  onCardViewChange: (patch: Partial<CardViewSettings>) => void;
   activeFilterCount: number;
   resultCount: ResultCount;
   resultNoun: ResultNoun;
@@ -122,32 +146,40 @@ export function DiscoveryLayout({
         {sidebar}
       </Card>
       <main className="flex min-w-0 flex-1 flex-col">
-        <PageTitle className="sr-only">{title}</PageTitle>
-        <Sheet>
-          <SheetTrigger
-            render={
-              <Button className="mx-4 mt-4 md:hidden" variant="outline">
-                <FilterIcon />
-                Filters
-                <ActiveFilterBadge count={activeFilterCount} />
-              </Button>
-            }
-          />
-          <SheetContent className="gap-0" showCloseButton={false} aria-label="Filters">
-            {sidebar}
-            <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-              <SheetClose
-                render={
-                  <Button className="w-full tabular-nums">
-                    {resultCount === undefined ? 'Show results' : `Show ${formatResultCount(resultCount, resultNoun)}`}
-                  </Button>
-                }
-              />
-            </div>
-          </SheetContent>
-        </Sheet>
+        <PageHeader
+          className="mx-4 mt-4"
+          title={title}
+          meta={<ResultCountBadge count={resultCount} noun={resultNoun} filtered={activeFilterCount > 0} />}
+        >
+          <Sheet>
+            <SheetTrigger
+              render={
+                <Button className="md:hidden" variant="outline" size="sm">
+                  <FilterIcon />
+                  Filters
+                  <ActiveFilterBadge count={activeFilterCount} />
+                </Button>
+              }
+            />
+            <SheetContent className="gap-0" showCloseButton={false} aria-label="Filters">
+              {sidebar}
+              <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+                <SheetClose
+                  render={
+                    <Button className="w-full tabular-nums">
+                      {resultCount === undefined
+                        ? 'Show results'
+                        : `Show ${formatResultCount(resultCount, resultNoun)}`}
+                    </Button>
+                  }
+                />
+              </div>
+            </SheetContent>
+          </Sheet>
+          <CardViewOptions value={cardView} onChange={onCardViewChange} />
+        </PageHeader>
 
-        <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES[cardSize])}>{children}</ul>
+        <ul className={cn('grid auto-rows-min gap-4 p-4', CARD_GRID_SIZE_CLASSES[cardView.cardSize])}>{children}</ul>
       </main>
     </>
   );
@@ -406,8 +438,6 @@ type DiscoverySidebarProps<Sort extends string> = {
   activeFilterCount: number;
   /** Filter defaults to navigate to on reset; sort and display settings are left as they are. */
   resetSearch: FilterDefaults;
-  resultCount: ResultCount;
-  resultNoun: ResultNoun;
   sortItems: SortItem<Sort>[];
   genreLabels: Partial<Record<number, string>>;
   providerOptions: typeof movieWatchProvidersQueryOptions;
@@ -427,8 +457,6 @@ export function DiscoverySidebar<Sort extends string>({
   updateSearch,
   activeFilterCount,
   resetSearch,
-  resultCount,
-  resultNoun,
   sortItems,
   genreLabels,
   providerOptions,
@@ -457,51 +485,31 @@ export function DiscoverySidebar<Sort extends string>({
   return (
     <>
       <div className="flex h-15 shrink-0 items-center gap-2 border-b px-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          {/* Fixed to the badge's height so the row doesn't grow when the badge appears. */}
-          <div className="flex h-5 items-center gap-2">
-            <h2 className="text-base leading-none font-semibold">Filters</h2>
-            <ActiveFilterBadge count={activeFilterCount} />
-          </div>
-          <div aria-live="polite" className="min-h-3">
-            {resultCount === undefined ? (
-              <Skeleton className="h-3 w-20" />
-            ) : (
-              <p className="truncate font-mono text-[11px] leading-none text-muted-foreground tabular-nums">
-                {formatResultCount(resultCount, resultNoun)}
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          {activeFilterCount > 0 ? (
-            <Link
-              from={to}
-              to={to}
-              search={resetSearch}
-              aria-label="Clear all filters"
-              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-muted-foreground')}
-            >
-              <RotateCcwIcon />
-              Clear
-            </Link>
-          ) : (
-            <Button variant="ghost" size="sm" disabled aria-label="Clear all filters" className="text-muted-foreground">
-              <RotateCcwIcon />
-              Clear
-            </Button>
-          )}
-          <CardViewOptions
-            cardSize={search.cardSize}
-            showNames={search.showNames}
-            showRatings={search.showRatings}
-            showYears={search.showYears}
-            onCardSizeChange={(cardSize) => updateSearch({ cardSize })}
-            onShowNamesChange={(showNames) => updateSearch({ showNames })}
-            onShowRatingsChange={(showRatings) => updateSearch({ showRatings })}
-            onShowYearsChange={(showYears) => updateSearch({ showYears })}
-          />
-        </div>
+        <h2 className="text-base leading-none font-semibold">Filters</h2>
+        <ActiveFilterBadge count={activeFilterCount} />
+        {activeFilterCount > 0 ? (
+          <Link
+            from={to}
+            to={to}
+            search={resetSearch}
+            aria-label="Clear all filters"
+            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'ml-auto text-muted-foreground')}
+          >
+            <RotateCcwIcon />
+            Clear
+          </Link>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled
+            aria-label="Clear all filters"
+            className="ml-auto text-muted-foreground"
+          >
+            <RotateCcwIcon />
+            Clear
+          </Button>
+        )}
       </div>
 
       <ScrollArea className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] *:data-[slot=scroll-area-viewport]:scroll-fade-y *:data-[slot=scroll-area-viewport]:overscroll-contain *:data-[slot=scroll-area-viewport]:[--scroll-fade-mask:linear-gradient(to_bottom,transparent_0,#000_var(--scroll-fade-t,0px),#000_calc(100%-var(--scroll-fade-b,0px)),transparent_calc(100%-min(4px,var(--scroll-fade-b,0px)/2)),transparent_100%)] *:data-[slot=scroll-area-viewport]:scroll-fade-8">

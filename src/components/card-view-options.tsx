@@ -15,15 +15,17 @@ const CARD_SIZE_OPTIONS = [
 
 const isCardSize = (value: string): value is CardSize => value === 'small' || value === 'medium' || value === 'large';
 
-interface Props {
+export interface CardViewSettings {
   cardSize: CardSize;
-  onCardSizeChange: (cardSize: CardSize) => void;
-  onShowNamesChange: (showNames: boolean) => void;
-  onShowRatingsChange: (showRatings: boolean) => void;
-  onShowYearsChange: (showYears: boolean) => void;
   showNames: boolean;
   showRatings: boolean;
   showYears: boolean;
+}
+
+interface Props {
+  value: CardViewSettings;
+  /** Receives only the setting that changed, so one click triggers one navigation. */
+  onChange: (patch: Partial<CardViewSettings>) => void;
 }
 
 type CardDetail = 'title' | 'rating' | 'year';
@@ -34,22 +36,14 @@ const CARD_DETAIL_OPTIONS = [
   { label: 'Year', value: 'year' },
 ] satisfies Array<{ label: string; value: CardDetail }>;
 
-/** Header button that opens card display settings: rarely changed, so kept out of the filter list. */
-export function CardViewOptions({
-  cardSize,
-  onCardSizeChange,
-  onShowNamesChange,
-  onShowRatingsChange,
-  onShowYearsChange,
-  showNames,
-  showRatings,
-  showYears,
-}: Props) {
+/** Page header button that opens card display settings: rarely changed, so kept out of the filter list. */
+export function CardViewOptions({ value, onChange }: Props) {
+  const { cardSize, showNames, showRatings, showYears } = value;
   const id = useId();
   const detailState: Record<CardDetail, { checked: boolean; onChange: (checked: boolean) => void }> = {
-    title: { checked: showNames, onChange: onShowNamesChange },
-    rating: { checked: showRatings, onChange: onShowRatingsChange },
-    year: { checked: showYears, onChange: onShowYearsChange },
+    title: { checked: showNames, onChange: (checked) => onChange({ showNames: checked }) },
+    rating: { checked: showRatings, onChange: (checked) => onChange({ showRatings: checked }) },
+    year: { checked: showYears, onChange: (checked) => onChange({ showYears: checked }) },
   };
   const shownDetails = CARD_DETAIL_OPTIONS.filter(({ value }) => detailState[value].checked).map(({ value }) => value);
 
@@ -81,7 +75,7 @@ export function CardViewOptions({
               onValueChange={(values) => {
                 const nextCardSize = values.at(-1);
                 if (nextCardSize && isCardSize(nextCardSize)) {
-                  onCardSizeChange(nextCardSize);
+                  onChange({ cardSize: nextCardSize });
                 }
               }}
             >

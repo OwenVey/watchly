@@ -319,3 +319,9 @@ export const LANGUAGES_MAP = {
   zh: 'Mandarin',
   zu: 'Zulu',
 } satisfies Record<LanguageISO6391, string>;
+
+/** Pressing this key outside a text field focuses the navbar search. */
+export const SEARCH_FOCUS_SHORTCUT = '/';
+
+/** Skeleton slides shown while a carousel loads (covers 6.5 visible slots on wide screens). */
+export const CAROUSEL_SKELETON_ITEMS = 7;

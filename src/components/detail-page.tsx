@@ -10,7 +10,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react';
-import { CardCarousel, DETAIL_CAROUSEL_POSTER_SIZES } from '@/components/card-carousel';
+import { CardCarousel, CAROUSEL_POSTER_SIZES } from '@/components/card-carousel';
 import { ImdbLogo } from '@/components/logos/imdb-logo';
 import { FacebookLogo, InstagramLogo, TikTokLogo, XLogo, YouTubeLogo } from '@/components/logos/social-logos';
 import { PersonCard } from '@/components/person-card';
@@ -600,7 +600,7 @@ export function DetailRelatedTitles<Item extends { id: number }>({
       {recommendations.length > 0 && (
         <CardCarousel title="Recommendations" link="recommendations">
           {recommendations.map((item) => (
-            <CarouselItem key={item.id}>{renderCard(item, DETAIL_CAROUSEL_POSTER_SIZES)}</CarouselItem>
+            <CarouselItem key={item.id}>{renderCard(item, CAROUSEL_POSTER_SIZES)}</CarouselItem>
           ))}
         </CardCarousel>
       )}
@@ -608,7 +608,7 @@ export function DetailRelatedTitles<Item extends { id: number }>({
       {similar.length > 0 && (
         <CardCarousel title="Similar Titles" link="similar">
           {similar.map((item) => (
-            <CarouselItem key={item.id}>{renderCard(item, DETAIL_CAROUSEL_POSTER_SIZES)}</CarouselItem>
+            <CarouselItem key={item.id}>{renderCard(item, CAROUSEL_POSTER_SIZES)}</CarouselItem>
           ))}
         </CardCarousel>
       )}

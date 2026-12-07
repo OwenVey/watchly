@@ -1,5 +1,5 @@
 import { DetailGrid } from '@/components/detail-grid';
-import { PageTitle } from '@/components/headings';
+import { PageHeader } from '@/components/headings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CARD_GRID_SIZE_CLASSES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -35,7 +35,7 @@ export function DiscoveryGridPending({ className }: { className?: string } = {})
 export function FullPageGridPending({ title }: { title?: string } = {}) {
   return (
     <div className="flex w-full flex-1 flex-col gap-4 p-4">
-      {title && <PageTitle>{title}</PageTitle>}
+      {title && <PageHeader title={title} />}
       <ul className={cn('grid auto-rows-min gap-4', CARD_GRID_SIZE_CLASSES.medium)}>
         <DiscoveryGridPending />
       </ul>

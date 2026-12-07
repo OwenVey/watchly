@@ -96,3 +96,9 @@ export function getScoreToneClass(score: string): string {
   }
   return 'text-red-600 dark:text-red-400';
 }
+
+/** Whether a keyboard event target is somewhere the user is typing, so global shortcuts should stay out of the way. */
+export function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || target.closest('input, textarea, select, [contenteditable]') !== null;
+}
