@@ -1,4 +1,4 @@
-import { SITE_ORIGIN } from '@/lib/constants';
+import { OG_CARD_VERSION, SITE_ORIGIN } from '@/lib/constants';
 import { buildTmdbBackdropUrl } from '@/lib/tmdb-images';
 
 const APP_NAME = 'Watchly';
@@ -32,7 +32,7 @@ const ENTITY_OG_TYPES = {
 
 /** A site page's pre-rendered, Watchly-branded card URL. */
 export function ogCard(page: OgCardPage): string {
-  return `${SITE_ORIGIN}/og/${page}.jpg`;
+  return `${SITE_ORIGIN}/og/${page}.jpg?v=${OG_CARD_VERSION}`;
 }
 
 /**

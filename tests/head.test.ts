@@ -14,13 +14,13 @@ test('emits site-wide Open Graph and Twitter card defaults', () => {
   });
   expect(meta).toContainEqual({ property: 'og:site_name', content: 'Watchly' });
   expect(meta).toContainEqual({ property: 'og:type', content: 'website' });
-  expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/default.jpg' });
+  expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/default.jpg?v=1' });
   expect(meta).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' });
 });
 
 test('uses a site page card', () => {
   const { meta } = pageHead('Movies', undefined, { ogImage: ogCard('movies') });
-  expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/movies.jpg' });
+  expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/movies.jpg?v=1' });
 });
 
 test('uses the TMDB backdrop for titles and collections', () => {
@@ -53,7 +53,7 @@ test('uses a person portrait as a small thumbnail', () => {
 test('falls back to the default card when TMDB has no image', () => {
   for (const options of [entityOg('collection', null), entityOg('person', undefined)]) {
     const { meta } = pageHead('Untitled', undefined, options);
-    expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/default.jpg' });
+    expect(meta).toContainEqual({ property: 'og:image', content: 'https://watchly.owenvey.com/og/default.jpg?v=1' });
     expect(meta).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' });
   }
 });

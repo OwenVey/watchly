@@ -330,3 +330,8 @@ export const SITE_DOMAIN = 'watchly.owenvey.com';
 export const SITE_ORIGIN = `https://${SITE_DOMAIN}`;
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
+/**
+ * Version query on the site's OG card URLs. Bump it whenever you regenerate the cards with `vp run og:cards`, so
+ * platforms that cache images by URL (Slack, Facebook, LinkedIn, …) fetch the new ones.
+ */
+export const OG_CARD_VERSION = 1;

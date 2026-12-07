@@ -1,8 +1,9 @@
 /**
  * Renders the Watchly-branded Open Graph cards for site pages into `public/og/<page>.jpg`.
  *
- * Run `vp run og:cards` after changing a card's copy, the theme tokens in `src/styles.css`, the fonts or the logo, and
- * commit the regenerated images. Detail pages use TMDB images instead (see `entityOg` in `src/lib/head.ts`).
+ * Run `vp run og:cards` after changing a card's copy, the theme tokens in `src/styles.css`, the fonts or the logo, bump
+ * `OG_CARD_VERSION` in `src/lib/constants.ts`, and commit the regenerated images. Detail pages use TMDB images instead
+ * (see `entityOg` in `src/lib/head.ts`).
  */
 /// <reference types="node" />
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
