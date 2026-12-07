@@ -83,7 +83,16 @@ export default defineConfig(({ mode }) => ({
           fontless({
             defaults: {
               preload: true,
+              // Size the fallback faces for every weight we use, so the swap to the web font doesn't shift text.
+              fallbackInstances: [{ weight: 500 }, { weight: 600 }, { weight: 700 }],
             },
+            // Request each family's full variable weight range. Without it only weight 400 ships, so every
+            // medium/semibold/bold is faux-bolded by the browser, which Safari and Chrome render differently.
+            families: [
+              { name: 'Bricolage Grotesque', weights: ['200 800'] },
+              { name: 'Inter', weights: ['100 900'] },
+              { name: 'Geist Mono', weights: ['100 900'] },
+            ],
           }),
           tanstackStart(),
           react({ compiler: true }),

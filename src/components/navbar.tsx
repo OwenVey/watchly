@@ -51,7 +51,7 @@ export function Navbar() {
             <div className="flex shrink-0 items-center group-has-data-[search=open]/navbar:max-md:hidden">
               <Link
                 to="/"
-                className="-m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1 font-heading text-lg font-bold tracking-[0.02em] text-foreground"
+                className="-m-1 flex shrink-0 items-center gap-2.5 rounded-lg p-1 font-heading text-lg font-bold tracking-tight text-foreground"
               >
                 <WatchlyLogo className="size-8 shrink-0 text-primary" />
                 Watchly
