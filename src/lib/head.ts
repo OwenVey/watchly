@@ -24,10 +24,6 @@ const ENTITY_OG_TYPES: Record<OgEntityType, OgType> = {
   collection: 'website',
 };
 
-export function siteUrl(path: string): string {
-  return `${SITE_ORIGIN}${path}`;
-}
-
 /** Open Graph options for a page about a single TMDB entity (or one of its sub-pages). */
 export function entityOg(type: OgEntityType, id: number): PageHeadOptions {
   return { ogImage: `/og/${type}/${id}`, ogType: ENTITY_OG_TYPES[type] };
@@ -41,7 +37,7 @@ export function pageHead(
 ) {
   const fullTitle = title ? `${title} — ${APP_NAME}` : APP_NAME;
   const fullDescription = truncate(description, MAX_DESCRIPTION_LENGTH) ?? DEFAULT_DESCRIPTION;
-  const imageUrl = siteUrl(ogImage);
+  const imageUrl = `${SITE_ORIGIN}${ogImage}`;
 
   const meta: MetaEntry[] = [
     { title: fullTitle },

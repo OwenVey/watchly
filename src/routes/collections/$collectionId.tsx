@@ -15,7 +15,7 @@ import { collectionIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/collections/$collectionId')({
   params: collectionIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const collection = await context.queryClient.query(collectionIdQueryOptions(params.collectionId));
     return { name: collection.name, overview: collection.overview };

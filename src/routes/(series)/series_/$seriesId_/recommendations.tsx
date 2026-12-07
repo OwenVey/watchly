@@ -10,7 +10,7 @@ import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId_/recommendations')({
   params: seriesIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const series = await context.queryClient.query(seriesIdQueryOptions(params.seriesId));
     return { name: series.name };

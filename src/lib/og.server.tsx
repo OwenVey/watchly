@@ -19,12 +19,6 @@ const LONG_TITLE_LENGTH = 34;
 const MEDIUM_TITLE_LENGTH = 22;
 
 const BRAND_RED = '#e7000b';
-const BRAND_RED_LIGHT = '#fb2c36';
-const SURFACE_BG = '#0b0b0d';
-const SURFACE_CARD = '#141418';
-const TEXT_PRIMARY = '#fafafa';
-const TEXT_SECONDARY = '#d4d4d8';
-const TEXT_MUTED = '#a1a1aa';
 
 const PAGE_CARDS = {
   default: {
@@ -61,11 +55,11 @@ const PAGE_CARDS = {
 
 type OgPageKey = keyof typeof PAGE_CARDS;
 
-const SCORE_TONE_COLORS: Record<ScoreTone, string> = {
-  high: '#34d399',
-  solid: TEXT_PRIMARY,
-  low: '#fbbf24',
-  poor: '#f87171',
+const SCORE_TONE_CLASSES: Record<ScoreTone, string> = {
+  high: 'text-[#34d399]',
+  solid: 'text-[#fafafa]',
+  low: 'text-[#fbbf24]',
+  poor: 'text-[#f87171]',
 };
 
 interface EntityCardData {
@@ -73,22 +67,22 @@ interface EntityCardData {
   title: string;
   subtitle?: string;
   meta: string[];
-  rating?: { score: string; color: string };
+  rating?: { score: string; tone: ScoreTone };
   backdropUrl?: string | null;
   posterUrl?: string | null;
 }
 
-function getTitleFontSize(title: string): number {
+function getTitleClass(title: string): string {
   if (title.length > LONG_TITLE_LENGTH) {
-    return 46;
+    return 'text-[46px]';
   }
   if (title.length > MEDIUM_TITLE_LENGTH) {
-    return 54;
+    return 'text-[54px]';
   }
-  return 64;
+  return 'text-[64px]';
 }
 
-function BrandMark({ size = 40 }: { size?: number }) {
+function BrandMark({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect width="64" height="64" rx="16" fill={BRAND_RED} />
@@ -112,68 +106,24 @@ function DefaultPageCard({ page }: { page: OgPageKey }) {
 
   return (
     <div
+      tw="flex h-full w-full flex-col justify-between bg-[#0b0b0d] px-[72px] py-16 text-[#fafafa]"
       style={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        width: '100%',
-        height: '100%',
-        padding: '64px 72px',
-        backgroundColor: SURFACE_BG,
         backgroundImage:
           'radial-gradient(circle at 85% 15%, rgba(231, 0, 11, 0.28) 0%, rgba(231, 0, 11, 0.06) 38%, rgba(11, 11, 13, 0) 70%)',
-        color: TEXT_PRIMARY,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <div tw="flex items-center gap-4">
         <BrandMark size={48} />
-        <span style={{ fontSize: '30px', fontWeight: 700, letterSpacing: '-0.02em' }}>Watchly</span>
+        <span tw="text-[30px] font-bold tracking-[-0.02em]">Watchly</span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '920px' }}>
-        <span
-          style={{
-            fontSize: '18px',
-            fontWeight: 700,
-            letterSpacing: '0.16em',
-            color: BRAND_RED_LIGHT,
-          }}
-        >
-          {card.eyebrow}
-        </span>
-        <div
-          style={{
-            fontSize: '74px',
-            fontWeight: 800,
-            lineHeight: 1.05,
-            letterSpacing: '-0.03em',
-          }}
-        >
-          {card.title}
-        </div>
-        <div
-          style={{
-            fontSize: '30px',
-            lineHeight: 1.4,
-            color: TEXT_SECONDARY,
-          }}
-        >
-          {card.subtitle}
-        </div>
+      <div tw="flex max-w-[920px] flex-col gap-5">
+        <span tw="text-lg font-bold tracking-[0.16em] text-[#fb2c36]">{card.eyebrow}</span>
+        <div tw="text-[74px] leading-[1.05] font-extrabold tracking-[-0.03em]">{card.title}</div>
+        <div tw="text-[30px] leading-[1.4] text-[#d4d4d8]">{card.subtitle}</div>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderTop: '1px solid rgba(255, 255, 255, 0.12)',
-          paddingTop: '24px',
-          fontSize: '20px',
-          color: TEXT_MUTED,
-        }}
-      >
+      <div tw="flex items-center justify-between border-t border-white/12 pt-6 text-xl text-[#a1a1aa]">
         <span>{SITE_DOMAIN}</span>
         <span>Movies · TV Series · People · Collections</span>
       </div>
@@ -182,128 +132,49 @@ function DefaultPageCard({ page }: { page: OgPageKey }) {
 }
 
 function EntityCard({ data }: { data: EntityCardData }) {
-  const hasPoster = Boolean(data.posterUrl);
-  const titleFontSize = getTitleFontSize(data.title);
-
   return (
-    <div
-      style={{
-        position: 'relative',
-        display: 'flex',
-        width: '100%',
-        height: '100%',
-        backgroundColor: SURFACE_BG,
-        color: TEXT_PRIMARY,
-        overflow: 'hidden',
-      }}
-    >
+    <div tw="relative flex h-full w-full overflow-hidden bg-[#0b0b0d] text-[#fafafa]">
       {data.backdropUrl ? (
-        <img
-          src={data.backdropUrl}
-          alt=""
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: 0.45,
-          }}
-        />
+        <img src={data.backdropUrl} alt="" tw="absolute inset-0 h-full w-full object-cover opacity-45" />
       ) : null}
 
       <div
+        tw="absolute inset-0"
         style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
           backgroundImage: data.backdropUrl
             ? 'linear-gradient(90deg, rgba(11, 11, 13, 0.96) 0%, rgba(11, 11, 13, 0.86) 58%, rgba(11, 11, 13, 0.55) 100%)'
             : 'radial-gradient(circle at 85% 20%, rgba(231, 0, 11, 0.24) 0%, rgba(11, 11, 13, 0) 65%)',
         }}
       />
 
-      <div
-        style={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '48px',
-          width: '100%',
-          height: '100%',
-          padding: '56px 64px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            flex: 1,
-            height: '100%',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div tw="relative flex h-full w-full items-center justify-between gap-12 px-16 py-14">
+        <div tw="flex h-full min-w-0 flex-1 flex-col justify-between">
+          <div tw="flex items-center gap-4">
+            <div tw="flex items-center gap-3">
               <BrandMark size={38} />
-              <span style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em' }}>Watchly</span>
+              <span tw="text-2xl font-bold tracking-[-0.02em]">Watchly</span>
             </div>
-            <span
-              style={{
-                padding: '6px 14px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(231, 0, 11, 0.18)',
-                border: '1px solid rgba(251, 44, 54, 0.45)',
-                color: '#fda4af',
-                fontSize: '15px',
-                fontWeight: 700,
-                letterSpacing: '0.12em',
-              }}
-            >
+            <span tw="rounded-full border border-[rgba(251,44,54,0.45)] bg-[rgba(231,0,11,0.18)] px-3.5 py-1.5 text-[15px] font-bold tracking-[0.12em] text-[#fda4af]">
               {data.category}
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            <div
-              style={{
-                fontSize: `${titleFontSize}px`,
-                fontWeight: 800,
-                lineHeight: 1.08,
-                letterSpacing: '-0.03em',
-                maxHeight: `${Math.round(titleFontSize * 2.25)}px`,
-                overflow: 'hidden',
-              }}
-            >
+          <div tw="flex flex-col gap-[18px]">
+            <div tw={`line-clamp-2 leading-[1.08] font-extrabold tracking-[-0.03em] ${getTitleClass(data.title)}`}>
               {data.title}
             </div>
 
             {data.rating || data.meta.length > 0 ? (
-              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '14px', fontSize: '22px' }}>
+              <div tw="flex flex-wrap items-center gap-3.5 text-[22px]">
                 {data.rating ? (
                   <span
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '4px 12px',
-                      borderRadius: '8px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.14)',
-                      color: data.rating.color,
-                      fontWeight: 700,
-                    }}
+                    tw={`flex rounded-lg border border-white/14 bg-white/8 px-3 py-1 font-bold ${SCORE_TONE_CLASSES[data.rating.tone]}`}
                   >
                     {data.rating.score}
                   </span>
                 ) : null}
                 {data.meta.map((item) => (
-                  <span key={item} style={{ color: TEXT_SECONDARY, fontWeight: 500 }}>
+                  <span key={item} tw="font-medium text-[#d4d4d8]">
                     {item}
                   </span>
                 ))}
@@ -312,46 +183,22 @@ function EntityCard({ data }: { data: EntityCardData }) {
 
             {data.subtitle ? (
               <div
-                style={{
-                  fontSize: '23px',
-                  lineHeight: 1.45,
-                  color: TEXT_MUTED,
-                  maxWidth: hasPoster ? '700px' : '960px',
-                }}
+                tw={`text-[23px] leading-[1.45] text-[#a1a1aa] ${data.posterUrl ? 'max-w-[700px]' : 'max-w-[960px]'}`}
               >
                 {data.subtitle}
               </div>
             ) : null}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', fontSize: '19px', color: TEXT_MUTED }}>
-            {SITE_DOMAIN}
-          </div>
+          <div tw="flex text-[19px] text-[#a1a1aa]">{SITE_DOMAIN}</div>
         </div>
 
         {data.posterUrl ? (
           <div
-            style={{
-              display: 'flex',
-              flexShrink: 0,
-              width: '286px',
-              height: '430px',
-              borderRadius: '20px',
-              overflow: 'hidden',
-              backgroundColor: SURFACE_CARD,
-              border: '1px solid rgba(255, 255, 255, 0.16)',
-              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
-            }}
+            tw="flex h-[430px] w-[286px] shrink-0 overflow-hidden rounded-[20px] border border-white/16 bg-[#141418]"
+            style={{ boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)' }}
           >
-            <img
-              src={data.posterUrl}
-              alt=""
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
+            <img src={data.posterUrl} alt="" tw="h-full w-full object-cover" />
           </div>
         ) : null}
       </div>
@@ -375,7 +222,7 @@ function scoreBadge(voteAverage: number, voteCount: number): EntityCardData['rat
   }
   return {
     score: voteAverageToPercentage(voteAverage),
-    color: SCORE_TONE_COLORS[getScoreTone(Math.round(voteAverage * 10))],
+    tone: getScoreTone(Math.round(voteAverage * 10)),
   };
 }
 

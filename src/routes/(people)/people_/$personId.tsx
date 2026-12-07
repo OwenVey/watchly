@@ -36,7 +36,7 @@ import { personIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(people)/people_/$personId')({
   params: personIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const person = await context.queryClient.query(personIdQueryOptions(params.personId));
     return { today: getTodayCalendarDate(), name: person.name, biography: person.biography };

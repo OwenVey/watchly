@@ -64,7 +64,7 @@ const RELEASE_TYPE_ICON_MAP = {
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId')({
   params: movieIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.query(movieIdQueryOptions(params.movieId));
     if (movie.imdb_id) {
