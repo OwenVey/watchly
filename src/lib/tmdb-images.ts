@@ -1,4 +1,4 @@
-import { ImageAPI, type PosterSize, type StillSize } from '@lorenzopant/tmdb/image';
+import { type BackdropSize, ImageAPI, type PosterSize, type StillSize } from '@lorenzopant/tmdb/image';
 
 export type PosterWidthSize = Exclude<PosterSize, 'original'>;
 export type StillWidthSize = Exclude<StillSize, 'original'>;
@@ -19,6 +19,8 @@ const STILL_WIDTHS: Record<StillWidthSize, number> = {
 };
 
 const VALID_STILL_SIZES = new Set<string>([...Object.keys(STILL_WIDTHS), 'original']);
+
+const VALID_BACKDROP_SIZES = new Set<string>(['w300', 'w780', 'w1280', 'original']);
 
 const VALID_POSTER_SIZES = new Set<string>([...Object.keys(POSTER_WIDTHS), 'original']);
 
@@ -113,4 +115,17 @@ export function buildTmdbStillUrl(still: string | null | undefined, size: StillS
   }
 
   return tmdbImages.still(filePath, size);
+}
+
+/**
+ * Re-sizes a TMDB backdrop URL/path to a single size. Returns `undefined` if `backdrop` is missing or does not match a
+ * TMDB backdrop URL/path.
+ */
+export function buildTmdbBackdropUrl(backdrop: string | null | undefined, size: BackdropSize): string | undefined {
+  const filePath = extractTmdbFilePath(backdrop, VALID_BACKDROP_SIZES);
+  if (!filePath) {
+    return undefined;
+  }
+
+  return tmdbImages.backdrop(filePath, size);
 }

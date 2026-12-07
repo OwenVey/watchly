@@ -18,7 +18,7 @@ import { DiscoveryGridPending } from '@/components/route-pending';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, DEFAULT_CARD_VIEW } from '@/lib/constants';
-import { pageHead } from '@/lib/head';
+import { ogCard, pageHead } from '@/lib/head';
 import { GRID_POSTER_SIZES } from '@/lib/poster-sizes';
 import { getTmdbMediaKey } from '@/lib/tmdb-pagination';
 import { cn } from '@/lib/utils';
@@ -110,7 +110,8 @@ export const Route = createFileRoute('/trending')({
     return { resultsReady };
   },
   headers: routeCacheHeaders('discovery'),
-  head: () => pageHead('Trending', 'See trending movies, TV series, and people on Watchly.'),
+  head: () =>
+    pageHead('Trending', 'See trending movies, TV series, and people on Watchly.', { ogImage: ogCard('trending') }),
   component: Trending,
 });
 

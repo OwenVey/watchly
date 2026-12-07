@@ -8,20 +8,21 @@ import { PaddedLayout } from '@/components/padded-layout';
 import { routeCacheHeaders } from '@/lib/cache';
 import { CARD_GRID_SIZE_CLASSES, MOVIE_GENRES_MAP } from '@/lib/constants';
 import { compareIsoDates } from '@/lib/date';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { cn } from '@/lib/utils';
 import { collectionIdQueryOptions } from '@/query-options';
 import { collectionIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/collections/$collectionId')({
   params: collectionIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const collection = await context.queryClient.query(collectionIdQueryOptions(params.collectionId));
-    return { name: collection.name, overview: collection.overview };
+    return { name: collection.name, overview: collection.overview, backdrop: collection.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.overview),
+  head: ({ loaderData }) =>
+    pageHead(loaderData?.name, loaderData?.overview, entityOg('collection', loaderData?.backdrop)),
   component: Collection,
 });
 

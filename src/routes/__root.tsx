@@ -9,6 +9,7 @@ import { Navbar } from '@/components/navbar';
 import { StatusPage } from '@/components/status-page';
 import { THEME_COLORS, ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { pageHead } from '@/lib/head';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -45,9 +46,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: 'light dark',
         name: 'color-scheme',
       },
-      {
-        title: 'Watchly',
-      },
+      ...pageHead().meta,
     ],
   }),
 });

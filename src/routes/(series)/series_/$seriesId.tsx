@@ -31,23 +31,23 @@ import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { formatCalendarDate, formatYearRange, parseCalendarYear } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { omdbQueryOptions, seriesIdQueryOptions } from '@/query-options';
 import { seriesIdParams } from '@/schemas';
 
 export const Route = createFileRoute('/(series)/series_/$seriesId')({
   params: seriesIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const series = await context.queryClient.query(seriesIdQueryOptions(params.seriesId));
     if (series.imdb_id) {
       // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
       void context.queryClient.query(omdbQueryOptions(series.imdb_id)).catch(() => undefined);
     }
-    return { name: series.name, overview: series.overview };
+    return { name: series.name, overview: series.overview, backdrop: series.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.overview),
+  head: ({ loaderData }) => pageHead(loaderData?.name, loaderData?.overview, entityOg('series', loaderData?.backdrop)),
   component: Series,
 });
 

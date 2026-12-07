@@ -45,7 +45,7 @@ import { routeCacheHeaders } from '@/lib/cache';
 import { LANGUAGES_MAP } from '@/lib/constants';
 import { compareIsoDates, formatCalendarDate } from '@/lib/date';
 import { buildExternalLinks } from '@/lib/external-links';
-import { pageHead } from '@/lib/head';
+import { entityOg, pageHead } from '@/lib/head';
 import { cn, formatCurrency, formatMinutesToHHMM } from '@/lib/utils';
 import { movieIdQueryOptions, omdbQueryOptions } from '@/query-options';
 import { Route as CollectionIdRoute } from '@/routes/collections/$collectionId';
@@ -64,17 +64,17 @@ const RELEASE_TYPE_ICON_MAP = {
 
 export const Route = createFileRoute('/(movies)/movies_/$movieId')({
   params: movieIdParams,
-  ssr: false,
+  ssr: 'data-only',
   loader: async ({ context, params }) => {
     const movie = await context.queryClient.query(movieIdQueryOptions(params.movieId));
     if (movie.imdb_id) {
       // Not awaited: the ratings row suspends on this query and is streamed in when it resolves.
       void context.queryClient.query(omdbQueryOptions(movie.imdb_id)).catch(() => undefined);
     }
-    return { title: movie.title, overview: movie.overview };
+    return { title: movie.title, overview: movie.overview, backdrop: movie.backdrop_path };
   },
   headers: routeCacheHeaders('entityDetails'),
-  head: ({ loaderData }) => pageHead(loaderData?.title, loaderData?.overview),
+  head: ({ loaderData }) => pageHead(loaderData?.title, loaderData?.overview, entityOg('movie', loaderData?.backdrop)),
   component: Movie,
 });
 
