@@ -12,8 +12,8 @@ overrides:
 
 permissions:
   '@tanstack/devtools-vite':
-    skills: true
+    skills: false
   '@tanstack/react-router':
-    skills: true
+    skills: [react-router, router-query]
   '@tanstack/react-start':
-    skills: true
+    skills: [react-start]
