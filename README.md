@@ -92,7 +92,7 @@ Project scripts, run with `vp run <script>`:
 
 - `build` runs `vp check`, then creates Cloudflare Build Output.
 - `knip` checks for unused files and exports.
-- `deploy` / `deploy:preview` deploy with the Cloudflare CLI.
+- `og:cards` regenerates the static Open Graph cards.
 
 A pre-commit hook runs `vp staged` (the `staged` block in `vite.config.ts`).
 
@@ -109,13 +109,13 @@ Worker binding and runtime types (`.cloudflare/types`) are generated from `cloud
 
 ## Cloudflare Workers Builds
 
-Configure Cloudflare Workers Builds with:
+The Workers Builds image includes the global `vp` CLI. Configure Cloudflare Workers Builds with:
 
-| Setting                                         | Command                   |
-| ----------------------------------------------- | ------------------------- |
-| Build command                                   | `pnpm exec vp check`      |
-| Deploy command                                  | `pnpm run deploy`         |
-| Preview command, if Worker Previews are enabled | `pnpm run deploy:preview` |
+| Setting                                         | Command                      |
+| ----------------------------------------------- | ---------------------------- |
+| Build command                                   | `vp check`                   |
+| Deploy command                                  | `vp exec cf deploy`          |
+| Preview command, if Worker Previews are enabled | `vp exec cf previews deploy` |
 
 Each deploy command builds with the appropriate Cloudflare configuration. Set `TMDB_API_KEY` and `OMDB_API_KEY` as runtime secrets in **Production** and, if using branch previews, in **Previews Base**. The build itself can run without API credentials. Use separate credentials for Previews if available.
 

@@ -5,8 +5,6 @@
   "type": "module",
   "scripts": {
     "build": "vp check && cf build",
-    "deploy": "cf deploy",
-    "deploy:preview": "cf previews deploy",
     "knip": "knip",
     "og:cards": "vpx ./scripts/generate-og-cards.tsx",
     "prepare": "vp config && cf workers types"
