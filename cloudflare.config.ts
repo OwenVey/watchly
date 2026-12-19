@@ -14,7 +14,7 @@ export default defineConfig({
       OMDB_API_KEY: bindings.secret(),
     },
     observability: {
-      logs: { enabled: true },
+      logs: { enabled: true, headSamplingRate: 0.1 },
       traces: {
         enabled: false,
       },

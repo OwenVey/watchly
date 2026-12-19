@@ -10,6 +10,8 @@ Allow: /
 Disallow: /_serverFn/
 
 User-agent: *
+Disallow: /movies?
+Disallow: /series?
 Allow: /
 Disallow: /movies/
 Disallow: /series/
