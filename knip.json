@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["cloudflare.config.ts", "scripts/*.tsx"],
+  "entry": ["scripts/*.tsx"],
   "ignore": [".agents/skills/**"],
   "ignoreDependencies": ["@tanstack/intent"],
   "ignoreIssues": {
