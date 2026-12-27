@@ -137,7 +137,7 @@ function RatingsRow({
     <div className={cn('flex flex-wrap justify-center border-b py-3', className)}>
       {visibleRatings.map((rating) => (
         <Tooltip key={rating.id}>
-          <TooltipTrigger className="-m-1 flex shrink-0 items-center gap-1.5 rounded-md p-1">
+          <TooltipTrigger className="-m-1 flex min-h-7 shrink-0 items-center gap-1.5 rounded-md p-1">
             <rating.logo className={cn('shrink-0', rating.logoClass)} />
             <span
               className={cn(
@@ -152,7 +152,7 @@ function RatingsRow({
         </Tooltip>
       ))}
       {Array.from({ length: pendingSlots }, (_, index) => (
-        <Skeleton key={index} aria-hidden="true" className="h-4 w-14" />
+        <Skeleton key={index} aria-hidden="true" className="h-5 w-14" />
       ))}
     </div>
   );
