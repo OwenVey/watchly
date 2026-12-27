@@ -29,7 +29,7 @@ const TMDB_IMAGE_PATH_PATTERN = /^\/[^/\s?#]+$/;
 
 const tmdbImages = new ImageAPI({ secure_images_url: true });
 
-export const POSTER_CARD_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w185', 'w342', 'w500'];
+const POSTER_CARD_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w185', 'w342', 'w500'];
 export const DETAIL_POSTER_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w342', 'w500', 'w780'];
 export const SEASON_POSTER_SRCSET_WIDTHS: readonly PosterWidthSize[] = ['w154', 'w185', 'w342'];
 const EPISODE_STILL_SRCSET_WIDTHS: readonly StillWidthSize[] = ['w185', 'w300'];
